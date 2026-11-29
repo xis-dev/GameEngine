@@ -3,16 +3,8 @@
 #include <cstdio>
 
 #include "Component.h"
-// #include "Entity.h"
-// #include "Renderer.h"
-// #include "glm/vec2.hpp"
-// #include "glm/vec3.hpp"
-// #include "Graphics/Renderer.h"
 #include "glm/vec2.hpp"
 #include "glm/vec3.hpp"
-#include "stb_image/stb_image.h"
-#include "SDL3/SDL.h"
-#include "SDL3/SDL_opengl.h"
 
 namespace AGPEngine {
 

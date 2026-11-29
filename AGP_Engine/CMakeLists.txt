@@ -43,6 +43,7 @@ FetchContent_MakeAvailable(glm)
 set(GLAD_DIR ${PROJECT_SOURCE_DIR}/external_deps/glad)
 
 set(DEPS_DIRS
+        ${PROJECT_SOURCE_DIR}/external_deps
         ${GLAD_DIR})
 
 set(DEPS_SOURCES
@@ -82,6 +83,9 @@ set(PROJECT_SOURCES
         include/AGP_Engine/Graphics/Camera2D.h
         src/ECS/Components/Transform.cpp
         src/Graphics/Camera2D.cpp
+        include/AGP_Engine/Resources/GPUTexture2D.h
+        src/Resources/GPUTexture2D.cpp
+        external_deps/stb/stb_image.cpp
 )
 
 add_library(AGP_Engine STATIC
@@ -99,6 +103,7 @@ add_library(AGP_Engine STATIC
 target_compile_definitions(AGP_Engine PRIVATE
         $<$<CONFIG:Debug>:DEBUG>
         SHADER_DIR="${CMAKE_CURRENT_SOURCE_DIR}/assets/shaders/"
+        TEXTURES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/assets/textures/"
 )
 
 target_include_directories(AGP_Engine PUBLIC

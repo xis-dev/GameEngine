@@ -5,6 +5,7 @@
 #include "AGP_Engine/Core/Level.h"
 #include "AGP_Engine/Graphics/Camera2D.h"
 #include "Primitives/QuadMesh.h"
+#include "AGP_Engine/Resources/ResourceManager.h"
 
 namespace AGPEngine {
 
@@ -49,6 +50,9 @@ namespace AGPEngine {
         // Callback functions and bindings
         ScopedBinding<int, int> WindowResizedBinding{};
         void onWindowResized(int width, int height);
+
+        ResourceManager<Texture2D> textureTester{};
+        Resource::Handle texHandle{};
 
     };
 }

@@ -63,6 +63,8 @@ namespace  AGPEngine
         glBindBuffer(GL_SHADER_STORAGE_BUFFER, 0);
 
         m_spriteShader.use();
+
+        texHandle = textureTester.load(std::string(TEXTURES_DIR) + "plankton.jpg");
     }
 
     void Renderer::Init()
@@ -88,6 +90,7 @@ namespace  AGPEngine
         // 1. Gather one model matrix per drawable entity. Everything is a sprite on the same quad,
         //    so the matrices are all the GPU needs to know to place them.
         m_modelMatrices.clear();
+        // TODO: using zLayer and orthographic projection camera, entity position z will be changed
         for (const auto& ent: level.getEntities()) {
             if (!ent->isAlive() || !ent->transform || !ent->hasComponent<SpriteRenderer>()) continue;
             m_modelMatrices.push_back(ent->transform->getTransform());
@@ -109,7 +112,14 @@ namespace  AGPEngine
             // 3. One draw call for every sprite
             m_spriteShader.use();
             glUniformMatrix4fv(0, 1, GL_FALSE, glm::value_ptr(m_camera.getViewProjection()));
+
+            glActiveTexture(GL_TEXTURE0);
+            glBindTexture(GL_TEXTURE_2D, textureTester.get(texHandle)->getGPUTex().getHandle());
+            glUniform1i(1, 0);
+
             m_spriteMesh->drawInstanced(static_cast<uint32_t>(m_modelMatrices.size()));
+
+            glBindTexture(GL_TEXTURE_2D, 0);
         }
 
         m_renderWindow->swapBuffers();

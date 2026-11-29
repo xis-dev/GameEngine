@@ -5,6 +5,7 @@
 #include "glad/glad.h"
 #include "Graphics/Primitives/Quad.h"
 
+using namespace AGPEngine;
 QuadMesh::QuadMesh() {
     vao = VAO::Create();
     vbo = GLBufferObject::Create();

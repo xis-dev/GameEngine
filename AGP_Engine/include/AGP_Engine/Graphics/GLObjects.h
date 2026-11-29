@@ -1,31 +1,34 @@
 #pragma once
 #include "../Resources/Resource.h"
 
-class VAO: public GPUResource {
+namespace AGPEngine {
 
-public:
-    VAO() = default;
+    class VAO: public GPUResource {
 
-    VAO(VAO&&) = default;
-    VAO& operator=(VAO&&) = default;
+    public:
+        VAO() = default;
 
-    static VAO Create();
+        VAO(VAO&&) = default;
+        VAO& operator=(VAO&&) = default;
 
-    void bind() const;
-    void unbind() const;
+        static VAO Create();
 
-    void destroy() override;
-};
+        void bind() const;
+        void unbind() const;
 
-class GLBufferObject: public GPUResource {
-public:
-    GLBufferObject() = default;
+        void destroy() override;
+    };
 
-    GLBufferObject(GLBufferObject&&) = default;
-    GLBufferObject& operator=(GLBufferObject&&) = default;
+    class GLBufferObject: public GPUResource {
+    public:
+        GLBufferObject() = default;
 
-    static GLBufferObject Create();
+        GLBufferObject(GLBufferObject&&) = default;
+        GLBufferObject& operator=(GLBufferObject&&) = default;
 
-    // TODO: Binding and buffer data
-    void destroy() override;
-};
+        static GLBufferObject Create();
+
+        // TODO: Binding and buffer data
+        void destroy() override;
+    };
+}

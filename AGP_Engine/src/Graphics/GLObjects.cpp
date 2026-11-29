@@ -3,6 +3,7 @@
 #include "glad/glad.h"
 
 
+using namespace AGPEngine;
 VAO VAO::Create() {
     VAO out;
     glGenVertexArrays(1, &out.m_handle);
