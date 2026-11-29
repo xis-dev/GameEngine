@@ -76,6 +76,7 @@ Resource::Handle Texture2D::loadFromFile(const std::string &file) {
         return handle;
     }
 
+    stbi_set_flip_vertically_on_load(true);
     // Want RGBA(4) channel data
     int channels{};
     unsigned char* data = stbi_load(file.c_str(), &m_data.width, &m_data.height, &channels, 4);
