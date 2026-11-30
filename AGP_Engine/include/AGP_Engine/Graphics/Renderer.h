@@ -6,10 +6,12 @@
 #include "AGP_Engine/Graphics/Camera2D.h"
 #include "Primitives/QuadMesh.h"
 #include "AGP_Engine/Resources/ResourceManager.h"
+#include "AGP_Engine/Core/ECS/Components/SpriteRenderer.h"
 
 namespace AGPEngine {
 
     class Renderer {
+
 
     public:
         Renderer(Window* win, int vpWidth, int vpHeight);
@@ -41,18 +43,25 @@ namespace AGPEngine {
         std::unique_ptr<QuadMesh> m_spriteMesh {nullptr};
         Shader m_spriteShader{};
 
+        struct SpriteInstanceInfo {
+            glm::mat4 modelMatrix{};
+            glm::vec2 uvOffset{};
+            glm::vec2 uvScale{};
+        };
+
         // Model matrices of every sprite drawn this frame, uploaded to the SSBO in one go
-        GLBufferObject m_modelMatrixSSBO{};
+        GLBufferObject m_spriteInfoSSBO{};
         // Current size of the SSBO's storage in bytes, so we only reallocate when it needs to grow
-        size_t m_modelMatrixSSBOCapacity{0};
-        std::vector<glm::mat4> m_modelMatrices{};
+        size_t m_spriteInfoSSBOCapacity{0};
+        std::vector<SpriteInstanceInfo> m_spriteInfos{};
+        // Staged buffer for entities with sprites using textures that are not in the atlas(using repeat tiling modes), these need their own draw call
+        std::vector<std::pair<Entity*, SpriteRenderer*>> m_separateDrawEnts{};
 
         // Callback functions and bindings
         ScopedBinding<int, int> WindowResizedBinding{};
         void onWindowResized(int width, int height);
 
-        ResourceManager<Texture2D> textureTester{};
-        Resource::Handle texHandle{};
 
     };
+
 }

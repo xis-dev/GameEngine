@@ -1,0 +1,91 @@
+#pragma once
+
+#include <string>
+#include <vector>
+#include <cstdint>
+
+#include "AGP_Engine/Resources/Resource.h"
+#include "glm/vec2.hpp"
+#include "glm/vec4.hpp"
+
+namespace AGPEngine {
+
+    struct ImageData {
+        int width{};
+        int height{};
+        // May be unneeded, textures will get uploaded but here incase
+        std::vector<uint8_t> pixels{};
+    };
+
+    struct SamplerInfo {
+        // How to wrap the x(s) and y(t) axis of a texture
+        enum class WrapType: uint8_t {
+            ClampToEdge,
+            ClampToBorder,
+            Repeat,
+            MirroredRepeat
+        } xWrap{}, yWrap{};
+
+        // GLenums are usually defined as unsigned integers
+        static uint32_t wrapToGLenum(WrapType wrap);
+        // Does nothing unless wrap is set to ClampToBorder
+        glm::vec4 borderColor{};
+
+
+    };
+
+    class GPUTexture2D: public GPUResource
+    {
+
+    public:
+        void upload(const ImageData& texData, const SamplerInfo& info ={});
+
+        void destroy() override;
+
+    private:
+        int m_width{};
+        int m_height{};
+    };
+
+    struct AtlasRegion {
+        glm::vec2 offset;
+        glm::vec2 scale;
+    };
+
+    struct TextureData {
+        ImageData image{};
+        AtlasRegion region{};
+    };
+
+    class Texture2D: public Resource<Texture2D> {
+
+        using Handle = ResourceHandle<Texture2D>;
+        // Since im using atlasing, non repeat textures can have the same uploaded gpu texture, lest their wrap mode is repeat
+        std::shared_ptr<GPUTexture2D> m_gpuTexture{std::make_shared<GPUTexture2D>()};
+
+    public:
+        Texture2D() = default;
+
+        Texture2D(Texture2D&&) = default;
+        Texture2D& operator=(Texture2D&&) =  default;
+
+        void destroy() override;
+        Handle loadFromFile(const std::string &file) override;
+        const GPUTexture2D& getGPUTex() const {return *m_gpuTexture.get();}
+
+
+        // Helper texture to know if the sampler is repeat or not
+        bool samplerIsRepeat() const;
+
+
+        const SamplerInfo& getSamplerInfo() const;
+        const TextureData& getTextureData() const;
+
+
+        friend class TextureManager;
+    private:
+        TextureData m_data{};
+        SamplerInfo m_samplerInfo{};
+    };
+
+}

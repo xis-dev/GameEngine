@@ -83,9 +83,12 @@ set(PROJECT_SOURCES
         include/AGP_Engine/Graphics/Camera2D.h
         src/ECS/Components/Transform.cpp
         src/Graphics/Camera2D.cpp
-        include/AGP_Engine/Resources/GPUTexture2D.h
-        src/Resources/GPUTexture2D.cpp
+        include/AGP_Engine/Resources/Texture2D.h
+        src/Resources/Texture2D.cpp
         external_deps/stb/stb_image.cpp
+        include/AGP_Engine/Resources/TextureManager.cpp
+        include/AGP_Engine/Resources/TextureManager.h
+        external_deps/stb/stb_rect_pack.cpp
 )
 
 add_library(AGP_Engine STATIC
@@ -100,7 +103,7 @@ add_library(AGP_Engine STATIC
 
 
 
-target_compile_definitions(AGP_Engine PRIVATE
+target_compile_definitions(AGP_Engine PUBLIC
         $<$<CONFIG:Debug>:DEBUG>
         SHADER_DIR="${CMAKE_CURRENT_SOURCE_DIR}/assets/shaders/"
         TEXTURES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/assets/textures/"

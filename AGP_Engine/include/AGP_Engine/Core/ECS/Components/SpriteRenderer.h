@@ -1,24 +1,24 @@
 #pragma once
-
-#include <cstdio>
-
 #include "Component.h"
 #include "glm/vec2.hpp"
 #include "glm/vec3.hpp"
-#include "Resources/Resource.h"
+
+#include "AGP_Engine/Resources/Resource.h"
+#include "AGP_Engine/Resources/Texture2D.h"
 
 namespace AGPEngine {
 
     class SpriteRenderer: public Component {
     public:
         SpriteRenderer() = default;
-        SpriteRenderer(const Resource::Handle& texture): m_texture(texture){}
+        SpriteRenderer(const ResourceHandle<Texture2D>& texture): m_texture(texture){}
 
 
-        void setTexture(const Resource::Handle& texture) {
+        void setTexture(const ResourceHandle<Texture2D>& texture) {
             m_texture = texture;
         }
-        const Resource::Handle getTexture() const {return m_texture;}
+
+        const ResourceHandle<Texture2D> getTexture() const {return m_texture;}
        // void DrawSprite(auto &texture, glm::vec2 position,
          //   glm::vec2 size = glm::vec2(10.0f, 10.0f), float rotate = 0.0f,
            // glm::vec3 color = glm::
@@ -30,7 +30,7 @@ namespace AGPEngine {
         float m_rotation{};
         // Z/Depth sorting layer, default to 1 so the idea of a "background" is 0
         int zLayer{1};
-        Resource::Handle m_texture{};
+        ResourceHandle<Texture2D> m_texture{};
 
         // These are pretty much in renderer for now
        // Shader       shader;

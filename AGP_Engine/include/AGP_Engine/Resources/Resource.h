@@ -6,10 +6,41 @@
 
 namespace AGPEngine {
 
+    template <typename T>
+    struct ResourceHandle {
+        // Handles are stored as strings(canonical file location)
+        using Identifier = std::string;
+        inline static ResourceHandle Invalid{};
+        static constexpr Identifier InvalidID{};
+
+        bool operator== (const ResourceHandle& h) const {
+            return id == h.id;
+        }
+
+        bool operator!=(const ResourceHandle &h) const {
+            return !operator==(h);
+        }
+
+        operator bool() const {
+            return id != InvalidID;
+        }
+
+        bool operator!() const {
+            return !static_cast<bool>(*this);
+        }
+
+        Identifier id{InvalidID};
+
+    };
+
+    // Templated to forgo the need for storing "types"
+    template <typename T>
     class Resource {
 
-    public:
+    protected:
+        ResourceHandle<T> m_handle{};
 
+    public:
         Resource() = default;
         virtual ~Resource() = default;
 
@@ -17,63 +48,36 @@ namespace AGPEngine {
         Resource(const Resource&) = delete;
         Resource& operator=(const Resource&) = delete;
 
-        Resource(Resource&& r) noexcept: m_handle(std::exchange(r.m_handle, Handle::Invalid)){}
+        Resource(Resource&& r) noexcept: m_handle(std::exchange(r.m_handle, ResourceHandle<T>::Invalid)){}
         Resource& operator=(Resource&& r) noexcept {
             if (this != &r) {
                 destroy();
-                m_handle = std::exchange(r.m_handle, Handle::Invalid);
+                m_handle = std::exchange(r.m_handle, ResourceHandle<T>::Invalid);
             }
             return *this;
         }
 
+
         virtual void destroy() = 0;
 
-        struct Handle {
-            // Handles are stored as strings(canonical file location)
-            using Identifier = std::string;
-            static Handle Invalid;
-            static constexpr Identifier InvalidID{};
 
-            bool operator== (const Handle& h) const {
-                return id == h.id;
-            }
-
-            bool operator!=(const Handle &h) const {
-                return !operator==(h);
-            }
-
-            operator bool() const {
-                return id != InvalidID;
-            }
-
-            bool operator!() const {
-               return !static_cast<bool>(*this);
-            }
-
-            Identifier id{InvalidID};
-
-        };
-
-        const Handle& getHandle() const {return m_handle;}
+        const ResourceHandle<T>& getHandle() const {return m_handle;}
         bool isValid() const {
-            return m_handle != Handle::Invalid;
+            return m_handle != ResourceHandle<T>::Invalid;
         }
 
-        virtual Handle loadFromFile(const std::string& file) {
+        virtual ResourceHandle<T> loadFromFile(const std::string& file) {
             // TODO: Discuss with Joni over canonical or absolute, low prio
             auto filePath = std::filesystem::absolute(file);
             if (!std::filesystem::exists(filePath)) {
-                return Handle::Invalid;
+                return ResourceHandle<T>::Invalid;
             }
 
-            m_handle = Handle{filePath.string()};
+            m_handle = ResourceHandle<T>{filePath.string()};
             return m_handle;
         }
-    protected:
-        Handle m_handle{};
     };
 
-    inline Resource::Handle Resource::Handle::Invalid {InvalidID};
 
     // TODO: Not 100% sure on normal cpu based resources so just gpu for now
     class GPUResource {
@@ -110,10 +114,10 @@ namespace AGPEngine {
 }
 
 namespace std {
-    template<>
-    struct hash<AGPEngine::Resource::Handle> {
-        size_t operator() (const AGPEngine::Resource::Handle& h) const noexcept {
-            return std::hash<AGPEngine::Resource::Handle::Identifier>{}(h.id);
+    template<typename T>
+    struct hash<AGPEngine::ResourceHandle<T>> {
+        size_t operator() (const AGPEngine::ResourceHandle<T>& h) const noexcept {
+            return std::hash<typename AGPEngine::ResourceHandle<T>::Identifier>{}(h.id);
         }
     };
 }

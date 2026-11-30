@@ -1,0 +1,95 @@
+#include "Resources/Texture2D.h"
+
+
+#include <cstring>
+#include <filesystem>
+#include <iostream>
+
+#include "glad/glad.h"
+#include "stb/stb_image.h"
+using namespace AGPEngine;
+
+uint32_t SamplerInfo::wrapToGLenum(WrapType wrap) {
+    switch (wrap) {
+        case WrapType::Repeat:
+            return GL_REPEAT;
+
+        case WrapType::MirroredRepeat:
+            return GL_MIRRORED_REPEAT;
+
+        case WrapType::ClampToBorder:
+            return GL_CLAMP_TO_BORDER;
+
+        case WrapType::ClampToEdge:
+            return GL_CLAMP_TO_EDGE;
+        default:
+            throw std::invalid_argument("AGP_ENGINE: Unsupported wrap type.");
+    }
+}
+
+void GPUTexture2D::upload(const ImageData &texData, const SamplerInfo &info) {
+
+    glGenTextures(1, &m_handle);
+    glBindTexture(GL_TEXTURE_2D, m_handle);
+
+    // TODO: Configurable parameters
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, static_cast<GLint>(SamplerInfo::wrapToGLenum(info.xWrap)));
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, static_cast<GLint>(SamplerInfo::wrapToGLenum(info.yWrap)));
+
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, texData.width, texData.height, 0, GL_RGBA, GL_UNSIGNED_BYTE, texData.pixels.data());
+    //glGenerateMipmap(GL_TEXTURE_2D);
+
+    glBindTexture(GL_TEXTURE_2D, 0);
+}
+
+void GPUTexture2D::destroy() {
+    if (m_handle != InvalidHandle) {
+        glDeleteTextures(1, &m_handle);
+    }
+}
+
+void Texture2D::destroy() {
+    // Not much to do here
+}
+
+ResourceHandle<Texture2D> Texture2D::loadFromFile(const std::string &file) {
+
+    auto handle = Resource::loadFromFile(file);
+    if (!handle) {
+        return handle;
+    }
+
+    stbi_set_flip_vertically_on_load(true);
+    // Want RGBA(4) channel data
+    int channels{};
+    unsigned char* data = stbi_load(file.c_str(), &m_data.image.width, &m_data.image.height, &channels, 4);
+
+    auto dataSize = (size_t)m_data.image.width * (size_t)m_data.image.height * 4;
+
+    m_data.image.pixels.resize(dataSize);
+    memcpy(m_data.image.pixels.data(), data, dataSize);
+
+    stbi_image_free(data);
+
+    // TODO: Im okay with auto uploading for now but ideally id separate then use flags
+    m_gpuTexture->upload(m_data.image, m_samplerInfo);
+    if (m_gpuTexture->getHandle() == GPUResource::InvalidHandle) {
+        std::cerr << "AGP_ENGINE::TEXTURE_2D: Failed to load texture onto gpu from file: " << file << std::endl;
+    }
+
+    return handle;
+}
+
+bool Texture2D::samplerIsRepeat() const {
+    return      getSamplerInfo().xWrap == SamplerInfo::WrapType::Repeat ||
+                getSamplerInfo().yWrap == SamplerInfo::WrapType::Repeat ||
+                getSamplerInfo().xWrap == SamplerInfo::WrapType::MirroredRepeat ||
+                getSamplerInfo().yWrap == SamplerInfo::WrapType::MirroredRepeat ;
+}
+
+const SamplerInfo & Texture2D::getSamplerInfo() const {return m_samplerInfo;}
+
+const TextureData & Texture2D::getTextureData() const {return m_data;}

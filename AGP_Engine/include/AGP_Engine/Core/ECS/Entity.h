@@ -66,7 +66,7 @@ namespace AGPEngine {
         C* getComponent() {
             if (!m_components.contains(Component::GetID<C>())) return nullptr;
 
-            return m_components[Component::GetID<C>()].get();
+            return static_cast<C*>(m_components[Component::GetID<C>()].get());
         }
 
 

@@ -2,15 +2,18 @@
 #include <algorithm>
 #include <iostream>
 #include "SDL3/SDL.h"
-#include "Graphics/Renderer.h"
+
 
 
 using namespace AGPEngine;
+Engine* Engine::Instance = nullptr;
 Engine::Engine(int winWidth, int winHeight, const std::string &winTitle, bool runOnInit) {
 
     if (!init(winWidth, winHeight, winTitle)) {
         return;
     }
+
+    Instance = this;
 
     //if (runOnInit) { run(TODO); }
 
@@ -41,7 +44,7 @@ bool Engine::init(int winWidth, int winHeight, const std::string &winTitle) {
 
 
     m_renderer = std::make_unique<Renderer>(m_window.get(), winWidth, winHeight);
-    if (!m_renderer || !m_renderer->isValid())
+    if (!m_renderer->isValid())
     {
         std::cerr << "AGP_ENGINE: Engine Initialization Failed: Renderer could not be created.\n";
         m_renderer->destroy();
@@ -51,6 +54,8 @@ bool Engine::init(int winWidth, int winHeight, const std::string &winTitle) {
         valid = false;
         return valid;
     }
+
+    m_textureManager = std::make_unique<TextureManager>();
 
 
     //Renderer::Init();
@@ -75,6 +80,7 @@ void Engine::run(Level& level) {
     // Cap Deltatime at 1s, so dragging the window or hitting a breakpoint doesn't result in a huge update when the loop resumes
     constexpr float MaxDeltaTime = 0.1f;
 
+    m_textureManager->buildAtlas();
 
     level.onGameBegin();
     while (!m_window->shouldClose()) {

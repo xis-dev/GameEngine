@@ -3,8 +3,11 @@
 #include <memory>
 #include <string>
 
-#include "Window.h"
 #include "AGP_Engine/Graphics/Renderer.h"
+#include "AGP_Engine/Core/Window.h"
+#include "Level.h"
+#include "AGP_Engine/Resources/TextureManager.h"
+
 
 namespace AGPEngine{
     // Start point
@@ -24,9 +27,12 @@ namespace AGPEngine {
 
         [[nodiscard]] bool isValid() const;
 
-
         // Only works if isValid() is true. We can reach the camera via getRenderer().getCamera()
         [[nodiscard]] Renderer& getRenderer() { return *m_renderer; }
+
+        // These are temporary hacks to get sprites up
+        static Engine* Get() {return Instance;}
+        static TextureManager* GetTextureManager() {return Instance->m_textureManager.get();}
 
     private:
         // Engine has been initialized and is in a valid state to be destroyed
@@ -34,5 +40,8 @@ namespace AGPEngine {
 
         std::unique_ptr<Window> m_window{nullptr};
         std::unique_ptr<Renderer> m_renderer{nullptr};
+        std::unique_ptr<TextureManager> m_textureManager{nullptr};
+
+        static Engine* Instance;
     };
 }

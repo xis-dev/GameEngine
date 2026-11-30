@@ -51,6 +51,7 @@ void QuadMesh::drawInstanced(uint32_t instanceCount)
 
     vao.bind();
     glDrawElementsInstanced(GL_TRIANGLES, static_cast<GLsizei>(indices.size()), GL_UNSIGNED_INT, nullptr, static_cast<GLsizei>(instanceCount));
+
 }
 
 
