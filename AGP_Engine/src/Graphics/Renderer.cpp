@@ -91,7 +91,9 @@ namespace  AGPEngine
 
         // 1. Gather one model matrix per drawable entity. Everything is a sprite on the same quad,
         //    so the matrices are all the GPU needs to know to place them.
+
         m_spriteInfos.clear();
+        m_separateDrawEnts.clear();
 
         auto* texManager = Engine::GetTextureManager();
         if (!texManager->atlasIsValid()) // TODO: Draw none atlased for all ents
@@ -159,7 +161,6 @@ namespace  AGPEngine
         }
 
         m_renderWindow->swapBuffers();
-
     }
 
     void Renderer::destroy() {

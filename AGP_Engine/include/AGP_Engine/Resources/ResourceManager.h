@@ -23,26 +23,33 @@ namespace AGPEngine {
 
             return it->second.get();
         }
+
     protected:
         // Map of resource locations to the actual object
         std::unordered_map<ResourceHandle<T>, std::unique_ptr<T>> m_resources{};
+
+    private:
+        bool m_loadingEnabled{true};
     };
 
     template<typename T> requires std::derived_from<T, Resource<T>>
     ResourceHandle<T> ResourceManager<T>::load(const std::string &file) {
 
+        auto fileAsHandle = ResourceHandle<T>{file};
+        // Let double load override but issue warning, file could be updated
+        if (m_resources.contains(fileAsHandle)) {
+            std::cerr << "AGP_ENGINE::RESOURCE_MANAGER: Found previous existing resource while loading: " << file << ". Updating resource with new instance.\n";
+        }
+
         T out;
         auto outHandle = out.loadFromFile(file);
         if (outHandle == ResourceHandle<T>::Invalid) return outHandle;
 
-        // Let double load override but issue warning, file could be updated
-        if (m_resources.contains(outHandle)) {
-            std::cerr << "AGP_ENGINE::RESOURCE_MANAGER: Found previous existing resource while loading: " << file << ". Updating resource with new instance.\n";
-        }
         m_resources[outHandle] = std::make_unique<T>(std::move(out));
 
         return outHandle;
 
     }
+
 
 }

@@ -1,5 +1,5 @@
 #pragma once
-#include "Graphics/Vertex.h"
+#include "AGP_Engine/Graphics/Vertex.h"
 
 
 struct Triangle {

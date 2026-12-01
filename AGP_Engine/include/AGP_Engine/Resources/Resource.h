@@ -13,6 +13,11 @@ namespace AGPEngine {
         inline static ResourceHandle Invalid{};
         static constexpr Identifier InvalidID{};
 
+        ResourceHandle() = default;
+        ResourceHandle(const Identifier& identifier) {
+            id = std::filesystem::canonical(std::filesystem::absolute(identifier));
+        }
+
         bool operator== (const ResourceHandle& h) const {
             return id == h.id;
         }
@@ -67,13 +72,12 @@ namespace AGPEngine {
         }
 
         virtual ResourceHandle<T> loadFromFile(const std::string& file) {
-            // TODO: Discuss with Joni over canonical or absolute, low prio
-            auto filePath = std::filesystem::absolute(file);
-            if (!std::filesystem::exists(filePath)) {
+            ResourceHandle<T> handle = {file};
+            if (!std::filesystem::exists(handle.id)) {
                 return ResourceHandle<T>::Invalid;
             }
 
-            m_handle = ResourceHandle<T>{filePath.string()};
+            m_handle = handle;
             return m_handle;
         }
     };

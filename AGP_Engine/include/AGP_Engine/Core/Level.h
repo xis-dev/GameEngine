@@ -26,6 +26,9 @@ namespace AGPEngine {
 
         const std::vector<std::unique_ptr<Entity>>& getEntities() const {return m_entities;}
 
+        // Anything to be done prior to running the level, can be used to create resources as they cannot be loaded in during runtime
+        virtual void preBeginGame(){}
+
         // TODO: Gets changed to delegate
         virtual void onGameBegin() {
             for (const auto& entity: m_entities) {
