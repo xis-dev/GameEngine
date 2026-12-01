@@ -90,12 +90,13 @@ void Window::destroy() {
 void Window::pollEvents() {
     SDL_Event event;
     while (SDL_PollEvent(&event)) {
+        OnEvent.broadcast(event); // Keyboard and mouse events are handled by the InputManager.
         switch (event.type) {
             case SDL_EVENT_QUIT:
                 startCloseWindow();
                 break;
 
-            case SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED:
+            case SDL_EVENT_WINDOW_RESIZED:
                 OnResized.broadcast(event.window.data1, event.window.data2);
                 break;
 
