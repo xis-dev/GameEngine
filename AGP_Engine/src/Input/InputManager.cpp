@@ -74,7 +74,7 @@ namespace AGPEngine {
         return 1.0f;
     }
 
-    void InputManager::handleEvent(const SDL_Event &event) {
+    void InputManager::handleEvent(SDL_Event event) {
         switch (event.type) {
             case SDL_EVENT_KEY_DOWN:
                 // Ignore the OS repeating a held key, we track held state ourselves

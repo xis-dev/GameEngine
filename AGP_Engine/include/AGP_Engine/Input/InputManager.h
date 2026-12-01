@@ -92,7 +92,7 @@ namespace AGPEngine {
         void beginFrame();
 
         // Normally only called by the window through the binding made in attach()
-        void handleEvent(const SDL_Event& event);
+        void handleEvent(SDL_Event event); //For some reason. SDL_Event expects a value rather than a reference
 
 
         [[nodiscard]] bool isKeyDown(Key key) const;
@@ -135,6 +135,6 @@ namespace AGPEngine {
         glm::vec2 m_mouseDelta{0.0f};
         float m_mouseWheel{0.0f};
 
-        ScopedBinding<const SDL_Event&> m_eventBinding{};
+        ScopedBinding<SDL_Event> m_eventBinding{};
     };
 }
