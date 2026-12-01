@@ -13,9 +13,9 @@ namespace AGPEngine {
 
     class Window;
 
-    // Physical keys. Values match SDL's scancodes (which follow the USB HID usage table), but game code never
+    // Physical keys. Values match SDL's scancodes, but game code never
     // needs to include SDL. These are positions on the keyboard, not characters: Key::W is the key where W sits
-    // on a QWERTY layout, so WASD controls keep working on AZERTY/QWERTZ keyboards.
+    // on a QWERTY layout, so WASD controls keep working on AZERTY keyboards.
     enum class Key : uint16_t {
         Unknown = 0,
 

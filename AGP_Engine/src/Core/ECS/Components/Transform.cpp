@@ -20,11 +20,11 @@ void AGPEngine::Transform::move(const glm::vec3& translation) {
     m_position += translation;
 }
 
-glm::mat4 AGPEngine::Transform::getTransform() const {
+/*glm::mat4 AGPEngine::Transform::getTransform() const {
 
     glm::mat4 test = glm::mat4{1.0f};
     glm::mat4 out = glm::scale(test, m_scale);
     out = glm::toMat4(glm::quat(m_rotation)) * out;
     out = glm::translate(out, m_position);
     return out;
-}
+}*/

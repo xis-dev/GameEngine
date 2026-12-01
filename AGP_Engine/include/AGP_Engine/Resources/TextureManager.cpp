@@ -10,6 +10,20 @@
 #include "stb/stb_rect_pack.h"
 
 using namespace AGPEngine;
+
+ResourceHandle<Texture2D> TextureManager::load(const std::string &file, const TextureLoadOptions &options) {
+    Texture2D out;
+    auto handle = out.loadFromFile(file, options);
+    if (!handle) return handle;
+
+    // Let double load override but issue warning, file could be updated
+    if (m_resources.contains(handle)) {
+        std::cerr << "AGP_ENGINE::TEXTURE_MANAGER: Found previous existing resource while loading: " << file << ". Updating resource with new instance.\n";
+    }
+    m_resources[handle] = std::make_unique<Texture2D>(std::move(out));
+    return handle;
+}
+
 void TextureManager::buildAtlas() {
    const int pad = 1;
    std::vector<Texture2D*> packed;

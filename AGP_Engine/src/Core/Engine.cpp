@@ -38,6 +38,10 @@ bool Engine::init(int winWidth, int winHeight, const std::string &winTitle) {
     //m_window->OnClosed.bindFunction(this, &Engine::shutdown);
     m_window->setVsync(true);
 
+    m_input = std::make_unique<InputManager>();
+    m_input->attach(*m_window);
+
+
     int pixelW = winWidth;
     int pixelH = winHeight;
     m_window->getPixelSize(pixelW, pixelH);
@@ -87,6 +91,7 @@ void Engine::run(Level& level) {
         const uint64_t currentTime = SDL_GetPerformanceCounter();
         const double deltaTime = std::min(static_cast<float>(static_cast<double>(currentTime - lastCounter) / counterFrequency), MaxDeltaTime);
 
+        m_input->beginFrame();
         m_window->pollEvents();
 
         level.update(deltaTime);
@@ -109,3 +114,7 @@ void Engine::shutdown() {
 }
 
 bool Engine::isValid() const { return valid; }
+
+void Engine::requestQuitGame() {
+    if (m_window) m_window->requestClose();
+}

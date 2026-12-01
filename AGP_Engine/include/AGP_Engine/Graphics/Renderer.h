@@ -54,6 +54,9 @@ namespace AGPEngine {
         // Current size of the SSBO's storage in bytes, so we only reallocate when it needs to grow
         size_t m_spriteInfoSSBOCapacity{0};
         std::vector<SpriteInstanceInfo> m_spriteInfos{};
+
+        std::vector<SpriteInstanceInfo> m_separateSpriteInfos{};
+        std::vector<const Texture2D*> m_separateTextures{};
         // Staged buffer for entities with sprites using textures that are not in the atlas(using repeat tiling modes), these need their own draw call
         std::vector<std::pair<Entity*, SpriteRenderer*>> m_separateDrawEnts{};
 

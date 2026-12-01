@@ -3,6 +3,7 @@
 #include <string>
 #include <vector>
 #include <cstdint>
+#include <optional>
 
 #include "AGP_Engine/Resources/Resource.h"
 #include "glm/vec2.hpp"
@@ -10,11 +11,29 @@
 
 namespace AGPEngine {
 
+    struct ColorKey {
+        uint8_t r{255};
+        uint8_t g{0};
+        uint8_t b{255};
+        // Largest per channel difference that still counts as the key colour. 0 means an exact match.
+        // Using small values like 8->24 for lossy images like JPEG where the key colour is not exactly uniform.
+        uint8_t tolerance{8};
+
+        [[nodiscard]] bool matches(uint8_t pr, uint8_t pg, uint8_t pb) const {
+            const auto close = [this](uint8_t x, uint8_t y) {
+                return (x > y ? x - y : y - x) <= tolerance;
+            };
+            return close(pr, r) && close(pg, g) && close(pb, b);
+        }
+    };
+
     struct ImageData {
         int width{};
         int height{};
         // May be unneeded, textures will get uploaded but here incase
         std::vector<uint8_t> pixels{};
+
+        size_t applyColorKey(const ColorKey& colorKey);
     };
 
     struct SamplerInfo {
@@ -47,6 +66,12 @@ namespace AGPEngine {
         int m_height{};
     };
 
+    struct TextureLoadOptions
+    {
+    std::optional<ColorKey> colorKey{};
+        SamplerInfo sampler{};
+    };
+
     struct AtlasRegion {
         glm::vec2 offset;
         glm::vec2 scale;
@@ -71,6 +96,7 @@ namespace AGPEngine {
 
         void destroy() override;
         Handle loadFromFile(const std::string &file) override;
+        Handle loadFromFile(const std::string &file, const TextureLoadOptions& options);
         const GPUTexture2D& getGPUTex() const {return *m_gpuTexture.get();}
 
 

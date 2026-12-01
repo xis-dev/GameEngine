@@ -2,6 +2,7 @@
 
     #include <cstdint>
 #include <filesystem>
+#include <string>
 #include <utility>
 
 namespace AGPEngine {
@@ -12,6 +13,9 @@ namespace AGPEngine {
         using Identifier = std::string;
         inline static ResourceHandle Invalid{};
         static constexpr Identifier InvalidID{};
+
+
+
 
         ResourceHandle() = default;
         ResourceHandle(const Identifier& identifier) {
@@ -29,6 +33,7 @@ namespace AGPEngine {
         operator bool() const {
             return id != InvalidID;
         }
+
 
         bool operator!() const {
             return !static_cast<bool>(*this);
