@@ -6,7 +6,6 @@
 #include <unordered_map>
 
 #include "Resource.h"
-#include "Texture2D.h"
 
 namespace AGPEngine {
 
