@@ -91,7 +91,11 @@ set(PROJECT_SOURCES
         include/AGP_Engine/Resources/TextureManager.cpp
         include/AGP_Engine/Resources/TextureManager.h
         external_deps/stb/stb_rect_pack.cpp
+        src/Physics/PhysicsWorld2D.cpp
+        include/AGP_Engine/Physics/PhysicsWorld2D.h
         include/AGP_Engine/Input/InputManager.h
+        include/AGP_Engine/Core/ECS/Components/RigidBody.cpp
+        include/AGP_Engine/Core/ECS/Components/RigidBody.h
         src/Input/InputManager.cpp
 )
 

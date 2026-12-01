@@ -33,7 +33,7 @@ namespace AGPEngine {
     using ComponentID = uint32_t;
     struct Component {
 
-    class Entity* owner{nullptr};
+        friend Entity;
 
         template <typename C>
         requires std::derived_from<C, Component>
@@ -45,12 +45,21 @@ namespace AGPEngine {
         }
         virtual ~Component() = default;
 
+        virtual void onAttach(Entity* entity) {}
         virtual void onBegin() {}
         virtual void update(float deltaTime) {}
         virtual void onDestroy() {}
 
+        [[nodiscard]] Entity* getOwner() const {return m_owner;}
+    protected:
+        Entity* m_owner{nullptr};
     private:
         static ComponentID nextID;
+
+        void attach(Entity* entity) {
+            m_owner = entity;
+            onAttach(entity);
+        }
     };
 
     inline ComponentID Component::nextID = 0;

@@ -27,7 +27,8 @@ void main() {
     vPos = aPos;
     vUV = aUV;
 
-    vUV += infos[gl_InstanceID].uvOffset;
-    vUV *= infos[gl_InstanceID].uvScale;
-
+    if (uUseAtlas) {
+        vUV += infos[gl_InstanceID].uvOffset;
+        vUV *= infos[gl_InstanceID].uvScale;
+    }
 }

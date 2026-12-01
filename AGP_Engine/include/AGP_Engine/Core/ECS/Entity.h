@@ -11,7 +11,7 @@ namespace AGPEngine {
 
     class Level;
 
-    class Entity {
+    class Entity final {
         // Friend Level so it can access the constructor
         friend Level;
 
@@ -36,15 +36,11 @@ namespace AGPEngine {
             //Split the Component setup. I feel it works the same way, but is more readable
             auto component = std::make_unique<C>(std::forward<Args>(args)...);
             C* out = component.get();
-            out->owner = this;
+            out->onAttach(this);
 
             m_components[Component::GetID<C>()] = std::move(component);
             return out;
         }
-
-
-
-
 
         template <typename C>
         requires std::derived_from<C, Component>
@@ -57,16 +53,40 @@ namespace AGPEngine {
             return static_cast<const C*>(it->second.get());
         }
 
-
-
-
-
         template <typename C>
         requires std::derived_from<C, Component>
         C* getComponent() {
             if (!m_components.contains(Component::GetID<C>())) return nullptr;
 
             return static_cast<C*>(m_components[Component::GetID<C>()].get());
+        }
+
+        // Gets the first component that's derived from a given C
+        // More expensive than normal get and should be used sparingly
+        template <typename C>
+        requires std::derived_from<C, Component>
+        const C* getComponentOfType() const{
+            auto compIt = std::ranges::find_if(m_components, [](const auto& compPair) {
+                return dynamic_cast<C*>(compPair.second.get()) != nullptr;
+            });
+            if (compIt != m_components.end()) {
+                return static_cast<C*>(compIt->second.get());
+            }
+
+            return nullptr;
+        }
+
+        template <typename C>
+        requires std::derived_from<C, Component>
+        C* getComponentOfType() {
+            auto compIt = std::ranges::find_if(m_components, [](const auto& compPair) {
+                return dynamic_cast<C*>(compPair.second.get()) != nullptr;
+            });
+            if (compIt != m_components.end()) {
+                return static_cast<C*>(compIt->second.get());
+            }
+
+            return nullptr;
         }
 
 
@@ -80,11 +100,9 @@ namespace AGPEngine {
         }
 
 
-
-
-        virtual void begin();
-        virtual void update(float deltaTime);
-        virtual void destroy();
+        void begin();
+        void update(float deltaTime);
+        void destroy();
 
         bool isAlive() const;
 
