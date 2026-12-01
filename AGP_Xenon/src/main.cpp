@@ -38,7 +38,7 @@ using namespace AGPEngine;
 class BasicLevel: public AGPEngine::Level {
 
 public:
-    BasicLevel(ResourceHandle<Texture2D> p): plankton(p){}
+    BasicLevel(const ResourceHandle<Texture2D>& p): plankton(p){}
     void onGameBegin() override;
     void update(float deltaTime) override;
 
@@ -49,6 +49,7 @@ public:
 void BasicLevel::onGameBegin() {
     createEntity("basic");
     auto* basicEnt = getEntity("basic");
+    plankton = Engine::GetTextureManager()->getHandle("plankton");
     basicEnt->addComponent<AGPEngine::SpriteRenderer>(plankton);
     basicEnt->addComponent<TestComponent>(1.0f);
 
@@ -64,8 +65,10 @@ void AGPEngine::createGame() {
    Engine e{500, 500, "AGPEngine", false};
 
     auto* texMgr = Engine::GetTextureManager();
-    auto planktonHandle = texMgr->load(std::string(TEXTURES_DIR) + "plankton.jpg");
-    BasicLevel testLevel{planktonHandle};
+    //auto planktonHandle = texMgr->load(std::string(TEXTURES_DIR) + "plankton.jpg");
+    auto secondPlankton = texMgr->load(std::string(TEXTURES_DIR) + "plankton.jpg", {
+    .name = "plankton"});
+    BasicLevel testLevel{secondPlankton};
     e.run(testLevel);
 }
 
