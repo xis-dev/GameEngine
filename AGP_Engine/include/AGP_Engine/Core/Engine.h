@@ -8,6 +8,7 @@
 #include "AGP_Engine/Input/InputManager.h"
 #include "Level.h"
 #include "AGP_Engine/Resources/TextureManager.h"
+#include "Physics/PhysicsWorld2D.h"
 
 
 namespace AGPEngine{
@@ -38,6 +39,7 @@ namespace AGPEngine {
         // These are temporary hacks to get sprites up
         static Engine* Get() {return Instance;}
         static TextureManager* GetTextureManager() {return Instance->m_textureManager.get();}
+        static PhysicsWorld2D* GetPhysicsWorld() {return Instance->m_physicsWorld.get();}
 
     private:
         // Engine has been initialized and is in a valid state to be destroyed
@@ -47,6 +49,7 @@ namespace AGPEngine {
         std::unique_ptr<InputManager> m_input{nullptr};
         std::unique_ptr<Renderer> m_renderer{nullptr};
         std::unique_ptr<TextureManager> m_textureManager{nullptr};
+        std::unique_ptr<PhysicsWorld2D> m_physicsWorld{nullptr};
 
         static Engine* Instance;
     };

@@ -9,7 +9,7 @@
 struct TestComponent: public AGPEngine::Component {
 
     TestComponent(float testParams);
-    void onBegin() override;
+    void onBegin(const Level& level) override;
     void update(float deltaTime) override;
     void onDestroy() override;
 };
@@ -18,8 +18,8 @@ TestComponent::TestComponent(float testParams) {
     std::cout << "Test Component Param value: " << testParams << std::endl;
 }
 
-void TestComponent::onBegin() {
-    Component::onBegin();
+void TestComponent::onBegin(const Level& level) {
+    Component::onBegin(TODO);
     std::cout << "Test Component: Begin" << std::endl;
 }
 

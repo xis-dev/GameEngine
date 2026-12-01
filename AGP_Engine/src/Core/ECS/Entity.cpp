@@ -18,10 +18,15 @@ Entity::Entity(bool addTransform)
     m_alive = true;
 }
 
-void Entity::begin() {
+template<>
+void Entity::removeComponent<Transform>() {
+    std::cerr << "AGP_ENGINE::ENTITY: Cannot remove transform component. Request will be ignored.\n";
+}
+
+void Entity::begin(const Level &level) {
     if (!m_alive) return;
     for (const auto& component: m_components | std::ranges::views::values) {
-        component->onBegin();
+        component->onBegin(TODO);
     }
 }
 

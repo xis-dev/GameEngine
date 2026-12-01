@@ -7,6 +7,8 @@
 
 #include <vector>
 
+#include "Physics/PhysicsWorld2D.h"
+
 namespace AGPEngine {
 
     class Level {
@@ -26,15 +28,12 @@ namespace AGPEngine {
 
         const std::vector<std::unique_ptr<Entity>>& getEntities() const {return m_entities;}
 
+        void begin();
+
         // Anything to be done prior to running the level, can be used to create resources as they cannot be loaded in during runtime
         virtual void preBeginGame(){}
 
-        // TODO: Gets changed to delegate
-        virtual void onGameBegin() {
-            for (const auto& entity: m_entities) {
-                entity->begin();
-            }
-        }
+        virtual void onGameBegin() {}
 
         //virtual void updateBegin();
 
@@ -48,10 +47,17 @@ namespace AGPEngine {
         void updateEnd();
 
         void destroyEntity(Entity* entity);
+
+        PhysicsWorld2D& getPhysicsWorld() const;
+
+    protected:
+        PhysicsWorldDesc m_physicsWorldDescriptor{PhysicsWorldDesc::GetDefaultDesc()};
     private:
         std::vector<std::unique_ptr<Entity>> m_entities{};
         std::unordered_map<std::string, Entity*> m_namedEntities{};
         std::vector<Entity*> m_entitiesToBeDestroyed{};
+
+        std::unique_ptr<PhysicsWorld2D> m_physicsWorld{nullptr};
         //std::unordered_map<std::iterator<>>
     };
 }

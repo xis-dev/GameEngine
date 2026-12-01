@@ -99,8 +99,18 @@ namespace AGPEngine {
             return m_components.contains(Component::GetID<C>());
         }
 
+        template <typename C>
+        requires std::derived_from<C, Component>
+        void removeComponent() {
+            m_components.erase(Component::GetID<C>());
+        }
 
-        void begin();
+        // Removal specialization so transform is not removable
+        template<>
+        void removeComponent<Transform>();
+
+
+        void begin(const Level &level);
         void update(float deltaTime);
         void destroy();
 

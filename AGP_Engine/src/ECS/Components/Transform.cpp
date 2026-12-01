@@ -7,9 +7,10 @@
 
 glm::mat4 AGPEngine::Transform::getTransform() const {
     // Model matrix is Transform * Rotation * Scale: scale first, then rotate, then translate.
-
-    const glm::mat4 translation = glm::translate(glm::mat4{1.0f}, m_position);
-    const glm::mat4 rotation = glm::toMat4(glm::quat(m_rotation));
-    const glm::mat4 scale = glm::scale(glm::mat4{1.0f}, m_scale);
-    return translation * rotation * scale;
+    // I Changed this just to reduce the amount of matrix multis per frame
+    glm::mat4 outTransform {1.0f};
+    outTransform = glm::scale(outTransform, m_scale);
+    outTransform = glm::toMat4(glm::quat(m_rotation)) * outTransform;
+    outTransform = glm::translate(outTransform, m_position);
+    return outTransform;
 }

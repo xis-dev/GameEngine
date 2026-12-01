@@ -34,6 +34,14 @@ AGPEngine::Entity * AGPEngine::Level::getEntity(const std::string &name) {
     return nullptr;
 }
 
+void AGPEngine::Level::begin() {
+    m_physicsWorld = std::make_unique<PhysicsWorld2D>();
+    for (const auto& entity: m_entities) {
+        entity->begin(*this);
+    }
+    onGameBegin();
+}
+
 void AGPEngine::Level::updateEnd() {
     // TODO: Once entities are ids, either get simply or stage a buffer of entities to be destroyed
     for (const auto& ent: m_entities) {
@@ -58,4 +66,8 @@ void AGPEngine::Level::destroyEntity(Entity *entity) {
     if (!entity) return;
     entity->m_alive = false;
     m_entitiesToBeDestroyed.push_back(entity);
+}
+
+AGPEngine::PhysicsWorld2D & AGPEngine::Level::getPhysicsWorld() const {
+    return *m_physicsWorld;
 }

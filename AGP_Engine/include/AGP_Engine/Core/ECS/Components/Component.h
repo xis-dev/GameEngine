@@ -29,6 +29,7 @@
 // }
 
 namespace AGPEngine {
+    class Level;
     class Entity;
     using ComponentID = uint32_t;
     struct Component {
@@ -46,7 +47,7 @@ namespace AGPEngine {
         virtual ~Component() = default;
 
         virtual void onAttach(Entity* entity) {}
-        virtual void onBegin() {}
+        virtual void onBegin(const Level& level) {}
         virtual void update(float deltaTime) {}
         virtual void onDestroy() {}
 
