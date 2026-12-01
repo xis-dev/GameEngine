@@ -53,7 +53,8 @@ set(DEPS_SOURCES
         src/Core/ECS/Components/SpriteRenderer.cpp
         include/AGP_Engine/Graphics/Camera2D.h
         src/ECS/Components/Transform.cpp
-        src/Graphics/Camera2D.cpp)
+        src/Graphics/Camera2D.cpp
+        include/AGP_Engine/Input/InputManager.h)
 
 set(PROJECT_SOURCES
         src/Core/Engine.cpp
@@ -89,6 +90,7 @@ set(PROJECT_SOURCES
         include/AGP_Engine/Resources/TextureManager.cpp
         include/AGP_Engine/Resources/TextureManager.h
         external_deps/stb/stb_rect_pack.cpp
+        include/AGP_Engine/Input/InputManager.h
 )
 
 add_library(AGP_Engine STATIC
@@ -99,7 +101,8 @@ add_library(AGP_Engine STATIC
         src/Core/ECS/Components/SpriteRenderer.cpp
         include/AGP_Engine/Graphics/Camera2D.h
         src/ECS/Components/Transform.cpp
-        src/Graphics/Camera2D.cpp)
+        src/Graphics/Camera2D.cpp
+        include/AGP_Engine/Input/InputManager.h)
 
 
 

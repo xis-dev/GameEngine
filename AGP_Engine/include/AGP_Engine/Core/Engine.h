@@ -5,6 +5,7 @@
 
 #include "AGP_Engine/Graphics/Renderer.h"
 #include "AGP_Engine/Core/Window.h"
+#include "AGP_Engine/Input/InputManager.h"
 #include "Level.h"
 #include "AGP_Engine/Resources/TextureManager.h"
 
@@ -30,6 +31,10 @@ namespace AGPEngine {
         // Only works if isValid() is true. We can reach the camera via getRenderer().getCamera()
         [[nodiscard]] Renderer& getRenderer() { return *m_renderer; }
 
+        [[nodiscard]] InputManager& getInputM() { return *m_input; }
+
+        void requestQuitGame();
+
         // These are temporary hacks to get sprites up
         static Engine* Get() {return Instance;}
         static TextureManager* GetTextureManager() {return Instance->m_textureManager.get();}
@@ -39,6 +44,7 @@ namespace AGPEngine {
         bool valid{};
 
         std::unique_ptr<Window> m_window{nullptr};
+        std::unique_ptr<InputManager> m_input{nullptr};
         std::unique_ptr<Renderer> m_renderer{nullptr};
         std::unique_ptr<TextureManager> m_textureManager{nullptr};
 

@@ -2,6 +2,7 @@
 
 
 #include <SDL3/SDL.h>
+#include <SDL3/SDL_events.h> //Just a guarantee events won't break
 #include <expected>
 #include <string>
 
@@ -42,7 +43,11 @@ namespace AGPEngine {
 
         void destroy();
 
+
+void requestClose() {startCloseWindow();};
+
         // Delegates
+        Delegate<SDL_Event> OnEvent{};
         Delegate<int, int> OnResized{};
         Delegate<> OnClosed{};
         Delegate<bool> OnMinimizedState{}; // Returns true if minimized
