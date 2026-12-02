@@ -1,7 +1,3 @@
-//
-// Created by seer on 11/23/26.
-//
-
 #include "../../include/AGP_Engine/Resources/Shader.h"
 
 #include <expected>
@@ -9,6 +5,7 @@
 #include <sstream>
 
 #include "glad/glad.h"
+#include "glm/gtc/type_ptr.hpp"
 
 
 namespace AGPEngine {
@@ -91,6 +88,81 @@ namespace AGPEngine {
             m_handle = InvalidHandle;
         }
 
+    }
+
+    void Shader::setUniform(const std::string &name, int value) {
+        // Using find so no need to double find(contains is pretty much find without value)
+        auto nameIt = m_uniformLocations.find(name);
+        if (nameIt == m_uniformLocations.end()) {
+            const auto location = glGetUniformLocation(m_handle, name.c_str());
+            if (location == -1) {
+                std::cerr << "AGP_ENGINE::SHADER: Failed to find uniform location: " << name << "\n";
+                return;
+            }
+            nameIt = m_uniformLocations.emplace(name, location).first;
+        }
+
+        glUniform1i(nameIt->second, value);
+    }
+
+    void Shader::setUniform(const std::string &name, float value) {
+        // Using find so no need to double find(contains is pretty much find without value)
+        auto nameIt = m_uniformLocations.find(name);
+        if (nameIt == m_uniformLocations.end()) {
+            const auto location = glGetUniformLocation(m_handle, name.c_str());
+            if (location == -1) {
+                std::cerr << "AGP_ENGINE::SHADER: Failed to find uniform location: " << name << "\n";
+                return;
+            }
+            nameIt = m_uniformLocations.emplace(name, location).first;
+        }
+
+        glUniform1f(nameIt->second, value);
+    }
+
+    void Shader::setUniform(const std::string &name, const glm::vec2 &value) {
+        // Using find so no need to double find(contains is pretty much find without value)
+        auto nameIt = m_uniformLocations.find(name);
+        if (nameIt == m_uniformLocations.end()) {
+            const auto location = glGetUniformLocation(m_handle, name.c_str());
+            if (location == -1) {
+                std::cerr << "AGP_ENGINE::SHADER: Failed to find uniform location: " << name << "\n";
+                return;
+            }
+            nameIt = m_uniformLocations.emplace(name, location).first;
+        }
+
+        glUniform2f(nameIt->second, value.x, value.y);
+    }
+
+    void Shader::setUniform(const std::string &name, const glm::vec3 &value) {
+        // Using find so no need to double find(contains is pretty much find without value)
+        auto nameIt = m_uniformLocations.find(name);
+        if (nameIt == m_uniformLocations.end()) {
+            const auto location = glGetUniformLocation(m_handle, name.c_str());
+            if (location == -1) {
+                std::cerr << "AGP_ENGINE::SHADER: Failed to find uniform location: " << name << "\n";
+                return;
+            }
+            nameIt = m_uniformLocations.emplace(name, location).first;
+        }
+
+        glUniform3f(nameIt->second, value.x, value.y, value.z);
+    }
+
+    void Shader::setUniform(const std::string &name, const glm::mat4 &value) {
+        // Using find so no need to double find(contains is pretty much find without value)
+        auto nameIt = m_uniformLocations.find(name);
+        if (nameIt == m_uniformLocations.end()) {
+            const auto location = glGetUniformLocation(m_handle, name.c_str());
+            if (location == -1) {
+                std::cerr << "AGP_ENGINE::SHADER: Failed to find uniform location: " << name << "\n";
+                return;
+            }
+            nameIt = m_uniformLocations.emplace(name, location).first;
+        }
+
+        glUniformMatrix4fv(nameIt->second, 1, GL_FALSE, glm::value_ptr(value));
     }
 
     std::expected<std::string, Error<Shader>> Shader::GetShaderSource(const std::string &file) {

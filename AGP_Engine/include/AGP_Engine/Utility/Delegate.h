@@ -179,11 +179,11 @@ public:
 
     template<typename... Params>
     class SingleScopedBinding {
-        std::weak_ptr<DelegateState<Params...>> m_state{};
+        std::weak_ptr<SingleCastDelegateState<Params...>> m_state{};
 
     public:
         SingleScopedBinding() = default;
-        SingleScopedBinding(std::weak_ptr<DelegateState<Params...>> state): m_state(state){}
+        SingleScopedBinding(std::weak_ptr<SingleCastDelegateState<Params...>> state): m_state(state){}
 
         SingleScopedBinding(const SingleScopedBinding&) = delete;
         SingleScopedBinding& operator=(const SingleScopedBinding&) = delete;
@@ -197,13 +197,14 @@ public:
             return *this;
         }
 
-        ~SingleScopedBinding() {unbind();}
 
         void unbind() {
             if (auto s = m_state.lock()) {
                 s->remove();
             }
         }
+
+        ~SingleScopedBinding() {unbind();}
 
         bool isBound() const {
             return m_state.lock() != nullptr;

@@ -115,13 +115,11 @@ namespace  AGPEngine
         // 1. Gather the info (model matrix + where its texture is) of every drawable entity. Everything is a sprite
         //    on the same quad, so this is all the GPU needs to know to place and texture them.
         m_spriteInfos.clear();
-        m_separateSpriteInfos.clear();
-        m_separateTextures.clear();
+        m_separateDraws.clear();
 
         auto* texManager = Engine::GetTextureManager();
         const bool atlasValid = texManager->atlasIsValid();
 
-        // TODO: using zLayer and orthographic projection camera, entity position z will be changed
         for (const auto& ent: level.getEntities()) {
 
             auto* spriteRenderer = ent->getComponent<SpriteRenderer>();
@@ -131,76 +129,85 @@ namespace  AGPEngine
             const Texture2D* sprite = texManager->get(spriteRenderer->getTexture());
             if (!sprite) continue;
 
-            const auto& region = sprite->getTextureData().region;
             // Textures that wrap as repeat cannot draw from the atlas. Neither can textures loaded after the atlas was
             // built (their region is still empty). Those are drawn separately with their own texture bound.
-            const bool inAtlas = atlasValid && !sprite->samplerIsRepeat() && region.scale.x > 0.0f && region.scale.y > 0.0f;
+            const bool inAtlas = atlasValid && !sprite->samplerIsRepeat();
+            if (!inAtlas) {
+                // Add the sprite info and its texture to the separate draw list
+                m_separateDraws.push_back({
+                    SpriteInstanceInfo{
+                        .modelMatrix = ent->transform->getTransform(),
+                            .uvOffset = {0.0f, 0.0f},
+                            .uvScale = {1.0f, 1.0f}
+                            }, {sprite}
+                });
+                continue;
+            }
 
-            const SpriteInstanceInfo info{
+            const auto& region = sprite->getTextureData().region;
+
+            m_spriteInfos.emplace_back(SpriteInstanceInfo{
                 .modelMatrix = ent->transform->getTransform(),
                 // Sprites that are not in the atlas use their whole texture
-                .uvOffset = inAtlas ? region.offset : glm::vec2{0.0f},
-                .uvScale  = inAtlas ? region.scale : glm::vec2{1.0f}
-            };
-
-            if (inAtlas) {
-                m_spriteInfos.push_back(info);
-            } else {
-                m_separateSpriteInfos.push_back(info);
-                m_separateTextures.push_back(sprite);
-            }
+                .uvOffset = region.offset,
+                .uvScale  = region.scale
+            });
         }
 
-        const size_t atlasCount = m_spriteInfos.size();
-        const size_t separateCount = m_separateSpriteInfos.size();
+        // Use shader and set uniforms that will be constant within all draw calls
+        m_spriteShader.use();
+        m_spriteShader.setUniform("uVPMatrix", m_camera.getViewProjection());
+        glActiveTexture(GL_TEXTURE0);
+        // Set texture unit
+        m_spriteShader.setUniform("uSprite", 0);
 
-        if (atlasCount + separateCount > 0) {
-            // 2. Upload them in one go (atlas sprites first, then the separate ones). Only reallocate the buffer when it has to grow.
-            const size_t bytes = (atlasCount + separateCount) * sizeof(SpriteInstanceInfo);
-            glBindBuffer(GL_SHADER_STORAGE_BUFFER, m_spriteInfoSSBO.getHandle());
-            if (bytes > m_spriteInfoSSBOCapacity) {
-                // Grow geometrically so spawning lots of entities doesn't reallocate every frame
-                m_spriteInfoSSBOCapacity = std::max(bytes, m_spriteInfoSSBOCapacity * 2);
-                glBufferData(GL_SHADER_STORAGE_BUFFER, static_cast<GLsizeiptr>(m_spriteInfoSSBOCapacity), nullptr, GL_DYNAMIC_DRAW);
-            }
-            if (atlasCount > 0) {
-                glBufferSubData(GL_SHADER_STORAGE_BUFFER, 0,
-                                static_cast<GLsizeiptr>(atlasCount * sizeof(SpriteInstanceInfo)), m_spriteInfos.data());
-            }
-            if (separateCount > 0) {
-                glBufferSubData(GL_SHADER_STORAGE_BUFFER, static_cast<GLintptr>(atlasCount * sizeof(SpriteInstanceInfo)),
-                                static_cast<GLsizeiptr>(separateCount * sizeof(SpriteInstanceInfo)), m_separateSpriteInfos.data());
-            }
-            glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 0, m_spriteInfoSSBO.getHandle());
-            glBindBuffer(GL_SHADER_STORAGE_BUFFER, 0);
-
-            // 3. Draw. One call for every sprite in the atlas...
-            m_spriteShader.use();
-            glUniformMatrix4fv(0, 1, GL_FALSE, glm::value_ptr(m_camera.getViewProjection()));
-            glActiveTexture(GL_TEXTURE0);
-            // Set texture unit
-            glUniform1i(1, 0);
-
-            if (atlasCount > 0) {
-                // Everything in this call comes from the atlas, so one binding covers them all
-                glBindTexture(GL_TEXTURE_2D, texManager->atlasHandle);
-                glUniform1i(3, 0); // Instances start at the beginning of the buffer
-                m_spriteMesh->drawInstanced(static_cast<uint32_t>(atlasCount));
-            }
-
-            // ...and one call each for the ones that are not
-            for (size_t i = 0; i < separateCount; ++i) {
-                glBindTexture(GL_TEXTURE_2D, m_separateTextures[i]->getGPUTex().getHandle());
-                glUniform1i(3, static_cast<GLint>(atlasCount + i)); // Skip to this sprite's info
-                m_spriteMesh->drawInstanced(1);
-            }
-
-            glBindTexture(GL_TEXTURE_2D, 0);
-            glBindVertexArray(0);
+        glBindBuffer(GL_SHADER_STORAGE_BUFFER, m_spriteInfoSSBO.getHandle());
+        const size_t atlasedSpritesBytes = m_spriteInfos.size() * sizeof(SpriteInstanceInfo);
+        // Ensure at least one sprite instance info is allocated, unless both are empty
+        const size_t ssboRequiredBytes = atlasedSpritesBytes != 0 ? atlasedSpritesBytes : m_separateDraws.empty() ? 0 : sizeof(SpriteInstanceInfo);
+        if (ssboRequiredBytes > m_spriteInfoSSBOCapacity) {
+            // Grow geometrically so spawning lots of entities doesn't reallocate every frame
+            m_spriteInfoSSBOCapacity = std::max(ssboRequiredBytes, m_spriteInfoSSBOCapacity * 2);
+            glBufferData(GL_SHADER_STORAGE_BUFFER, static_cast<GLsizeiptr>(m_spriteInfoSSBOCapacity), nullptr, GL_DYNAMIC_DRAW);
         }
+
+        if (!m_spriteInfos.empty()) {
+
+           m_spriteShader.setUniform("uUseAtlas", true);
+            // Upload the atlas sprites first
+            glBufferSubData(GL_SHADER_STORAGE_BUFFER, 0, static_cast<GLsizeiptr>(atlasedSpritesBytes), m_spriteInfos.data());
+
+            // Everything in this call comes from the atlas, so one binding covers them all
+            glBindTexture(GL_TEXTURE_2D, texManager->atlasHandle);
+            //glUniform1i(3, 0); // Instances start at the beginning of the buffer
+            m_spriteMesh->drawInstanced(m_spriteInfos.size());
+        }
+
+        if (!m_separateDraws.empty()) {
+            // Disable shader using the atlas
+           m_spriteShader.setUniform("uUseAtlas", false);
+            // Since separate ents only need one instance and draw at instance id one, we can use the same ssbo only setting the value of the first element
+            glBufferSubData(GL_SHADER_STORAGE_BUFFER, 0, sizeof(SpriteInstanceInfo), m_separateDraws.data());
+        }
+
+
+        for (const auto& [spriteInfo, texture]: m_separateDraws) {
+
+            m_spriteShader.setUniform("uSingleInstanceInfo.mModelMatrix", spriteInfo.modelMatrix);
+            m_spriteShader.setUniform("uSingleInstanceInfo.uvOffset", spriteInfo.uvOffset);
+            m_spriteShader.setUniform("uSingleInstanceInfo.uvScale", spriteInfo.uvScale);
+            glBindTexture(GL_TEXTURE_2D, texture->getGPUTex().getHandle());
+            m_spriteMesh->drawInstanced(1);
+        }
+
+        // Unbind ssbo, texture and vao
+        glBindBuffer(GL_SHADER_STORAGE_BUFFER, 0);
+        glBindTexture(GL_TEXTURE_2D, 0);
+        glBindVertexArray(0);
+
+
 
         m_renderWindow->swapBuffers();
-
     }
 
     void Renderer::destroy() {

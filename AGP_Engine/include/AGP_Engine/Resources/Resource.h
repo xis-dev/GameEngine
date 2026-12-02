@@ -1,6 +1,6 @@
     #pragma once
 
-    #include <cstdint>
+#include <cstdint>
 #include <filesystem>
 #include <string>
 #include <utility>
@@ -40,6 +40,8 @@
         bool operator!() const {
             return !static_cast<bool>(*this);
         }
+
+        bool isValid() const {return id != InvalidID;}
 
         Identifier id{InvalidID};
 

@@ -58,7 +58,7 @@ namespace AGPEngine {
             static b2ShapeDef ToB2d(const Settings& settings);
 
             // True if going from `from` to `to` can't be done with Box2D's runtime setters
-            // and the shape has to be destroyed and created again.
+            // meaning the shape has to be destroyed and created again.
             static bool RequiresRecreation(const Settings& from, const Settings& to);
 
             bool operator==(const Settings &) const = default;
@@ -66,10 +66,9 @@ namespace AGPEngine {
 
         [[nodiscard]] const b2Polygon& getNativePolygon() const {return m_box2dPolygon;}
 
-        // Replaces the collider's settings. Listeners are only notified if something actually changed.
-        // Typical use: auto s = col->getSettings(); s.isSensor = true; col->changeSettings(s);
         void changeSettings(const Settings& settings);
         [[nodiscard]] const Settings& getSettings() const;
+
 
     protected:
         // Call from derived classes whenever m_box2dPolygon is modified
@@ -78,10 +77,10 @@ namespace AGPEngine {
         b2Polygon m_box2dPolygon{};
         Settings m_settings{};
 
-        // previous settings and new settings
-        Delegate<const Settings&, const Settings&> OnSettingsChanged{};
-        Delegate<const b2Polygon&> OnGeometryChanged{};
-        Delegate<> OnColliderDestroyed{};
+        // Single cast delegates as multi can be quite expensive and only the RigidBody needs these
+        SingleCastDelegate<const Settings&, const Settings&> OnSettingsChanged{};// previous settings and new settings
+        SingleCastDelegate<const b2Polygon&> OnGeometryChanged{};
+        SingleCastDelegate<> OnColliderDestroyed{};
     };
 
     class BoxCollider: public Collider2D {
@@ -225,13 +224,13 @@ namespace AGPEngine {
         void syncSettingsFromTransform();
 
         // Delegate Bindings
-        ScopedBinding<const Collider2D::Settings&, const Collider2D::Settings&> m_colliderSettingsBinding{};
+        SingleScopedBinding<const Collider2D::Settings&, const Collider2D::Settings&> m_colliderSettingsBinding{};
         void onColliderSettingsChanged(const Collider2D::Settings& previous, const Collider2D::Settings& current);
 
-        ScopedBinding<const b2Polygon&> m_colliderGeometryBinding{};
+        SingleScopedBinding<const b2Polygon&> m_colliderGeometryBinding{};
         void onColliderGeometryChanged(const b2Polygon& polygon);
 
-        ScopedBinding<> m_colliderDestroyedBinding{};
+        SingleScopedBinding<> m_colliderDestroyedBinding{};
         void onColliderDestroyed();
     };
 

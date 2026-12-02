@@ -16,6 +16,7 @@ public:
     //void setDefaultColorKey(std::optional<ColorKey> key) { m_defaultOptions.colorKey = key; }
 
 
+    ResourceHandle<Texture2D> load(const std::string &file, const LoadDescriptorForT<Texture2D> &desc) override;
     // Atlas to be built on load
     void buildAtlas();
     bool atlasIsValid() const;

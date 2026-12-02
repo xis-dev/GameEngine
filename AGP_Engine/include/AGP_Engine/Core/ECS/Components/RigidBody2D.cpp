@@ -337,6 +337,7 @@ RigidBody2D::BodyType RigidBody2D::getBodyType() const {
 void RigidBody2D::setCollider(Collider2D *collider) {
     if (collider == m_collider) return;
 
+
     m_colliderSettingsBinding.unbind();
     m_colliderGeometryBinding.unbind();
     m_colliderDestroyedBinding.unbind();

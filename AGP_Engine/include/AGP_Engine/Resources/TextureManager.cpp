@@ -11,6 +11,17 @@
 
 using namespace AGPEngine;
 
+ResourceHandle<Texture2D> TextureManager::load(const std::string &file, const LoadDescriptorForT<Texture2D> &desc) {
+    auto loadedHandle = ResourceManager::load(file, desc);
+    // If loading is attempted and succeeds after an atlas has been built, let it load and rebuild atlas, this makes loading very expensive during runtime
+    // Issue warning when loading during gameplay runtime(after atlas has been built)
+    if (m_builtAtlasSuccess && loadedHandle.isValid()) {
+        std::cerr << "AGP_ENGINE::TEXTURE_MANAGER: Loading resource, likely during gameplay runtime is expensive, try to avoid.\n";
+        buildAtlas();
+    }
+    return loadedHandle;
+}
+
 void TextureManager::buildAtlas() {
    const int pad = 1;
    std::vector<Texture2D*> packed;
@@ -77,6 +88,8 @@ void TextureManager::buildAtlas() {
         tex->m_gpuTexture = textureAtlas;
         // TODO: Clear previous texture data, same as atlas image data, is it really needed? storing 4x of the same textures in ram and vram rn(1 cpu, 1 cpu on atlas, 1 gpu, 1 gpu on atlas)
     }
+
+    m_builtAtlasSuccess = true;
 }
 
 bool TextureManager::atlasIsValid() const {

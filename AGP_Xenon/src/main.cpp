@@ -67,7 +67,7 @@ void AGPEngine::createGame() {
 
     auto* texMgr = Engine::GetTextureManager();
     //auto planktonHandle = texMgr->load(std::string(TEXTURES_DIR) + "plankton.jpg");
-    auto secondPlankton = texMgr->load(std::string(TEXTURES_DIR) + "plankton.jpg",{{}, {}, {}});
+    auto secondPlankton = texMgr->load(std::string(TEXTURES_DIR) + "plankton.jpg",{{.name = "plankton"}, {}, {}});
     BasicLevel testLevel{secondPlankton};
     e.run(testLevel);
 }

@@ -19,8 +19,4 @@ vec4 color = texture(uSprite, vUV);
 
 
     oFragColour = vec4(texture(uSprite,vUV).rgb, 1.0);
-
-
-    //Did you mean vFragColour?
-    //oFragColour = vec4(vFragPos, 1.0);
 }

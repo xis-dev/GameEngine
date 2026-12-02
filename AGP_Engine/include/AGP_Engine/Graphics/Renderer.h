@@ -55,8 +55,7 @@ namespace AGPEngine {
         size_t m_spriteInfoSSBOCapacity{0};
         std::vector<SpriteInstanceInfo> m_spriteInfos{};
 
-        std::vector<SpriteInstanceInfo> m_separateSpriteInfos{};
-        std::vector<const Texture2D*> m_separateTextures{};
+        std::vector<std::pair<SpriteInstanceInfo, const Texture2D*>> m_separateDraws{};
         // Staged buffer for entities with sprites using textures that are not in the atlas(using repeat tiling modes), these need their own draw call
         std::vector<std::pair<Entity*, SpriteRenderer*>> m_separateDrawEnts{};
 
