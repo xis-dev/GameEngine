@@ -13,6 +13,7 @@ namespace AGPEngine {
 using SubscriptionId = uint32_t;
 constexpr SubscriptionId InvalidSubscription = UINT32_MAX;
 
+    // TODO: Whole thing with unfortunately using raw ptrs, swap to weak + shared ptr for binding instances(owner)
 template <typename... Params>
 struct DelegateState {
     struct Slot {
@@ -137,7 +138,8 @@ public:
     void clear() { m_state->slots.clear(); }
     size_t size() const { return m_state->slots.size(); }
 
-    void broadcast(Params... params) const {
+    template <typename... Args>
+    void broadcast(Args&&... args) const {
         m_state->slotSnapshot.clear();
         for (auto& slot: m_state->slots | std::ranges::views::values) {
             if (slot->active) {
@@ -146,9 +148,107 @@ public:
         }
 
         for (auto& slot: m_state->slotSnapshot) {
-            slot->func(params...);
+            slot->func(std::forward<Args>(args)...);
         }
     }
 };
+
+
+    // Forward declaration to friend in state
+    template<typename... Params>
+    class SingleCastDelegate;
+
+    template<typename... Params>
+    class SingleScopedBinding;
+
+    template<typename... Params>
+    class SingleCastDelegateState {
+
+        friend SingleCastDelegate<Params...>;
+        friend SingleScopedBinding<Params...>;
+
+        std::function<void(Params...)> m_func{};
+
+        void set(std::function<void(Params...)> func) {
+            m_func = func;
+        }
+
+        void remove() {m_func = nullptr;}
+        bool isValid() const {return m_func != nullptr;}
+    };
+
+    template<typename... Params>
+    class SingleScopedBinding {
+        std::weak_ptr<DelegateState<Params...>> m_state{};
+
+    public:
+        SingleScopedBinding() = default;
+        SingleScopedBinding(std::weak_ptr<DelegateState<Params...>> state): m_state(state){}
+
+        SingleScopedBinding(const SingleScopedBinding&) = delete;
+        SingleScopedBinding& operator=(const SingleScopedBinding&) = delete;
+
+        SingleScopedBinding(SingleScopedBinding&& other) noexcept: m_state(std::move(other.m_state)) {}
+        SingleScopedBinding& operator=(SingleScopedBinding&& sb) noexcept {
+            if (this != &sb) {
+                unbind();
+                m_state = std::move(sb.m_state);
+            }
+            return *this;
+        }
+
+        ~SingleScopedBinding() {unbind();}
+
+        void unbind() {
+            if (auto s = m_state.lock()) {
+                s->remove();
+            }
+        }
+
+        bool isBound() const {
+            return m_state.lock() != nullptr;
+        }
+
+    };
+
+    template<typename... Params>
+    class SingleCastDelegate {
+
+        using State = SingleCastDelegateState<Params...>;
+        std::shared_ptr<State> m_state{std::make_shared<State>()};
+
+    public:
+        template<typename... Args>
+        void broadcast(Args&&... args) {
+            m_state->m_func(std::forward<Args>(args)...);
+        }
+
+        void bind(std::function<void(Params...)> func) {
+            m_state->set(std::move(func));
+        }
+
+        template <class Owner>
+        void bind(Owner* owningObject, void (Owner::*func)(Params...)) {
+            m_state->set([owningObject, func](Params... params) {
+                (owningObject->*func)(std::forward<Params>(params)...);
+            });
+        }
+
+        SingleScopedBinding<Params...> bindScoped(std::function<void(Params...)> func) {
+            m_state->set(std::move(func));
+            return SingleScopedBinding<Params...>(m_state);
+        }
+
+        template<class Owner>
+        SingleScopedBinding<Params...> bindScoped(Owner* owningObject, void (Owner::*func)(Params...)) {
+            bind(owningObject, func);
+            return SingleScopedBinding<Params...>(m_state);
+        }
+
+
+        void unbind() {m_state->remove();}
+
+
+    };
 
 }

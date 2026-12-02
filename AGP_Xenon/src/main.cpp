@@ -4,12 +4,13 @@
 
 #include "AGP_Engine/Core/Level.h"
 #include "AGP_Engine/Core/ECS/Components/SpriteRenderer.h"
+#include "AGP_Engine/Resources/ResourceLoadDescriptor.h"
 
 
 struct TestComponent: public AGPEngine::Component {
 
     TestComponent(float testParams);
-    void onBegin(const Level& level) override;
+    void onBegin(const AGPEngine::Level& level) override;
     void update(float deltaTime) override;
     void onDestroy() override;
 };
@@ -18,8 +19,8 @@ TestComponent::TestComponent(float testParams) {
     std::cout << "Test Component Param value: " << testParams << std::endl;
 }
 
-void TestComponent::onBegin(const Level& level) {
-    Component::onBegin(TODO);
+void TestComponent::onBegin(const AGPEngine::Level& level) {
+    Component::onBegin(level);
     std::cout << "Test Component: Begin" << std::endl;
 }
 
@@ -66,8 +67,7 @@ void AGPEngine::createGame() {
 
     auto* texMgr = Engine::GetTextureManager();
     //auto planktonHandle = texMgr->load(std::string(TEXTURES_DIR) + "plankton.jpg");
-    auto secondPlankton = texMgr->load(std::string(TEXTURES_DIR) + "plankton.jpg", {
-    .name = "plankton"});
+    auto secondPlankton = texMgr->load(std::string(TEXTURES_DIR) + "plankton.jpg",{{}, {}, {}});
     BasicLevel testLevel{secondPlankton};
     e.run(testLevel);
 }

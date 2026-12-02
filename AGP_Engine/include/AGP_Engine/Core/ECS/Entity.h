@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Components/Component.h"
-#include "Components/Transform.h"
+#include "Components/Transform2D.h"
 
 #include <iostream>
 #include <unordered_map>
@@ -17,18 +17,20 @@ namespace AGPEngine {
 
     private:
         // Private constructor, only level should be able to create entities
-        explicit Entity(bool addTransform = true);
+        Entity();
 
     public:
         virtual ~Entity() = default;
 
-        Transform* transform{nullptr};
+
+        Transform2D* transform{nullptr};
 
         template <typename C, typename... Args>
         requires std::derived_from<C, Component> &&
             std::is_constructible_v<C, Args...>
         C* addComponent(Args&&... args) {
 
+            if (!m_alive) return nullptr;
             // Let it override last component but issue warning
             if (m_components.contains(Component::GetID<C>())) {
                 std::cerr << "AGP_ENGINE::ENTITY: Warning: Overriding already existing component with this definition. Duplicate Component?\n";
@@ -36,7 +38,8 @@ namespace AGPEngine {
             //Split the Component setup. I feel it works the same way, but is more readable
             auto component = std::make_unique<C>(std::forward<Args>(args)...);
             C* out = component.get();
-            out->onAttach(this);
+            // attach() sets m_owner before calling onAttach
+            out->attach(this);
 
             m_components[Component::GetID<C>()] = std::move(component);
             return out;
@@ -45,6 +48,7 @@ namespace AGPEngine {
         template <typename C>
         requires std::derived_from<C, Component>
         const C* getComponent() const {
+            if (!m_alive) return nullptr;
             if (!m_components.contains(Component::GetID<C>())) return nullptr;
 
             auto it = m_components.find(Component::GetID<C>());
@@ -56,6 +60,7 @@ namespace AGPEngine {
         template <typename C>
         requires std::derived_from<C, Component>
         C* getComponent() {
+            if (!m_alive) return nullptr;
             if (!m_components.contains(Component::GetID<C>())) return nullptr;
 
             return static_cast<C*>(m_components[Component::GetID<C>()].get());
@@ -66,6 +71,7 @@ namespace AGPEngine {
         template <typename C>
         requires std::derived_from<C, Component>
         const C* getComponentOfType() const{
+            if (!m_alive) return nullptr;
             auto compIt = std::ranges::find_if(m_components, [](const auto& compPair) {
                 return dynamic_cast<C*>(compPair.second.get()) != nullptr;
             });
@@ -79,6 +85,8 @@ namespace AGPEngine {
         template <typename C>
         requires std::derived_from<C, Component>
         C* getComponentOfType() {
+
+            if (!m_alive) return nullptr;
             auto compIt = std::ranges::find_if(m_components, [](const auto& compPair) {
                 return dynamic_cast<C*>(compPair.second.get()) != nullptr;
             });
@@ -96,22 +104,21 @@ namespace AGPEngine {
         template <typename C>
         requires std::derived_from<C, Component>
         bool hasComponent() const {
+            if (!m_alive) return false;
             return m_components.contains(Component::GetID<C>());
         }
 
         template <typename C>
         requires std::derived_from<C, Component>
         void removeComponent() {
+            if (!m_alive) return;
             m_components.erase(Component::GetID<C>());
         }
-
-        // Removal specialization so transform is not removable
-        template<>
-        void removeComponent<Transform>();
 
 
         void begin(const Level &level);
         void update(float deltaTime);
+        void fixedUpdate(float fixedTime);
         void destroy();
 
         bool isAlive() const;
@@ -125,4 +132,7 @@ namespace AGPEngine {
 
     };
 
+    // Removal specialization so transform is not removable
+    template<>
+    void Entity::removeComponent<Transform2D>() = delete;
 }

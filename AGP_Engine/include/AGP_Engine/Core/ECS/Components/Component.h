@@ -36,6 +36,14 @@ namespace AGPEngine {
 
         friend Entity;
 
+        Component() = default;
+        Component(const Component&) = delete;
+        Component& operator=(const Component&) = delete;
+
+
+        Component(Component&& c) noexcept = delete;
+        Component& operator=(Component&& c) noexcept = delete;
+
         template <typename C>
         requires std::derived_from<C, Component>
         static ComponentID GetID() {
@@ -47,20 +55,31 @@ namespace AGPEngine {
         virtual ~Component() = default;
 
         virtual void onAttach(Entity* entity) {}
+        virtual void onEnable(){}
+        virtual void onDisable(){}
         virtual void onBegin(const Level& level) {}
         virtual void update(float deltaTime) {}
+        virtual void fixedUpdate(float fixedTime){}
         virtual void onDestroy() {}
 
+        void enable(){m_enabled = true; onEnable();}
+        void disable(){m_enabled = false; onDisable();}
+
         [[nodiscard]] Entity* getOwner() const {return m_owner;}
+        [[nodiscard]] bool isEnabled() const {return m_enabled;}
     protected:
         Entity* m_owner{nullptr};
+        bool m_enabled{true};
     private:
         static ComponentID nextID;
+
 
         void attach(Entity* entity) {
             m_owner = entity;
             onAttach(entity);
+            enable();
         }
+
     };
 
     inline ComponentID Component::nextID = 0;

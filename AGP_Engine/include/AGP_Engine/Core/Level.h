@@ -7,7 +7,7 @@
 
 #include <vector>
 
-#include "Physics/PhysicsWorld2D.h"
+#include "AGP_Engine/Physics/PhysicsWorld2D.h"
 
 namespace AGPEngine {
 
@@ -40,6 +40,12 @@ namespace AGPEngine {
         virtual void update(float deltaTime) {
             for (const auto& ent: m_entities) {
                 ent->update(deltaTime);
+            }
+        }
+
+        virtual void fixedUpdate(float fixedTime) {
+            for (const auto& ent: m_entities) {
+                ent->fixedUpdate(fixedTime);
             }
         }
 

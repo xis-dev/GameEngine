@@ -4,12 +4,11 @@
 #include <box2d/box2d.h>
 
 #include "glm/vec2.hpp"
-#include "Utility/Utility.h"
 
 
 struct PhysicsWorldDesc
 {
-    PhysicsWorldDesc() {*this = GetDefaultDesc();}
+    PhysicsWorldDesc() = default;
     glm::vec2 gravity{ 0.0f, -10.0f };
 
     float restitutionThreshold        = 1.0f;   // m/s
@@ -34,6 +33,7 @@ struct PhysicsWorldDesc
 };
 
 namespace AGPEngine {
+    class Level;
     class PhysicsWorld2D {
 
         struct Units {
@@ -41,12 +41,20 @@ namespace AGPEngine {
             static constexpr float toPixels(float meters) {return meters * PixelsPerMeter;}
             static constexpr float toMeters(float pixels) {return pixels / PixelsPerMeter;}
         };
+
+
     public:
         PhysicsWorld2D(const PhysicsWorldDesc& desc = {});
         ~PhysicsWorld2D();
 
+        void fixedUpdate(const Level& level, float fixedTime) const;
+
         [[nodiscard]] b2WorldId getNativeWorldId() const;
     private:
         b2WorldId m_box2DWorldID{};
+
+        float accumulator{};
+        static constexpr float TimeStep = 1.0f / 60.0f;
+        static constexpr float MaxFrameTime = 0.25f;
     };
 }

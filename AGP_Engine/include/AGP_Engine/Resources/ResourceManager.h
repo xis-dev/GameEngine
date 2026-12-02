@@ -6,23 +6,20 @@
 #include <unordered_map>
 
 #include "Resource.h"
+#include "ResourceLoadDescriptor.h"
 
 namespace AGPEngine {
-
-    // Descriptor to describe certain behaviour or data on load
-    // Certain parameters such as name will not be changed unless the file is to be reloaded
-    struct ResourceLoadDescriptor {
-        bool reloadIfExists{false};
-        std::string name{};
-    };
 
     template <typename T>
     requires std::derived_from<T, Resource<T>>
     class ResourceManager {
 
     public:
+        virtual ~ResourceManager() = default;
+
         // TODO: Resource loading from here should not be possible during game runtime
-        ResourceHandle<T> load(const std::string& file, const ResourceLoadDescriptor& desc = {});
+        // Templated load descriptor so inheriting managers can have extensions to their descriptor
+        virtual ResourceHandle<T> load(const std::string& file, const LoadDescriptorForT<T>& desc);
         T* get(const ResourceHandle<T>& handle)  const {
             auto it = m_resources.find(handle);
             if (it == m_resources.end()) return nullptr;
@@ -44,7 +41,7 @@ namespace AGPEngine {
     };
 
     template<typename T> requires std::derived_from<T, Resource<T>>
-    ResourceHandle<T> ResourceManager<T>::load(const std::string &file, const ResourceLoadDescriptor &desc) {
+    ResourceHandle<T> ResourceManager<T>::load(const std::string &file, const LoadDescriptorForT<T> &desc) {
 
         auto fileAsHandle = ResourceHandle<T>{file};
         if (m_resources.contains(fileAsHandle) && desc.reloadIfExists == false) {
@@ -52,7 +49,7 @@ namespace AGPEngine {
         }
 
         T out;
-        ResourceHandle<T> outHandle = out.loadFromFile(file);
+        ResourceHandle<T> outHandle = out.loadFromFile(file, desc);
         if (outHandle == ResourceHandle<T>::Invalid) return outHandle;
 
         m_resources[outHandle] = std::make_unique<T>(std::move(out));

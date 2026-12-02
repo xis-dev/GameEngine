@@ -55,12 +55,9 @@ void Texture2D::destroy() {
     // Not much to do here
 }
 
-ResourceHandle<Texture2D> Texture2D::loadFromFile(const std::string &file) {
-
-    auto handle = Resource::loadFromFile(file);
-    if (!handle) {
-        return handle;
-    }
+Texture2D::Handle Texture2D::loadFromFile(const std::string &file, const LoadDescriptor &desc) {
+    auto handle = Resource<Texture2D>::loadFromFile(file, desc);
+    if (!handle) {return handle;}
 
     stbi_set_flip_vertically_on_load(true);
     // Want RGBA(4) channel data
@@ -74,6 +71,8 @@ ResourceHandle<Texture2D> Texture2D::loadFromFile(const std::string &file) {
 
     stbi_image_free(data);
 
+    m_samplerInfo = desc.sampler;
+    if (desc.colorKey.has_value()){} // TODO: Wherever color key was meant to go
     // TODO: Im okay with auto uploading for now but ideally id separate then use flags
     m_gpuTexture->upload(m_data.image, m_samplerInfo);
     if (m_gpuTexture->getHandle() == GPUResource::InvalidHandle) {

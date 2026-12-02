@@ -8,7 +8,7 @@
 #include "AGP_Engine/Input/InputManager.h"
 #include "Level.h"
 #include "AGP_Engine/Resources/TextureManager.h"
-#include "Physics/PhysicsWorld2D.h"
+#include "AGP_Engine/Physics/PhysicsWorld2D.h"
 
 
 namespace AGPEngine{
@@ -52,5 +52,9 @@ namespace AGPEngine {
         std::unique_ptr<PhysicsWorld2D> m_physicsWorld{nullptr};
 
         static Engine* Instance;
+
+        float m_fixedUpdateAccumulator{};
+        static constexpr double FixedTimeStep = 1.0f / 60.0f;
+        static constexpr double MaxFrameTime = 0.25f;
     };
 }

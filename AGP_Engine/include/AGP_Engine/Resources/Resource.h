@@ -5,7 +5,9 @@
 #include <string>
 #include <utility>
 
-namespace AGPEngine {
+#include "ResourceLoadDescriptor.h"
+
+    namespace AGPEngine {
 
     template <typename T>
     struct ResourceHandle {
@@ -76,7 +78,8 @@ namespace AGPEngine {
             return m_handle != ResourceHandle<T>::Invalid;
         }
 
-        virtual ResourceHandle<T> loadFromFile(const std::string& file) {
+        using LoadDescriptor = LoadDescriptorForT<T>;
+        virtual ResourceHandle<T> loadFromFile(const std::string& file, const LoadDescriptor& desc) {
             ResourceHandle<T> handle = {file};
             if (!std::filesystem::exists(handle.id)) {
                 return ResourceHandle<T>::Invalid;

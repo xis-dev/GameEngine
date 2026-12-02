@@ -52,7 +52,7 @@ set(DEPS_SOURCES
         src/Core/ECS/Components/Animator.cpp
         src/Core/ECS/Components/SpriteRenderer.cpp
         include/AGP_Engine/Graphics/Camera2D.h
-        src/ECS/Components/Transform.cpp
+        src/Core/ECS/Components/Transform2D.cpp
         src/Graphics/Camera2D.cpp
         include/AGP_Engine/Input/InputManager.h
         src/Input/InputManager.cpp)
@@ -67,7 +67,7 @@ set(PROJECT_SOURCES
         include/AGP_Engine/Resources/Shader.h
         src/Core/ECS/Entity.cpp
         include/AGP_Engine/Core/ECS/Entity.h
-        include/AGP_Engine/Core/ECS/Components/Transform.h
+        include/AGP_Engine/Core/ECS/Components/Transform2D.h
         include/AGP_Engine/Core/ECS/Components/SpriteRenderer.h
         include/AGP_Engine/Graphics/Primitives/QuadMesh.h
         include/AGP_Engine/Graphics/GLObjects.h
@@ -79,11 +79,10 @@ set(PROJECT_SOURCES
         include/AGP_Engine/Core/ECS/Components/Animator.h
         src/Core/ECS/Components/Animator.cpp
         src/Core/ECS/Components/SpriteRenderer.cpp
-        src/Core/ECS/Components/Transform.cpp
         include/AGP_Engine/Utility/Delegate.h
         src/main.cpp
         include/AGP_Engine/Graphics/Camera2D.h
-        src/ECS/Components/Transform.cpp
+        src/Core/ECS/Components/Transform2D.cpp
         src/Graphics/Camera2D.cpp
         include/AGP_Engine/Resources/Texture2D.h
         src/Resources/Texture2D.cpp
@@ -94,9 +93,11 @@ set(PROJECT_SOURCES
         src/Physics/PhysicsWorld2D.cpp
         include/AGP_Engine/Physics/PhysicsWorld2D.h
         include/AGP_Engine/Input/InputManager.h
-        include/AGP_Engine/Core/ECS/Components/RigidBody.cpp
-        include/AGP_Engine/Core/ECS/Components/RigidBody.h
+        include/AGP_Engine/Core/ECS/Components/RigidBody2D.cpp
+        include/AGP_Engine/Core/ECS/Components/RigidBody2D.h
         src/Input/InputManager.cpp
+        include/AGP_Engine/Utility/DelegateVariable.h
+        include/AGP_Engine/Resources/ResourceLoadDescriptor.h
 )
 
 add_library(AGP_Engine STATIC
@@ -106,7 +107,7 @@ add_library(AGP_Engine STATIC
         src/Core/ECS/Components/Animator.cpp
         src/Core/ECS/Components/SpriteRenderer.cpp
         include/AGP_Engine/Graphics/Camera2D.h
-        src/ECS/Components/Transform.cpp
+        src/Core/ECS/Components/Transform2D.cpp
         src/Graphics/Camera2D.cpp
         include/AGP_Engine/Input/InputManager.h
         src/Input/InputManager.cpp)

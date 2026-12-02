@@ -4,9 +4,27 @@
 
 #include "../../include/AGP_Engine/Physics/PhysicsWorld2D.h"
 
+#include "Core/Level.h"
+#include "Core/ECS/Components/RigidBody2D.h"
+#include "Core/ECS/Entity.h"
+
+
 AGPEngine::PhysicsWorld2D::~PhysicsWorld2D() {
     b2DestroyWorld(m_box2DWorldID);
     m_box2DWorldID = {};
+}
+
+void AGPEngine::PhysicsWorld2D::fixedUpdate(const Level &level, float fixedTime) const {
+
+    // Default to 4 substeps
+    b2World_Step(m_box2DWorldID, fixedTime, 4);
+
+    for (const auto& entity : level.getEntities()) {
+
+        if (auto* rigidBody = entity->getComponent<RigidBody2D>()) {
+            rigidBody->fixedUpdate(fixedTime);
+        }
+    }
 }
 
 b2WorldId AGPEngine::PhysicsWorld2D::getNativeWorldId() const {

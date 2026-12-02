@@ -10,6 +10,7 @@
 #include "glm/vec4.hpp"
 
 namespace AGPEngine {
+    class Texture2D;
 
     struct ColorKey {
         uint8_t r{255};
@@ -66,11 +67,16 @@ namespace AGPEngine {
         int m_height{};
     };
 
-    struct TextureLoadOptions
+    struct TextureLoadOptions: public ResourceLoadDescriptor
     {
-    std::optional<ColorKey> colorKey{};
+        TextureLoadOptions(ResourceLoadDescriptor&& desc, const std::optional<ColorKey>& key = {}, const SamplerInfo& sampler = {})
+        : ResourceLoadDescriptor{std::move(desc)}, colorKey{key}, sampler{sampler} {}
+        std::optional<ColorKey> colorKey{};
         SamplerInfo sampler{};
     };
+
+    template<>
+    struct LoadDescriptorFor<Texture2D> {using type = TextureLoadOptions;};
 
     struct AtlasRegion {
         glm::vec2 offset;
@@ -95,8 +101,7 @@ namespace AGPEngine {
         Texture2D& operator=(Texture2D&&) =  default;
 
         void destroy() override;
-        Handle loadFromFile(const std::string &file) override;
-        Handle loadFromFile(const std::string &file, const TextureLoadOptions& options);
+        Handle loadFromFile(const std::string &file, const LoadDescriptor &desc) override;
         const GPUTexture2D& getGPUTex() const {return *m_gpuTexture.get();}
 
 

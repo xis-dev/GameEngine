@@ -122,7 +122,6 @@ namespace  AGPEngine
 
         // TODO: using zLayer and orthographic projection camera, entity position z will be changed
         for (const auto& ent: level.getEntities()) {
-            if (!ent->isAlive() || !ent->transform) continue;
 
             auto* spriteRenderer = ent->getComponent<SpriteRenderer>();
             if (!spriteRenderer) continue;

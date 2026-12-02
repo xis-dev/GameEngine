@@ -91,10 +91,18 @@ void Engine::run(Level& level) {
         const uint64_t currentTime = SDL_GetPerformanceCounter();
         const double deltaTime = std::min(static_cast<float>(static_cast<double>(currentTime - lastCounter) / counterFrequency), MaxDeltaTime);
 
+        m_fixedUpdateAccumulator += std::min(deltaTime, MaxFrameTime);
+
         m_input->beginFrame();
         m_window->pollEvents();
 
+        while (m_fixedUpdateAccumulator >= FixedTimeStep) {
+            level.fixedUpdate(FixedTimeStep);
+            m_fixedUpdateAccumulator -= FixedTimeStep;
+        }
+
         level.update(deltaTime);
+
         m_renderer->render(level);
 
         level.updateEnd();

@@ -9,24 +9,19 @@
 using namespace AGPEngine;
 
 
-Entity::Entity(bool addTransform)
+Entity::Entity()
 {
-    if (addTransform)
-    {
-        transform = addComponent<Transform>();
-    }
     m_alive = true;
+    transform = addComponent<Transform2D>();
+    // Failed to add transform, entity is invalid and as such, dead
+    if (!transform) m_alive = false;
 }
 
-template<>
-void Entity::removeComponent<Transform>() {
-    std::cerr << "AGP_ENGINE::ENTITY: Cannot remove transform component. Request will be ignored.\n";
-}
 
 void Entity::begin(const Level &level) {
     if (!m_alive) return;
     for (const auto& component: m_components | std::ranges::views::values) {
-        component->onBegin(TODO);
+        component->onBegin(level);
     }
 }
 
@@ -35,6 +30,12 @@ void Entity::update(float deltaTime)
     if (!m_alive) return;
     for (const auto& component: m_components | std::ranges::views::values) {
        component->update(deltaTime);
+    }
+}
+
+void Entity::fixedUpdate(float fixedTime) {
+    for (const auto& component: m_components | std::ranges::views::values) {
+        component->fixedUpdate(fixedTime);
     }
 }
 
