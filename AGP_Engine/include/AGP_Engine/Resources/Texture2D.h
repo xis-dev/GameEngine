@@ -69,8 +69,8 @@ namespace AGPEngine {
 
     struct TextureLoadOptions: public ResourceLoadDescriptor
     {
-        TextureLoadOptions(ResourceLoadDescriptor&& desc, const std::optional<ColorKey>& key = {}, const SamplerInfo& sampler = {})
-        : ResourceLoadDescriptor{std::move(desc)}, colorKey{key}, sampler{sampler} {}
+        TextureLoadOptions(const ResourceLoadDescriptor& desc, const std::optional<ColorKey>& key = {}, const SamplerInfo& sampler = {})
+        : ResourceLoadDescriptor{desc}, colorKey{key}, sampler{sampler} {}
         std::optional<ColorKey> colorKey{};
         SamplerInfo sampler{};
     };

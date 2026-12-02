@@ -48,6 +48,7 @@ namespace  AGPEngine
 
 
         if (!gladLoaded) {
+            // TODO: Throw here, we're allowed to i believe
             std::cerr << "AGP_ENGINE::RENDERER: GLAD failed to load on initialization and renderers cannot be created.\n";
             return;
         }
