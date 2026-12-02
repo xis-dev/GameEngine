@@ -102,7 +102,7 @@ namespace AGPEngine {
 
         void destroy() override;
         Handle loadFromFile(const std::string &file, const LoadDescriptor &desc) override;
-        const GPUTexture2D& getGPUTex() const {return *m_gpuTexture.get();}
+        const GPUTexture2D& getGPUTex() const {return *m_gpuTexture;}
 
 
         // Helper texture to know if the sampler is repeat or not

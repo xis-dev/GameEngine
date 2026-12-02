@@ -100,6 +100,11 @@ set(PROJECT_SOURCES
         include/AGP_Engine/Resources/ResourceLoadDescriptor.h
 )
 
+
+if (MSVC)
+    add_compile_options(/Zc:preprocessor)
+endif()
+
 add_library(AGP_Engine STATIC
         ${DEPS_SOURCES}
         ${PROJECT_SOURCES}
@@ -111,6 +116,7 @@ add_library(AGP_Engine STATIC
         src/Graphics/Camera2D.cpp
         include/AGP_Engine/Input/InputManager.h
         src/Input/InputManager.cpp)
+
 
 
 

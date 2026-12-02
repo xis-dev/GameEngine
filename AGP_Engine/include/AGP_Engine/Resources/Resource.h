@@ -13,7 +13,7 @@
     struct ResourceHandle {
         // Handles are stored as strings(canonical file location)
         using Identifier = std::string;
-        inline static ResourceHandle Invalid{};
+        static const ResourceHandle Invalid;
         inline static const Identifier InvalidID{};
 
 
@@ -44,6 +44,9 @@
         Identifier id{InvalidID};
 
     };
+
+template <typename T>
+inline const ResourceHandle<T> ResourceHandle<T>::Invalid{};
 
     // Templated to forgo the need for storing "types"
     template <typename T>
