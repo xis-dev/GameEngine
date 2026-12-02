@@ -59,6 +59,9 @@ void BasicLevel::onGameBegin() {
 
 void BasicLevel::update(float deltaTime) {
     Level::update(deltaTime);
+
+    auto* basicEnt = getEntity("basic");
+    basicEnt->transform->rotateDegrees(10.0f * deltaTime);
 //    if (auto* ent = getEntity("basic")) ent->destroy();
 }
 

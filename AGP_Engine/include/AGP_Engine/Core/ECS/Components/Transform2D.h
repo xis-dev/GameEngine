@@ -33,7 +33,10 @@ namespace AGPEngine {
         // Set rotation in radians
         void setRotation(float rot);
         void setRotationDegrees(float rotDeg);
+
         void move(const glm::vec2& translation);
+        void rotate(float rot);
+        void rotateDegrees(float rotDeg);
 
         [[nodiscard]] glm::mat4 getTransform() const;
 

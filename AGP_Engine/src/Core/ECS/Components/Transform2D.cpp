@@ -19,6 +19,14 @@ void AGPEngine::Transform2D::move(const glm::vec2 &translation) {
     m_position += translation;
 }
 
+void AGPEngine::Transform2D::rotate(float rot) {
+    m_rotation += rot;
+}
+
+void AGPEngine::Transform2D::rotateDegrees(float rotDeg) {
+    m_rotation += glm::radians(rotDeg);
+}
+
 glm::mat4 AGPEngine::Transform2D::getTransform() const {
     // Model matrix is Transform * Rotation * Scale: scale first, then rotate, then translate.
     // I Changed this just to reduce the amount of matrix multis per frame
