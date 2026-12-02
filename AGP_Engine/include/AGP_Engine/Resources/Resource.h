@@ -14,14 +14,14 @@
         // Handles are stored as strings(canonical file location)
         using Identifier = std::string;
         inline static ResourceHandle Invalid{};
-        static constexpr Identifier InvalidID{};
+        inline static const Identifier InvalidID{};
 
 
 
 
         ResourceHandle() = default;
         ResourceHandle(const Identifier& identifier) {
-            id = std::filesystem::canonical(std::filesystem::absolute(identifier));
+            id = std::filesystem::canonical(std::filesystem::absolute(identifier)).string();
         }
 
         bool operator== (const ResourceHandle& h) const {
