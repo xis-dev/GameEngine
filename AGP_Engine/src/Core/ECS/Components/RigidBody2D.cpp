@@ -2,7 +2,7 @@
 // Created by seer on 01/12/26.
 //
 
-#include "RigidBody2D.h"
+#include "../../../../include/AGP_Engine/Core/ECS/Components/RigidBody2D.h"
 
 #include <stdexcept>
 
@@ -14,96 +14,6 @@
 
 using namespace AGPEngine;
 
-b2Filter Collider2D::Filter::ToB2d(const Filter &filter) {
-    return b2Filter {
-        .categoryBits = filter.categoryBits,
-        .maskBits = filter.maskBits,
-        .groupIndex = filter.groupIndex
-    };
-}
-
-Collider2D::Filter Collider2D::Filter::FromB2d(const b2Filter &filter) {
-    return Filter {
-        .categoryBits = filter.categoryBits,
-        .maskBits = filter.maskBits,
-        .groupIndex = filter.groupIndex
-    };
-}
-
-Collider2D::Settings Collider2D::Settings::FromB2d(const b2ShapeDef &def) {
-    return Settings {
-        .density = def.density,
-        .filter = Filter::FromB2d(def.filter),
-        .enableCustomFiltering = def.enableCustomFiltering,
-        .isSensor = def.isSensor,
-        .enableSensorEvents = def.enableSensorEvents,
-        .enableContactEvents = def.enableContactEvents,
-        .enableHitEvents = def.enableHitEvents,
-        .enablePreSolveEvents = def.enablePreSolveEvents,
-        .invokeContactCreation = def.invokeContactCreation,
-        .updateBodyMass = def.updateBodyMass,
-        .userData = def.userData
-    };
-}
-
-b2ShapeDef Collider2D::Settings::ToB2d(const Settings &settings) {
-    auto outDef = b2DefaultShapeDef();
-    outDef.density = settings.density;
-    outDef.filter = Filter::ToB2d(settings.filter);
-    outDef.enableCustomFiltering = settings.enableCustomFiltering;
-    outDef.isSensor = settings.isSensor;
-    outDef.enableSensorEvents = settings.enableSensorEvents;
-    outDef.enableContactEvents = settings.enableContactEvents;
-    outDef.enableHitEvents = settings.enableHitEvents;
-    outDef.enablePreSolveEvents = settings.enablePreSolveEvents;
-    outDef.invokeContactCreation = settings.invokeContactCreation;
-    outDef.updateBodyMass = settings.updateBodyMass;
-    outDef.userData = settings.userData;
-    return outDef;
-}
-
-bool Collider2D::Settings::RequiresRecreation(const Settings &from, const Settings &to) {
-    return from.isSensor != to.isSensor ||
-           from.enableCustomFiltering != to.enableCustomFiltering ||
-           from.invokeContactCreation != to.invokeContactCreation;
-}
-
-Collider2D::~Collider2D() {
-    OnColliderDestroyed.broadcast();
-}
-
-void Collider2D::changeSettings(const Settings &settings) {
-    // Settings unchanged so leave as be
-    if (m_settings == settings) return;
-
-    const Settings previous = m_settings;
-    m_settings = settings;
-    OnSettingsChanged.broadcast(previous, m_settings);
-}
-
-const Collider2D::Settings & Collider2D::getSettings() const {
-    return m_settings;
-}
-
-void Collider2D::notifyGeometryChanged() {
-    OnGeometryChanged.broadcast(m_box2dPolygon);
-}
-
-BoxCollider::BoxCollider(float halfWidth, float halfHeight):
-    m_halfWidth(halfWidth), m_halfHeight(halfHeight)
-{
-    // No broadcast here, nothing can be bound yet
-    m_box2dPolygon = b2MakeBox(m_halfWidth, m_halfHeight);
-}
-
-void BoxCollider::resize(float halfWidth, float halfHeight) {
-    if (halfWidth == m_halfWidth && halfHeight == m_halfHeight) return;
-
-    m_halfWidth = halfWidth;
-    m_halfHeight = halfHeight;
-    m_box2dPolygon = b2MakeBox(m_halfWidth, m_halfHeight);
-    notifyGeometryChanged();
-}
 
 b2SurfaceMaterial PhysicsMaterial::ToB2d(const PhysicsMaterial &mat) {
     b2SurfaceMaterial m = b2DefaultSurfaceMaterial();
@@ -292,7 +202,8 @@ void RigidBody2D::rebuildBody(bool syncFromTransform) {
     destroyBody();
     if (syncFromTransform) syncSettingsFromTransform();
 
-    const b2BodyDef bodyDef = Settings::ToB2d(m_settings);
+    b2BodyDef bodyDef = Settings::ToB2d(m_settings);
+    bodyDef.userData = this;
     m_box2dBodyId = b2CreateBody(m_world->getNativeWorldId(), &bodyDef);
 
     rebuildShape();

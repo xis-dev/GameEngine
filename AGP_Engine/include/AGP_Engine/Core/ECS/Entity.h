@@ -8,6 +8,7 @@
 #include <forward_list>
 #include <memory>
 namespace AGPEngine {
+    class RigidBody2D;
 
     class Level;
 
@@ -97,10 +98,6 @@ namespace AGPEngine {
             return nullptr;
         }
 
-
-
-
-
         template <typename C>
         requires std::derived_from<C, Component>
         bool hasComponent() const {
@@ -123,12 +120,20 @@ namespace AGPEngine {
 
         bool isAlive() const;
 
+        // Collision "events"
+        void sensorTouchBegin(RigidBody2D* other);
+        void sensorTouchEnd(RigidBody2D* other);
+        void contactBegin(RigidBody2D* other);
+        void contactEnd(RigidBody2D* other);
+        void contactHit(RigidBody2D* other);
+
     private:
         // Temporary unordered map, just want this up for SpriteRenderer component to be started
         std::unordered_map<ComponentID, std::unique_ptr<Component>> m_components{};
 
         bool m_alive{};
         bool m_toBeDestroyed{};
+
 
     };
 

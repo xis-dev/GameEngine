@@ -15,9 +15,11 @@ AGPEngine::PhysicsWorld2D::~PhysicsWorld2D() {
 }
 
 void AGPEngine::PhysicsWorld2D::fixedUpdate(const Level &level, float fixedTime) const {
-
     // Default to 4 substeps
     b2World_Step(m_box2DWorldID, fixedTime, 4);
+
+    processSensorEvents();
+    processContactEvents();
 
     for (const auto& entity : level.getEntities()) {
 
@@ -29,6 +31,154 @@ void AGPEngine::PhysicsWorld2D::fixedUpdate(const Level &level, float fixedTime)
 
 b2WorldId AGPEngine::PhysicsWorld2D::getNativeWorldId() const {
     return m_box2DWorldID;
+}
+
+void AGPEngine::PhysicsWorld2D::processSensorEvents() const {
+
+    // Get sensor events
+    b2SensorEvents sensorEvents = b2World_GetSensorEvents(m_box2DWorldID);
+
+    // Process begin touch events
+    for (int i = 0; i < sensorEvents.beginCount; ++i) {
+        const b2SensorBeginTouchEvent& beginTouch = sensorEvents.beginEvents[i];
+
+        if (!b2Shape_IsValid(beginTouch.sensorShapeId)) continue;
+
+        b2BodyId sensorBodyId  = b2Shape_GetBody(beginTouch.sensorShapeId);
+        auto* sensorBody = static_cast<RigidBody2D*>(b2Body_GetUserData(sensorBodyId));
+        // Sensor shape exists but visitor may not
+        if (!b2Shape_IsValid(beginTouch.visitorShapeId)) {
+            sensorBody->getOwner()->sensorTouchBegin(nullptr);
+            continue;
+        }
+
+        b2BodyId visitorBodyId = b2Shape_GetBody(beginTouch.visitorShapeId);
+        auto* visitorBody = static_cast<RigidBody2D*>(b2Body_GetUserData(visitorBodyId));
+        sensorBody->getOwner()->sensorTouchBegin(visitorBody);
+    }
+
+    // Process end touch events
+    for (int i = 0; i < sensorEvents.endCount; ++i) {
+        const b2SensorEndTouchEvent& endTouch = sensorEvents.endEvents[i];
+
+        if (!b2Shape_IsValid(endTouch.sensorShapeId)) continue;
+
+        b2BodyId sensorBodyId  = b2Shape_GetBody(endTouch.sensorShapeId);
+        auto* sensorBody = static_cast<RigidBody2D*>(b2Body_GetUserData(sensorBodyId));
+        if (!sensorBody) continue;
+        // Sensor shape exists but visitor may not
+        if (!b2Shape_IsValid(endTouch.visitorShapeId)) {
+            sensorBody->getOwner()->sensorTouchEnd(nullptr);
+            continue;
+        }
+
+        b2BodyId visitorBodyId = b2Shape_GetBody(endTouch.visitorShapeId);
+        auto* visitorBody = static_cast<RigidBody2D*>(b2Body_GetUserData(visitorBodyId));
+        sensorBody->getOwner()->sensorTouchEnd(visitorBody);
+    }
+}
+
+void AGPEngine::PhysicsWorld2D::processContactEvents() const {
+
+    b2ContactEvents contactEvents = b2World_GetContactEvents(m_box2DWorldID);
+
+    for (int i = 0; i < contactEvents.beginCount; ++i) {
+        const b2ContactBeginTouchEvent& beginEvent = contactEvents.beginEvents[i];
+
+        // TODO: Add contact data/manifold
+        b2ShapeId shapeA = beginEvent.shapeIdA;
+        b2ShapeId shapeB = beginEvent.shapeIdB;
+
+        if (b2Shape_IsValid(shapeA)) {
+            b2BodyId bodyA = b2Shape_GetBody(shapeA);
+            auto* contactBodyA = static_cast<RigidBody2D*>(b2Body_GetUserData(bodyA));
+            if (!contactBodyA) continue;
+            if (!b2Shape_IsValid(shapeB)) {
+                contactBodyA->getOwner()->contactBegin(nullptr);
+                continue;
+            }
+            auto* contactBodyB = static_cast<RigidBody2D*>(b2Body_GetUserData(b2Shape_GetBody(shapeB)));
+            contactBodyA->getOwner()->contactBegin(contactBodyB);
+        }
+
+        if (b2Shape_IsValid(shapeB)) {
+            b2BodyId bodyB = b2Shape_GetBody(shapeB);
+            auto* contactBodyB = static_cast<RigidBody2D*>(b2Body_GetUserData(bodyB));
+            if (!contactBodyB) continue;
+            if (!b2Shape_IsValid(shapeA)) {
+               contactBodyB->getOwner()->contactBegin(nullptr);
+                continue;
+            }
+            auto* contactBodyA = static_cast<RigidBody2D*>(b2Body_GetUserData(b2Shape_GetBody(shapeB)));
+            contactBodyB->getOwner()->contactBegin(contactBodyA);
+        }
+    }
+
+    // Contact end events
+    for (int i = 0; i < contactEvents.endCount; ++i) {
+        const b2ContactEndTouchEvent& endEvent = contactEvents.endEvents[i];
+
+        // TODO: Add contact data/manifold
+        b2ShapeId shapeA = endEvent.shapeIdA;
+        b2ShapeId shapeB = endEvent.shapeIdB;
+
+        if (b2Shape_IsValid(shapeA)) {
+            b2BodyId bodyA = b2Shape_GetBody(shapeA);
+            auto* contactBodyA = static_cast<RigidBody2D*>(b2Body_GetUserData(bodyA));
+            if (!contactBodyA) continue;
+            if (!b2Shape_IsValid(shapeB)) {
+                contactBodyA->getOwner()->contactEnd(nullptr);
+                continue;
+            }
+            auto* contactBodyB = static_cast<RigidBody2D*>(b2Body_GetUserData(b2Shape_GetBody(shapeB)));
+            contactBodyA->getOwner()->contactEnd(contactBodyB);
+        }
+
+        if (b2Shape_IsValid(shapeB)) {
+            b2BodyId bodyB = b2Shape_GetBody(shapeB);
+            auto* contactBodyB = static_cast<RigidBody2D*>(b2Body_GetUserData(bodyB));
+            if (!contactBodyB) continue;
+            if (!b2Shape_IsValid(shapeA)) {
+                contactBodyB->getOwner()->contactEnd(nullptr);
+                continue;
+            }
+            auto* contactBodyA = static_cast<RigidBody2D*>(b2Body_GetUserData(b2Shape_GetBody(shapeB)));
+            contactBodyB->getOwner()->contactEnd(contactBodyA);
+        }
+    }
+
+    // Contact hit events
+    for (int i = 0; i < contactEvents.hitCount; ++i) {
+        const b2ContactHitEvent& hit = contactEvents.hitEvents[i];
+
+        b2ShapeId shapeA = hit.shapeIdA;
+        b2ShapeId shapeB = hit.shapeIdB;
+
+        if (b2Shape_IsValid(shapeA)) {
+            b2BodyId bodyA = b2Shape_GetBody(shapeA);
+            auto* contactBodyA = static_cast<RigidBody2D*>(b2Body_GetUserData(bodyA));
+            if (!contactBodyA) continue;
+            if (!b2Shape_IsValid(shapeB)) {
+                contactBodyA->getOwner()->contactBegin(nullptr);
+                continue;
+            }
+            auto* contactBodyB = static_cast<RigidBody2D*>(b2Body_GetUserData(b2Shape_GetBody(shapeB)));
+            contactBodyA->getOwner()->contactBegin(contactBodyB);
+        }
+
+        if (b2Shape_IsValid(shapeB)) {
+            b2BodyId bodyB = b2Shape_GetBody(shapeB);
+            auto* contactBodyB = static_cast<RigidBody2D*>(b2Body_GetUserData(bodyB));
+            if (!contactBodyB) continue;
+            if (!b2Shape_IsValid(shapeA)) {
+               contactBodyB->getOwner()->contactBegin(nullptr);
+                continue;
+            }
+            auto* contactBodyA = static_cast<RigidBody2D*>(b2Body_GetUserData(b2Shape_GetBody(shapeB)));
+            contactBodyB->getOwner()->contactBegin(contactBodyA);
+        }
+    }
+
 }
 
 PhysicsWorldDesc PhysicsWorldDesc::GetDefaultDesc() {
@@ -85,7 +235,6 @@ b2WorldDef PhysicsWorldDesc::physicsWorldDescTob2dDef(const PhysicsWorldDesc &de
 }
 
 AGPEngine::PhysicsWorld2D::PhysicsWorld2D(const PhysicsWorldDesc &desc) {
-
     auto worldDef = PhysicsWorldDesc::physicsWorldDescTob2dDef(desc);
     m_box2DWorldID = b2CreateWorld(&worldDef);
 }

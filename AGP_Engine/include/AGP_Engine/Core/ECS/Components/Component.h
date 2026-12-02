@@ -29,6 +29,7 @@
 // }
 
 namespace AGPEngine {
+    class RigidBody2D;
     class Level;
     class Entity;
     using ComponentID = uint32_t;
@@ -61,6 +62,13 @@ namespace AGPEngine {
         virtual void update(float deltaTime) {}
         virtual void fixedUpdate(float fixedTime){}
         virtual void onDestroy() {}
+
+        // Collision "events"
+        virtual void onSensorTouchBegin(RigidBody2D* other){}
+        virtual void onSensorTouchEnd(RigidBody2D* other){}
+        virtual void onContactBegin(RigidBody2D* other){}
+        virtual void onContactEnd(RigidBody2D* other){}
+        virtual void onContactHit(RigidBody2D * other){}
 
         void enable(){m_enabled = true; onEnable();}
         void disable(){m_enabled = false; onDisable();}

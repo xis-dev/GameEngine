@@ -1,9 +1,9 @@
 #pragma once
 
-#include <cstdint>
 
 #include "Component.h"
 #include "Transform2D.h"
+#include "Collider2D.h"
 #include "box2d/collision.h"
 #include "box2d/id.h"
 #include "box2d/types.h"
@@ -11,91 +11,6 @@
 #include "Utility/Delegate.h"
 
 namespace AGPEngine {
-
-    // Collider is pure data + change notifications. It knows nothing about bodies/shapes;
-    // the RigidBody that uses it listens to the delegates and applies changes to Box2D.
-    class Collider2D: public Component {
-
-    public:
-        friend class RigidBody2D;
-
-        ~Collider2D() override;
-
-        // Temporary filter before collision masks
-        struct Filter {
-
-            // Default values from b2DefaultFilter()
-            uint64_t categoryBits{1};
-            uint64_t maskBits{UINT64_MAX};
-            int groupIndex{};
-
-            static b2Filter ToB2d(const Filter& filter);
-            static Filter FromB2d(const b2Filter& filter);
-
-            bool operator==(const Filter &) const = default;
-        };
-
-        struct Settings {
-            // Defaults mirror b2DefaultShapeDef()
-            float density = 1.0f;
-
-            Filter    filter{};                     // categoryBits, maskBits, groupIndex
-            bool      enableCustomFiltering   = false;
-            bool      isSensor                = false;
-
-            bool      enableSensorEvents      = false;
-            bool      enableContactEvents     = false;
-            bool      enableHitEvents         = false;
-            bool      enablePreSolveEvents    = false;
-
-            bool      invokeContactCreation   = true;
-            bool      updateBodyMass          = true;
-
-            void*     userData                = nullptr;
-
-            static Settings FromB2d(const b2ShapeDef& def);
-            // Note: material is owned by the RigidBody, so it's not part of this conversion
-            static b2ShapeDef ToB2d(const Settings& settings);
-
-            // True if going from `from` to `to` can't be done with Box2D's runtime setters
-            // meaning the shape has to be destroyed and created again.
-            static bool RequiresRecreation(const Settings& from, const Settings& to);
-
-            bool operator==(const Settings &) const = default;
-        };
-
-        [[nodiscard]] const b2Polygon& getNativePolygon() const {return m_box2dPolygon;}
-
-        void changeSettings(const Settings& settings);
-        [[nodiscard]] const Settings& getSettings() const;
-
-
-    protected:
-        // Call from derived classes whenever m_box2dPolygon is modified
-        void notifyGeometryChanged();
-
-        b2Polygon m_box2dPolygon{};
-        Settings m_settings{};
-
-        // Single cast delegates as multi can be quite expensive and only the RigidBody needs these
-        SingleCastDelegate<const Settings&, const Settings&> OnSettingsChanged{};// previous settings and new settings
-        SingleCastDelegate<const b2Polygon&> OnGeometryChanged{};
-        SingleCastDelegate<> OnColliderDestroyed{};
-    };
-
-    class BoxCollider: public Collider2D {
-    public:
-        BoxCollider(): BoxCollider(0.5f, 0.5f) {}
-        BoxCollider(float halfWidth, float halfHeight);
-
-        void resize(float halfWidth, float halfHeight);
-
-        [[nodiscard]] float getHalfWidth() const {return m_halfWidth;}
-        [[nodiscard]] float getHalfHeight() const {return m_halfHeight;}
-    protected:
-        float m_halfWidth{};
-        float m_halfHeight{};
-    };
 
     struct PhysicsMaterial
     {
@@ -155,6 +70,7 @@ namespace AGPEngine {
             float sleepThreshold = 0.05f;
             float safetyFactor = 0.5f;
 
+            // TODO: User data should not be in exposed in settings
             void* userData{};
             MotionLocks motionLocks{};
 

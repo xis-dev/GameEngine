@@ -47,6 +47,7 @@ namespace AGPEngine {
         PhysicsWorld2D(const PhysicsWorldDesc& desc = {});
         ~PhysicsWorld2D();
 
+
         void fixedUpdate(const Level& level, float fixedTime) const;
 
         [[nodiscard]] b2WorldId getNativeWorldId() const;
@@ -56,5 +57,8 @@ namespace AGPEngine {
         float accumulator{};
         static constexpr float TimeStep = 1.0f / 60.0f;
         static constexpr float MaxFrameTime = 0.25f;
+
+        void processSensorEvents() const;
+        void processContactEvents() const;
     };
 }

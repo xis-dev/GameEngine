@@ -53,6 +53,36 @@ bool Entity::isAlive() const {
     return m_alive;
 }
 
+void Entity::sensorTouchBegin(RigidBody2D *other) {
+    for (const auto& component: m_components | std::ranges::views::values) {
+        component->onSensorTouchBegin(other);
+    }
+}
+
+void Entity::sensorTouchEnd(RigidBody2D *other) {
+    for (const auto& component: m_components | std::ranges::views::values) {
+        component->onSensorTouchEnd(other);
+    }
+}
+
+void Entity::contactBegin(RigidBody2D *other) {
+    for (const auto& component: m_components | std::ranges::views::values) {
+        component->onContactBegin(other);
+    }
+}
+
+void Entity::contactEnd(RigidBody2D *other) {
+    for (const auto& component: m_components | std::ranges::views::values) {
+        component->onContactEnd(other);
+    }
+}
+
+void Entity::contactHit(RigidBody2D *other) {
+    for (const auto& component: m_components | std::ranges::views::values) {
+        component->onContactHit(other);
+    }
+}
+
 
 
 
