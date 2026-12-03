@@ -12,7 +12,6 @@ namespace AGPEngine {
     public:
         friend class RigidBody2D;
 
-        ~Collider2D() override;
 
         // Temporary filter before collision masks
         struct Filter {
@@ -66,6 +65,8 @@ namespace AGPEngine {
         // Collision event delegates
         Delegate<Entity*, bool> OnSensorTouched{}; // Only fires if this object is a sensor, boolean indicating begin or end
         Delegate<Entity*, bool> OnContact{}; // Only fires if this object is solid, boolean indicating begin or end
+
+        void onDestroy() override;
     protected:
         // Call from derived classes whenever m_box2dPolygon is modified
         void notifyGeometryChanged();

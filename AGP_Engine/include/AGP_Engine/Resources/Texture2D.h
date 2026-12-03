@@ -5,6 +5,7 @@
 #include <cstdint>
 #include <optional>
 
+#include "Texture2D.h"
 #include "AGP_Engine/Resources/Resource.h"
 #include "glm/vec2.hpp"
 #include "glm/vec4.hpp"
@@ -80,14 +81,14 @@ namespace AGPEngine {
     template<>
     struct LoadDescriptorFor<Texture2D> {using type = TextureLoadOptions;};
 
-    struct AtlasRegion {
+    struct Region {
         glm::vec2 offset;
         glm::vec2 scale;
     };
 
     struct TextureData {
         ImageData image{};
-        AtlasRegion region{};
+        Region region{};
     };
 
     class Texture2D: public Resource<Texture2D> {
@@ -106,9 +107,6 @@ namespace AGPEngine {
         Handle loadFromFile(const std::string &file, const LoadDescriptor &desc) override;
         const GPUTexture2D& getGPUTex() const {return *m_gpuTexture;}
 
-
-
-
         const SamplerInfo& getSamplerInfo() const;
         const TextureData& getTextureData() const;
 
@@ -117,6 +115,11 @@ namespace AGPEngine {
     private:
         TextureData m_data{};
         SamplerInfo m_samplerInfo{};
+
+    };
+
+    class TextureSheet2D: public Texture2D {
+    public:
 
     };
 

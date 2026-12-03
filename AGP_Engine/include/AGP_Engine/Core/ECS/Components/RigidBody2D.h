@@ -8,7 +8,7 @@
 #include "box2d/id.h"
 #include "box2d/types.h"
 #include "glm/vec2.hpp"
-#include "Utility/Delegate.h"
+#include "AGP_Engine/Utility/Delegate.h"
 
 namespace AGPEngine {
 
@@ -102,7 +102,12 @@ namespace AGPEngine {
         void onEnable() override;
         void onDisable() override;
 
+        // TODO: Something about propagating transform changes back to rigidbody(components?)
         void updateBody();
+
+        void movePosition(const glm::vec2& translation){}
+        void rotate(float rot){}
+        void rotateDegrees(float rotDeg){}
 
         // Helper setters and getters
         void changeBodyType(BodyType type);
@@ -121,7 +126,8 @@ namespace AGPEngine {
         [[nodiscard]] b2BodyId getNativeBodyId() const {return m_box2dBodyId;}
         [[nodiscard]] b2ShapeId getNativeShapeId() const {return m_box2dShapeId;}
 
-     private:
+        void setLinearVelocity(float x, float y);
+      private:
         class PhysicsWorld2D* m_world{};
         Transform2D* m_transform{nullptr};
         Collider2D* m_collider{nullptr};

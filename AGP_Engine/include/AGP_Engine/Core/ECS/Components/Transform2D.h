@@ -18,6 +18,7 @@ namespace AGPEngine {
         float m_rotation{};
         // In screen depth of position
         float m_depth{};
+        bool m_hasChanged{};
 
     public:
         Transform2D() = default;
@@ -39,6 +40,8 @@ namespace AGPEngine {
         void rotateDegrees(float rotDeg);
 
         [[nodiscard]] glm::mat4 getTransform() const;
+
+        [[nodiscard]] bool hasChanged() const {return m_hasChanged;}
 
     };
 }

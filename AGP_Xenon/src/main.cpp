@@ -6,6 +6,7 @@
 #include "AGP_Engine/Core/ECS/Components/BoxCollider2D.h"
 #include "AGP_Engine/Core/ECS/Components/SpriteRenderer.h"
 #include "AGP_Engine/Resources/ResourceLoadDescriptor.h"
+#include "include/ShooterLevel.h"
 
 
 struct TestComponent: public AGPEngine::Component {
@@ -75,16 +76,10 @@ void XenonLevel::update(float deltaTime) {
 
 void AGPEngine::createGame() {
 
-   Engine e{512, 512, "AGPEngine", false};
-
+    Engine e{512, 512, "AGPEngine", false};
     auto* texMgr = Engine::GetTextureManager();
-    auto backgroundHandle = texMgr->load("Graphics/galaxy2.bmp", {{.name = "background"}});
-    auto* background = texMgr->get(backgroundHandle);
-    texMgr->setTextureSamplerInfo(backgroundHandle, SamplerInfo{.xWrap = SamplerInfo::WrapType::Repeat, .yWrap = SamplerInfo::WrapType::Repeat});
-
-    XenonLevel testLevel{};
-    e.run(testLevel);
+    auto backgroundHandle = texMgr->load("Graphics/galaxy2.bmp", {{.name = "shooterBackground"}});
+    ShooterLevel level{};
+    e.run(level);
 }
-
-
 

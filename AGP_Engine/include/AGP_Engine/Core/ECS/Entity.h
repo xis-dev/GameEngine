@@ -27,8 +27,8 @@ namespace AGPEngine {
         Transform2D* transform{nullptr};
 
         template <typename C, typename... Args>
-        requires std::derived_from<C, Component> &&
-            std::is_constructible_v<C, Args...>
+        requires std::is_constructible_v<C, Args...> &&
+            std::derived_from<C, Component>
         C* addComponent(Args&&... args) {
 
             if (!m_alive) return nullptr;

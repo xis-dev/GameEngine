@@ -100,8 +100,10 @@ namespace AGPEngine {
         [[nodiscard]] bool wasKeyReleased(Key key) const;
 
 
+        void addAxis(const std::string& name, Key negative, Key positive);
         // e.g. getAxis(Key::Left, Key::Right)
         [[nodiscard]] float getAxis(Key negative, Key positive) const;
+        [[nodiscard]] float getAxis(const std::string& name) const;
 
         // Mouse
         [[nodiscard]] bool isMouseButtonDown(MouseButton button) const;
@@ -136,5 +138,8 @@ namespace AGPEngine {
         float m_mouseWheel{0.0f};
 
         ScopedBinding<SDL_Event> m_eventBinding{};
+
+        // Keys (negative, positive)
+        std::unordered_map<std::string, std::pair<Key, Key>> m_keyMap{};
     };
 }

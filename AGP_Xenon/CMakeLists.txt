@@ -8,7 +8,12 @@ set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
 
 add_subdirectory(../AGP_Engine AGP_Engine)
 
-add_executable(AGP_Xenon src/main.cpp)
+add_executable(AGP_Xenon src/main.cpp
+        src/ShooterLevel.cpp
+        include/ShooterLevel.h
+        include/ShooterCharacter.cpp
+        include/ShooterCharacter.h
+)
 
 #include(tests.cmake)
 

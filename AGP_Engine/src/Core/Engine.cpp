@@ -38,8 +38,8 @@ bool Engine::init(int winWidth, int winHeight, const std::string &winTitle) {
     //m_window->OnClosed.bindFunction(this, &Engine::shutdown);
     m_window->setVsync(true);
 
-    m_input = std::make_unique<InputManager>();
-    m_input->attach(*m_window);
+    m_inputManager = std::make_unique<InputManager>();
+    m_inputManager->attach(*m_window);
 
 
     int pixelW = winWidth;
@@ -93,7 +93,7 @@ void Engine::run(Level& level) {
 
         m_fixedUpdateAccumulator += std::min(deltaTime, MaxFrameTime);
 
-        m_input->beginFrame();
+        m_inputManager->beginFrame();
         m_window->pollEvents();
 
         while (m_fixedUpdateAccumulator >= FixedTimeStep) {

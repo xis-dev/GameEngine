@@ -183,8 +183,16 @@ void RigidBody2D::updateBody() {
     m_transform->setRotation(b2Rot_GetAngle(rotation));
 }
 
+
 bool RigidBody2D::hasNativeBody() const {
     return b2Body_IsValid(m_box2dBodyId);
+}
+
+void RigidBody2D::setLinearVelocity(float x, float y) {
+    if (!hasNativeBody()) return;
+    Settings settings = m_settings;
+    settings.linearVelocity = {x, y};
+    changeSettings(settings);
 }
 
 void RigidBody2D::syncSettingsFromTransform() {

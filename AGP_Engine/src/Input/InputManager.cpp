@@ -169,8 +169,21 @@ namespace AGPEngine {
         return index < KeyCount && m_keys[index].released;
     }
 
+    void InputManager::addAxis(const std::string &name, Key negative, Key positive) {
+        m_keyMap[name] = {negative, positive};
+    }
+
     float InputManager::getAxis(Key negative, Key positive) const {
         return (isKeyDown(positive) ? 1.0f : 0.0f) - (isKeyDown(negative) ? 1.0f : 0.0f);
+    }
+
+    float InputManager::getAxis(const std::string &name) const {
+        auto nameIt = m_keyMap.find(name);
+        if (nameIt == m_keyMap.end()) {
+            std::cerr << "AGP_ENGINE::INPUT_MANAGER: Axis name: " << name << " not found.\n";
+            return 0.0f;
+        }
+        return getAxis(nameIt->second.first, nameIt->second.second);
     }
 
     bool InputManager::isMouseButtonDown(MouseButton button) const {

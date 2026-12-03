@@ -59,10 +59,6 @@ bool Collider2D::Settings::RequiresRecreation(const Settings &from, const Settin
            from.invokeContactCreation != to.invokeContactCreation;
 }
 
-Collider2D::~Collider2D() {
-    OnColliderDestroyed.broadcast();
-}
-
 void Collider2D::changeSettings(const Settings &settings) {
     // Settings unchanged so leave as be
     if (m_settings == settings) return;
@@ -74,6 +70,11 @@ void Collider2D::changeSettings(const Settings &settings) {
 
 const Collider2D::Settings & Collider2D::getSettings() const {
     return m_settings;
+}
+
+void Collider2D::onDestroy() {
+    Component::onDestroy();
+    OnColliderDestroyed.broadcast();
 }
 
 void Collider2D::notifyGeometryChanged() {

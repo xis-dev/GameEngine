@@ -40,8 +40,8 @@ namespace AGPEngine {
         glm::vec2 m_size{1.0f, 1.0f};
         glm::vec2 m_offset{0.0f, 0.0f};
         glm::vec4 m_color{1.0f, 1.0f, 1.0f, 0.0f};
-        // Z/Depth sorting layer,
-        uint32_t zLayer{};
+        // Z/Depth sorting layer, default to 1 so any idea of a background is 0
+        uint32_t zLayer{1};
         ResourceHandle<Texture2D> m_texture{};
     };
 
