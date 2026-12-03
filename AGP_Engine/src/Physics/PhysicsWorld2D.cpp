@@ -22,9 +22,8 @@ void AGPEngine::PhysicsWorld2D::fixedUpdate(const Level &level, float fixedTime)
     processContactEvents();
 
     for (const auto& entity : level.getEntities()) {
-
         if (auto* rigidBody = entity->getComponent<RigidBody2D>()) {
-            rigidBody->fixedUpdate(fixedTime);
+            rigidBody->updateBody();
         }
     }
 }

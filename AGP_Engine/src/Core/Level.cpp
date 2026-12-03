@@ -35,7 +35,7 @@ AGPEngine::Entity * AGPEngine::Level::getEntity(const std::string &name) {
 }
 
 void AGPEngine::Level::begin() {
-    m_physicsWorld = std::make_unique<PhysicsWorld2D>();
+    m_physicsWorld = std::make_unique<PhysicsWorld2D>(m_physicsWorldDescriptor);
     for (const auto& entity: m_entities) {
         entity->begin(*this);
     }

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <expected>
+#include <utility>
 #include <box2d/box2d.h>
 
 #include "glm/vec2.hpp"
@@ -36,6 +37,7 @@ namespace AGPEngine {
     class Level;
     class PhysicsWorld2D {
 
+    public:
         struct Units {
             static constexpr float PixelsPerMeter = 32.0f;
             static constexpr float toPixels(float meters) {return meters * PixelsPerMeter;}
@@ -45,6 +47,17 @@ namespace AGPEngine {
 
     public:
         PhysicsWorld2D(const PhysicsWorldDesc& desc = {});
+        PhysicsWorld2D(const PhysicsWorld2D&) = delete;
+        PhysicsWorld2D& operator=(const PhysicsWorld2D&) = delete;
+
+        PhysicsWorld2D(PhysicsWorld2D&& world) noexcept: m_box2DWorldID(
+            std::exchange(world.m_box2DWorldID, b2_nullWorldId)) {}
+        PhysicsWorld2D& operator=(PhysicsWorld2D&& world) noexcept {
+            if (this != &world) {
+                m_box2DWorldID = std::exchange(world.m_box2DWorldID, b2_nullWorldId);
+            }
+            return *this;
+        }
         ~PhysicsWorld2D();
 
 

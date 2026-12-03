@@ -102,6 +102,8 @@ namespace AGPEngine {
         void onEnable() override;
         void onDisable() override;
 
+        void updateBody();
+
         // Helper setters and getters
         void changeBodyType(BodyType type);
         [[nodiscard]] BodyType getBodyType() const;

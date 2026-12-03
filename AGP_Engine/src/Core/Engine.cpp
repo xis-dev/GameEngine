@@ -86,7 +86,7 @@ void Engine::run(Level& level) {
 
     m_textureManager->buildAtlas();
 
-    level.onGameBegin();
+    level.begin();
     while (!m_window->shouldClose()) {
         const uint64_t currentTime = SDL_GetPerformanceCounter();
         const double deltaTime = std::min(static_cast<float>(static_cast<double>(currentTime - lastCounter) / counterFrequency), MaxDeltaTime);

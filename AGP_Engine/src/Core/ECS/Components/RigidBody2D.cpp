@@ -156,14 +156,6 @@ void RigidBody2D::onBegin(const Level& level) {
 
 void RigidBody2D::fixedUpdate(float fixedTime) {
     Component::fixedUpdate(fixedTime);
-    if (!m_transform || !hasNativeBody() || !m_collider) return;
-
-    auto position = b2Body_GetPosition(m_box2dBodyId);
-    auto rotation = b2Body_GetRotation(m_box2dBodyId);
-    m_transform->setPosition({
-        position.x, position.y});
-    m_transform->setRotation(b2Rot_GetAngle(rotation));
-
 }
 
 void RigidBody2D::onDestroy() {
@@ -179,6 +171,16 @@ void RigidBody2D::onEnable() {
 void RigidBody2D::onDisable() {
     Component::onDisable();
     if (hasNativeBody()) b2Body_Disable(m_box2dBodyId);
+}
+
+void RigidBody2D::updateBody() {
+   if (!m_transform || !hasNativeBody() || !m_collider) return;
+
+    auto position = b2Body_GetPosition(m_box2dBodyId);
+    auto rotation = b2Body_GetRotation(m_box2dBodyId);
+    m_transform->setPosition({
+        position.x, position.y});
+    m_transform->setRotation(b2Rot_GetAngle(rotation));
 }
 
 bool RigidBody2D::hasNativeBody() const {

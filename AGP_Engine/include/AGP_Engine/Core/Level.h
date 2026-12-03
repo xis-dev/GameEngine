@@ -45,6 +45,7 @@ namespace AGPEngine {
         }
 
         virtual void fixedUpdate(float fixedTime) {
+            m_physicsWorld->fixedUpdate(*this, fixedTime);
             for (const auto& ent: m_entities) {
                 ent->fixedUpdate(fixedTime);
             }
@@ -58,7 +59,7 @@ namespace AGPEngine {
         PhysicsWorld2D& getPhysicsWorld() const;
 
     protected:
-        PhysicsWorldDesc m_physicsWorldDescriptor{PhysicsWorldDesc::GetDefaultDesc()};
+        PhysicsWorldDesc m_physicsWorldDescriptor{};
     private:
         std::vector<std::unique_ptr<Entity>> m_entities{};
         std::unordered_map<std::string, Entity*> m_namedEntities{};

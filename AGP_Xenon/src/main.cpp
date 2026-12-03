@@ -3,6 +3,7 @@
 #include <iostream>
 
 #include "AGP_Engine/Core/Level.h"
+#include "AGP_Engine/Core/ECS/Components/BoxCollider2D.h"
 #include "AGP_Engine/Core/ECS/Components/SpriteRenderer.h"
 #include "AGP_Engine/Resources/ResourceLoadDescriptor.h"
 
@@ -39,7 +40,7 @@ using namespace AGPEngine;
 class BasicLevel: public AGPEngine::Level {
 
 public:
-    BasicLevel(const ResourceHandle<Texture2D>& p): plankton(p){}
+    BasicLevel(const ResourceHandle<Texture2D>& p): plankton(p) {}
     void onGameBegin() override;
     void update(float deltaTime) override;
 

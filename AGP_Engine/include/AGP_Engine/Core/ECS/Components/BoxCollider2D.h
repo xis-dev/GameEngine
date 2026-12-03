@@ -2,10 +2,10 @@
 #include "Collider2D.h"
 
 namespace AGPEngine {
-    class BoxCollider: public Collider2D {
+    class BoxCollider2D: public Collider2D {
     public:
-        BoxCollider(): BoxCollider(0.5f, 0.5f) {}
-        BoxCollider(float halfWidth, float halfHeight);
+        BoxCollider2D(): BoxCollider2D(0.5f, 0.5f) {}
+        BoxCollider2D(float halfWidth, float halfHeight);
 
         void resize(float halfWidth, float halfHeight);
 
