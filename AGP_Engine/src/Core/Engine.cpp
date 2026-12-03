@@ -60,6 +60,7 @@ bool Engine::init(int winWidth, int winHeight, const std::string &winTitle) {
     }
 
     m_textureManager = std::make_unique<TextureManager>();
+    m_inputManager = std::make_unique<InputManager>();
 
 
     //Renderer::Init();
@@ -85,6 +86,7 @@ void Engine::run(Level& level) {
     constexpr float MaxDeltaTime = 0.1f;
 
     m_textureManager->buildAtlas();
+    m_inputManager->attach(*m_window);
 
     level.begin();
     while (!m_window->shouldClose()) {

@@ -43,7 +43,7 @@ class XenonLevel: public AGPEngine::Level {
 public:
     XenonLevel() = default;
     void onGameBegin() override;
-    void update(float deltaTime) override;
+    void onUpdate(float deltaTime) override;
 
     ResourceHandle<Texture2D> background{};
     Entity* backgroundEnt{};
@@ -64,7 +64,7 @@ void XenonLevel::onGameBegin() {
     Level::onGameBegin();
 }
 
-void XenonLevel::update(float deltaTime) {
+void XenonLevel::onUpdate(float deltaTime) {
     Level::update(deltaTime);
     float offsetSpeed = 0.05f;
 

@@ -43,6 +43,7 @@ namespace AGPEngine {
 
     void InputManager::attach(Window &window) {
         // Unbinds from the previous window, if there was already one
+        m_eventBinding.unbind();
         m_eventBinding = window.OnEvent.bindScoped(this, &InputManager::handleEvent);
     }
 

@@ -38,10 +38,14 @@ namespace AGPEngine {
 
         //virtual void updateBegin();
 
-        virtual void update(float deltaTime) {
+        void update(float deltaTime) const {
             for (const auto& ent: m_entities) {
                 ent->update(deltaTime);
             }
+        }
+
+        virtual void onUpdate(float deltaTime) {
+            update(deltaTime);
         }
 
         virtual void fixedUpdate(float fixedTime) {
