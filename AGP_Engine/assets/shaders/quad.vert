@@ -33,7 +33,5 @@ void main() {
 
     gl_Position = uVPMatrix * info.mModelMatrix * vec4(aPos, 1.0);
     vPos = aPos;
-    vUV = aUV;
-    vUV += info.uvOffset;
-    vUV *= info.uvScale;
+    vUV = aUV * info.uvScale + info.uvOffset;
 }

@@ -79,6 +79,7 @@ void AGPEngine::createGame() {
     Engine e{512, 512, "AGPEngine", false};
     auto* texMgr = Engine::GetTextureManager();
     auto backgroundHandle = texMgr->load("Graphics/galaxy2.bmp", {{.name = "shooterBackground"}});
+    texMgr->load("Graphics/Ship1.bmp", {{.name = "playerIdle"}});
     ShooterLevel level{};
     e.run(level);
 }

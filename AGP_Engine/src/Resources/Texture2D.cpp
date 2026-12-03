@@ -1,5 +1,6 @@
 #include "Resources/Texture2D.h"
 
+#include "Core/Engine.h"
 
 #include <cstring>
 #include <filesystem>
@@ -93,3 +94,29 @@ Texture2D::Handle Texture2D::loadFromFile(const std::string &file, const LoadDes
 const SamplerInfo & Texture2D::getSamplerInfo() const {return m_samplerInfo;}
 
 const TextureData & Texture2D::getTextureData() const {return m_data;}
+
+std::shared_ptr<const SpriteSheet> SpriteSheet::Create(ResourceHandle<Texture2D> tex, int cols, int rows) {
+
+    if (!tex) return nullptr;
+    auto* texture = AGPEngine::Engine::GetTextureManager()->get(tex);
+    if (!texture) return nullptr;
+
+    if (texture->getSamplerInfo().samplerIsRepeat()) {
+        std::cerr << "AGP_ENGINE::SPRITESHEET: Cannot generate spritesheet from a texture who's sampler is able to repeat. Consider using ClampToEdge or ClampToBorder.\n";
+        return nullptr;
+    }
+
+
+    auto s = std::make_shared<SpriteSheet>();
+    s->texture = tex;
+    const auto& img = texture->getTextureData().image;
+    s->frameSizePx = { float(img.width) / cols, float(img.height) / rows };   // real pixels, no region
+    const glm::vec2 scale{ 1.0f / cols, 1.0f / rows };
+    for (int i = 0; i < cols * rows; ++i) {
+        const int c = i % cols, r = i / cols;
+        s->frames.push_back({ glm::vec2(c * scale.x, r * scale.y), scale });
+    }
+
+    return s;
+
+}

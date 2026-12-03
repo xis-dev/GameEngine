@@ -43,6 +43,8 @@ namespace AGPEngine {
             out->attach(this);
 
             m_components[Component::GetID<C>()] = std::move(component);
+
+            if (m_begun && m_level) out->onBegin(*m_level);
             return out;
         }
 
@@ -113,7 +115,7 @@ namespace AGPEngine {
         }
 
 
-        void begin(const Level &level);
+        void begin(Level &level);
         void update(float deltaTime);
         void fixedUpdate(float fixedTime);
         void destroy();
@@ -127,14 +129,21 @@ namespace AGPEngine {
         void contactEnd(RigidBody2D* other);
         void contactHit(RigidBody2D* other);
 
+        [[nodiscard]] bool isBegun() const { return m_begun; }
+        [[nodiscard]] const Level* getLevel() const { return m_level; }
+
     private:
+        bool m_begun{false};
+        const Level* m_level{nullptr};
         // Temporary unordered map, just want this up for SpriteRenderer component to be started
         std::unordered_map<ComponentID, std::unique_ptr<Component>> m_components{};
 
         bool m_alive{};
         bool m_toBeDestroyed{};
 
-
+        // Snapshot for iterating across components incase any are added or removed
+        // Cached to reduce allocations
+        std::vector<Component*> m_cachedSnapshot{};
     };
 
     // Removal specialization so transform is not removable

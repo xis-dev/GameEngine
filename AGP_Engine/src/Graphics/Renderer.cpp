@@ -112,6 +112,13 @@ namespace  AGPEngine
         glClearColor(1.0f, 1.0f, 0.0f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT);
 
+        // Use shader and set uniforms that will be constant within all draw calls
+        m_spriteShader.use();
+        m_spriteShader.setUniform("uVPMatrix", m_camera.getViewProjection());
+        glActiveTexture(GL_TEXTURE0);
+        // Set texture unit
+        m_spriteShader.setUniform("uSprite", 0);
+
         // 1. Gather the info (model matrix + where its texture is) of every drawable entity. Everything is a sprite
         //    on the same quad, so this is all the GPU needs to know to place and texture them.
         m_spriteInfos.clear();
@@ -128,6 +135,8 @@ namespace  AGPEngine
             // No (or an unknown) texture means there is nothing to draw
             const Texture2D* sprite = texManager->get(spriteRenderer->getTexture());
             if (!sprite) continue;
+
+            // TODO: Theres a "bug" wherein spritesheets logically cannot be repeat and must be in the atlas however they can
 
             // Textures that wrap as repeat cannot draw from the atlas. Neither can textures loaded after the atlas was
             // built (their region is still empty). Those are drawn separately with their own texture bound.
@@ -154,27 +163,20 @@ namespace  AGPEngine
             }
 
             const auto& region = sprite->getTextureData().region;
+            const auto& spriteOffset = spriteRenderer->getOffset();
+            const auto& spriteScale = spriteRenderer->getSize();
 
             m_spriteInfos.emplace_back(SpriteInstanceInfo{
                 .modelMatrix = ent->transform->getTransform(),
                 // Sprites that are not in the atlas use their whole texture
-                .uvOffset = region.offset,
-                .uvScale  = region.scale,
+                .uvOffset = region.offset + spriteOffset * region.scale,
+                .uvScale  = region.scale * spriteScale,
                 .blendColor = spriteRenderer->getColor(),
             });
         }
 
-        // Use shader and set uniforms that will be constant within all draw calls
-        m_spriteShader.use();
-        m_spriteShader.setUniform("uVPMatrix", m_camera.getViewProjection());
-        glActiveTexture(GL_TEXTURE0);
-        // Set texture unit
-        m_spriteShader.setUniform("uSprite", 0);
-
         glBindBuffer(GL_SHADER_STORAGE_BUFFER, m_spriteInfoSSBO.getHandle());
-        const size_t atlasedSpritesBytes = m_spriteInfos.size() * sizeof(SpriteInstanceInfo);
-        // Ensure at least one sprite instance info is allocated, unless both are empty
-        const size_t ssboRequiredBytes = atlasedSpritesBytes != 0 ? atlasedSpritesBytes : m_separateDraws.empty() ? 0 : sizeof(SpriteInstanceInfo);
+        const size_t ssboRequiredBytes = m_spriteInfos.size() * sizeof(SpriteInstanceInfo);
         if (ssboRequiredBytes > m_spriteInfoSSBOCapacity) {
             // Grow geometrically so spawning lots of entities doesn't reallocate every frame
             m_spriteInfoSSBOCapacity = std::max(ssboRequiredBytes, m_spriteInfoSSBOCapacity * 2);
@@ -185,7 +187,7 @@ namespace  AGPEngine
 
            m_spriteShader.setUniform("uUseAtlas", true);
             // Upload the atlas sprites first
-            glBufferSubData(GL_SHADER_STORAGE_BUFFER, 0, static_cast<GLsizeiptr>(atlasedSpritesBytes), m_spriteInfos.data());
+            glBufferSubData(GL_SHADER_STORAGE_BUFFER, 0, static_cast<GLsizeiptr>(ssboRequiredBytes), m_spriteInfos.data());
 
             // Everything in this call comes from the atlas, so one binding covers them all
             glBindTexture(GL_TEXTURE_2D, texManager->atlasHandle);
@@ -197,9 +199,6 @@ namespace  AGPEngine
         glBindBuffer(GL_SHADER_STORAGE_BUFFER, 0);
         glBindTexture(GL_TEXTURE_2D, 0);
         glBindVertexArray(0);
-
-
-
         m_renderWindow->swapBuffers();
     }
 

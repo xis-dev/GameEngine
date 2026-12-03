@@ -11,6 +11,7 @@ AGPEngine::Entity * AGPEngine::Level::createEntity(const std::optional<std::stri
     if (name.has_value()) {
        m_namedEntities.insert({name.value(), newEnt});
     }
+    if (m_begun && newEnt) newEnt->begin(*this);
     return newEnt;
 }
 
@@ -36,8 +37,9 @@ AGPEngine::Entity * AGPEngine::Level::getEntity(const std::string &name) {
 
 void AGPEngine::Level::begin() {
 
-    onGameBegin();
+    m_begun = true;
     m_physicsWorld = std::make_unique<PhysicsWorld2D>(m_physicsWorldDescriptor);
+    onGameBegin();
     for (const auto& entity: m_entities) {
         entity->begin(*this);
     }

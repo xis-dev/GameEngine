@@ -65,11 +65,14 @@ namespace AGPEngine {
     protected:
         PhysicsWorldDesc m_physicsWorldDescriptor{};
     private:
+
         std::vector<std::unique_ptr<Entity>> m_entities{};
         std::unordered_map<std::string, Entity*> m_namedEntities{};
         std::vector<Entity*> m_entitiesToBeDestroyed{};
 
         std::unique_ptr<PhysicsWorld2D> m_physicsWorld{nullptr};
+
+        bool m_begun{false};
         //std::unordered_map<std::iterator<>>
     };
 }

@@ -1,10 +1,25 @@
 #pragma once
+#include <memory>
+
 #include "AGP_Engine/Core/ECS/Components/Component.h"
 
+#include "AGP_Engine/Core/ECS/Components/Animator.h"
+
+
+namespace AGPEngine {
+    class SpriteRenderer;
+}
+
 class ShooterCharacter: public AGPEngine::Component {
-    void onBegin(const AGPEngine::Level &level) override;;
+public:
+    void onBegin(const AGPEngine::Level &level) override;
     void update(float deltaTime) override;
 
     float m_speed = 0.5f;
     AGPEngine::RigidBody2D* m_rigidBody{nullptr};
+    AGPEngine::SpriteRenderer* m_spriteRenderer{nullptr};
+    AGPEngine::Animator* m_animator{nullptr};
+
+    // Animation clips
+    std::shared_ptr<AGPEngine::Animation> m_idleAnim{};
 };

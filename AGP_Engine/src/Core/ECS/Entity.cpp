@@ -18,28 +18,37 @@ Entity::Entity()
 }
 
 
-void Entity::begin(const Level &level) {
-    if (!m_alive) return;
-    for (const auto& component: m_components | std::ranges::views::values) {
-        if (!component->m_enabled) return;
-        component->onBegin(level);
+void Entity::begin(Level &level) {
+    if (!m_alive || m_begun) return;
+    m_begun = true;
+    m_level = &level;
+    m_cachedSnapshot.clear();
+    for (auto &comp: m_components | std::views::values) m_cachedSnapshot.push_back(comp.get());
+    for (auto* comp: m_cachedSnapshot) {
+        if (!comp->m_enabled) return;
+        comp->onBegin(level);
     }
 }
 
 void Entity::update(float deltaTime)
 {
     if (!m_alive) return;
-    for (const auto& component: m_components | std::ranges::views::values) {
-        if (!component->m_enabled) return;
-       component->update(deltaTime);
+    m_cachedSnapshot.clear();
+    for (auto &comp: m_components | std::views::values) m_cachedSnapshot.push_back(comp.get());
+    for (auto* comp: m_cachedSnapshot) {
+        if (!comp->m_enabled) return;
+        comp->update(deltaTime);
     }
 }
 
 void Entity::fixedUpdate(float fixedTime) {
     if (!m_alive) return;
-    for (const auto& component: m_components | std::ranges::views::values) {
-        if (!component->m_enabled) return;
-        component->fixedUpdate(fixedTime);
+
+    m_cachedSnapshot.clear();
+    for (auto &comp: m_components | std::views::values) m_cachedSnapshot.push_back(comp.get());
+    for (auto* comp: m_cachedSnapshot) {
+        if (!comp->m_enabled) return;
+        comp->fixedUpdate(fixedTime);
     }
 }
 
@@ -59,41 +68,56 @@ bool Entity::isAlive() const {
 
 void Entity::sensorTouchBegin(RigidBody2D *other) {
     if (!m_alive) return;
-    for (const auto& component: m_components | std::ranges::views::values) {
-        if (!component->m_enabled) return;
-        component->onSensorTouchBegin(other);
+
+    m_cachedSnapshot.clear();
+    for (auto &comp: m_components | std::views::values) m_cachedSnapshot.push_back(comp.get());
+    for (auto* comp: m_cachedSnapshot) {
+        if (!comp->m_enabled) return;
+        comp->onSensorTouchBegin(other);
     }
 }
 
 void Entity::sensorTouchEnd(RigidBody2D *other) {
     if (!m_alive) return;
-    for (const auto& component: m_components | std::ranges::views::values) {
-        if (!component->m_enabled) return;
-        component->onSensorTouchEnd(other);
+
+    m_cachedSnapshot.clear();
+    for (auto &comp: m_components | std::views::values) m_cachedSnapshot.push_back(comp.get());
+    for (auto* comp: m_cachedSnapshot) {
+        if (!comp->m_enabled) return;
+        comp->onSensorTouchEnd(other);
     }
 }
 
 void Entity::contactBegin(RigidBody2D *other) {
     if (!m_alive) return;
-    for (const auto& component: m_components | std::ranges::views::values) {
-        if (!component->m_enabled) return;
-        component->onContactBegin(other);
+
+    m_cachedSnapshot.clear();
+    for (auto &comp: m_components | std::views::values) m_cachedSnapshot.push_back(comp.get());
+    for (auto* comp: m_cachedSnapshot) {
+        if (!comp->m_enabled) return;
+        comp->onContactBegin(other);
     }
 }
 
 void Entity::contactEnd(RigidBody2D *other) {
     if (!m_alive) return;
-    for (const auto& component: m_components | std::ranges::views::values) {
-        if (!component->m_enabled) return;
-        component->onContactEnd(other);
+
+    m_cachedSnapshot.clear();
+    for (auto &comp: m_components | std::views::values) m_cachedSnapshot.push_back(comp.get());
+    for (auto* comp: m_cachedSnapshot) {
+        if (!comp->m_enabled) return;
+        comp->onContactEnd(other);
     }
 }
 
 void Entity::contactHit(RigidBody2D *other) {
     if (!m_alive) return;
-    for (const auto& component: m_components | std::ranges::views::values) {
-        if (!component->m_enabled) return;
-        component->onContactHit(other);
+
+    m_cachedSnapshot.clear();
+    for (auto &comp: m_components | std::views::values) m_cachedSnapshot.push_back(comp.get());
+    for (auto* comp: m_cachedSnapshot) {
+        if (!comp->m_enabled) return;
+        comp->onContactHit(other);
     }
 }
 

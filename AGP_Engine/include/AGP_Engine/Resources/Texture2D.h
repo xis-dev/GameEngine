@@ -76,6 +76,7 @@ namespace AGPEngine {
         : ResourceLoadDescriptor{basicDescriptor}, colorKey{key}, sampler{sampler} {}
         std::optional<ColorKey> colorKey{};
         SamplerInfo sampler{};
+        bool cleanCPUDataOnLoad{true};
     };
 
     template<>
@@ -118,9 +119,13 @@ namespace AGPEngine {
 
     };
 
-    class TextureSheet2D: public Texture2D {
-    public:
+    struct SpriteSheet {
+        ResourceHandle<Texture2D> texture;
+        std::vector<Region> frames;
+        glm::vec2 frameSizePx;
 
+        static std::shared_ptr<const SpriteSheet> Create(ResourceHandle<Texture2D> tex,
+            int cols, int rows);
     };
 
 }
