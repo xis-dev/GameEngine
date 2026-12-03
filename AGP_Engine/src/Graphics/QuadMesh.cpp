@@ -3,7 +3,6 @@
 #include <iostream>
 
 #include "glad/glad.h"
-#include "Graphics/Primitives/Quad.h"
 
 using namespace AGPEngine;
 QuadMesh::QuadMesh() {

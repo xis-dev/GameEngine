@@ -6,6 +6,8 @@
 
 #include <glm/gtc/matrix_transform.hpp>
 
+#include "AGP_Engine/Physics/PhysicsWorld2D.h"
+
 namespace AGPEngine {
 
     // Depth range for the projection. Generous so entities can be layered along Z if needed.
@@ -14,8 +16,8 @@ namespace AGPEngine {
 
     void Camera2D::setViewport(int pixelWidth, int pixelHeight) {
         if (pixelWidth <= 0 || pixelHeight <= 0) return;
-        m_pixelWidth = pixelWidth;
-        m_pixelHeight = pixelHeight;
+        m_pixelWidth = PhysicsWorld2D::Units::toMeters(pixelWidth);
+        m_pixelHeight = PhysicsWorld2D::Units::toMeters(pixelHeight);
         m_aspect = static_cast<float>(pixelWidth) / static_cast<float>(pixelHeight);
     }
 
@@ -29,7 +31,7 @@ namespace AGPEngine {
 
     glm::vec2 Camera2D::halfExtents() const {
         const float halfHeight = m_viewHeight / (2.0f * m_zoom);
-        return {halfHeight * m_aspect, halfHeight};
+        return {m_pixelWidth, m_pixelHeight};
     }
 
     glm::mat4 Camera2D::getViewProjection() const {

@@ -23,6 +23,10 @@ namespace AGPEngine {
         void resize(float x, float y);
         [[nodiscard]] const glm::vec2& getSize() const {return m_size;}
 
+        void offSetUvs(float x, float y);
+        void setOffset(float x, float y);
+        [[nodiscard]] const glm::vec2& getOffset() const {return m_offset;}
+
         // Alpha channel determines blend factor, 1 -> color Only, 0 -> spriteColor only
         void changeColor(float r, float g, float b, float a) {m_color = glm::vec4{r,g,b,a};}
         // Alpha channel determines blend factor, 1 -> color Only, 0 -> spriteColor only
@@ -32,7 +36,9 @@ namespace AGPEngine {
         void setZLayer(uint32_t layer) {zLayer = layer;}
         [[nodiscard]] uint32_t getZLayer() const {return zLayer;}
     private:
+        // Size and offset are only relevant if the related texture has a repeat type sampler
         glm::vec2 m_size{1.0f, 1.0f};
+        glm::vec2 m_offset{0.0f, 0.0f};
         glm::vec4 m_color{1.0f, 1.0f, 1.0f, 0.0f};
         // Z/Depth sorting layer,
         uint32_t zLayer{};

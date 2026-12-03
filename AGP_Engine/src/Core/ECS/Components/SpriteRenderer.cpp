@@ -40,3 +40,12 @@ using namespace AGPEngine;
 void SpriteRenderer::resize(float x, float y) {
     m_size = {x, y};
 }
+
+void SpriteRenderer::offSetUvs(float x, float y) {
+    m_offset.x += x;
+    m_offset.y += y;
+}
+
+void SpriteRenderer::setOffset(float x, float y) {
+    m_offset = glm::vec2{x, y};
+}

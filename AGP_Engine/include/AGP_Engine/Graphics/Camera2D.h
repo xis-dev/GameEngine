@@ -6,6 +6,8 @@
 
 #include <glm/glm.hpp>
 
+#include "AGP_Engine/Physics/PhysicsWorld2D.h"
+
 namespace AGPEngine {
 
     // Orthographic 2D camera.
@@ -46,7 +48,7 @@ namespace AGPEngine {
 
         glm::vec2 m_position{0.0f};
         float m_zoom{1.0f};
-        float m_viewHeight{10.0f};
+        float m_viewHeight{PhysicsWorld2D::Units::PixelsPerMeter};
         float m_aspect{1.0f};
         int m_pixelWidth{1};
         int m_pixelHeight{1};

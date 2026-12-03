@@ -39,7 +39,7 @@ namespace AGPEngine {
 
     public:
         struct Units {
-            static constexpr float PixelsPerMeter = 32.0f;
+            static constexpr float PixelsPerMeter = 16.0f;
             static constexpr float toPixels(float meters) {return meters * PixelsPerMeter;}
             static constexpr float toMeters(float pixels) {return pixels / PixelsPerMeter;}
         };

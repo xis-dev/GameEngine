@@ -45,22 +45,29 @@ public:
     void update(float deltaTime) override;
 
     ResourceHandle<Texture2D> background{};
+    Entity* backgroundEnt{};
+    SpriteRenderer* bgRenderer{};
 };
 
 
 void XenonLevel::onGameBegin() {
-    auto* backgroundEnt = createEntity("background");
+    backgroundEnt = createEntity("background");
     background = Engine::GetTextureManager()->getHandle("background");
-    auto* sR = backgroundEnt->addComponent<SpriteRenderer>(background);
+    Engine::GetTextureManager()->setTextureSamplerInfo(background, SamplerInfo{.yWrap = SamplerInfo::WrapType::Repeat});
+   bgRenderer = backgroundEnt->addComponent<SpriteRenderer>(background);
     auto* win = Engine::GetWindow();
-    backgroundEnt->transform->setScale({win->getSize().first/32, win->getSize().second/32});
+    //backgroundEnt->transform->setPosition(glm::vec2(0.0f, 16.0f));
+    using PhysicsUnits = PhysicsWorld2D::Units;
+    backgroundEnt->transform->setScale({PhysicsUnits::toMeters(win->getSize().first), PhysicsUnits::toMeters(win->getSize().second)});
 
     Level::onGameBegin();
 }
 
 void XenonLevel::update(float deltaTime) {
     Level::update(deltaTime);
+    float offsetSpeed = 0.05f;
 
+    bgRenderer->offSetUvs(0, offsetSpeed * deltaTime);
     // auto* basicEnt = getEntity("background");
     // basicEnt->transform->rotateDegrees(10.0f * deltaTime);
 //    if (auto* ent = getEntity("basic")) ent->destroy();
@@ -68,7 +75,7 @@ void XenonLevel::update(float deltaTime) {
 
 void AGPEngine::createGame() {
 
-   Engine e{500, 500, "AGPEngine", false};
+   Engine e{512, 512, "AGPEngine", false};
 
     auto* texMgr = Engine::GetTextureManager();
     auto backgroundHandle = texMgr->load("Graphics/galaxy2.bmp", {{.name = "background"}});

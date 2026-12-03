@@ -138,7 +138,7 @@ namespace  AGPEngine
             if (!inAtlas) {
                 auto spriteInfo = SpriteInstanceInfo{
                     .modelMatrix = ent->transform->getTransform(),
-                    .uvOffset = {0.0f, 0.0f},
+                    .uvOffset = spriteRenderer->getOffset(),
                 // This sprite's texture is not atlased, it can use sprite size for scale
                     .uvScale = spriteRenderer->getSize(),
                     .blendColor = spriteRenderer->getColor()};
