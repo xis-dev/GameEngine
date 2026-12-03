@@ -35,7 +35,7 @@ void main() {
     vec3 color = mix(texture(uSprite, vUV).rgb, info.blendColor.rgb, info.blendColor.a);
 
     //TODO: Color keying out chosen colors
-    //if (color.rb == vec2(1.0)) discard;
+    if (color.rb == vec2(1.0)) discard;
 
     oFragColour = vec4(color, 1.0);
 }
