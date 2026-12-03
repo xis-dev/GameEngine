@@ -14,6 +14,7 @@ class ShooterCharacter: public AGPEngine::Component {
 public:
     void onBegin(const AGPEngine::Level &level) override;
     void update(float deltaTime) override;
+    void fixedUpdate(float deltaTime) override;
 
     float m_speed = 0.5f;
     AGPEngine::RigidBody2D* m_rigidBody{nullptr};

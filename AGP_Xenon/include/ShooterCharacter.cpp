@@ -43,7 +43,10 @@ void ShooterCharacter::onBegin(const Level &level) {
 
 void ShooterCharacter::update(float deltaTime) {
     Component::update(deltaTime);
-    // Positive weight if s
+}
+
+void ShooterCharacter::fixedUpdate(float deltaTime) {
+    Component::fixedUpdate(deltaTime);
     auto xWeight = Engine::GetInputManager().getAxis("Horizontal");
     std::cerr << xWeight << "\n";
     xWeight *= 5.0f * deltaTime;
