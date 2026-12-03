@@ -27,6 +27,13 @@ uint32_t SamplerInfo::wrapToGLenum(WrapType wrap) {
     }
 }
 
+bool SamplerInfo::samplerIsRepeat() const {
+    return      xWrap == SamplerInfo::WrapType::Repeat ||
+                yWrap == SamplerInfo::WrapType::Repeat ||
+                xWrap == SamplerInfo::WrapType::MirroredRepeat ||
+                yWrap == SamplerInfo::WrapType::MirroredRepeat ;
+}
+
 void GPUTexture2D::upload(const ImageData &texData, const SamplerInfo &info) {
 
     glGenTextures(1, &m_handle);
@@ -82,12 +89,6 @@ Texture2D::Handle Texture2D::loadFromFile(const std::string &file, const LoadDes
     return handle;
 }
 
-bool Texture2D::samplerIsRepeat() const {
-    return      getSamplerInfo().xWrap == SamplerInfo::WrapType::Repeat ||
-                getSamplerInfo().yWrap == SamplerInfo::WrapType::Repeat ||
-                getSamplerInfo().xWrap == SamplerInfo::WrapType::MirroredRepeat ||
-                getSamplerInfo().yWrap == SamplerInfo::WrapType::MirroredRepeat ;
-}
 
 const SamplerInfo & Texture2D::getSamplerInfo() const {return m_samplerInfo;}
 

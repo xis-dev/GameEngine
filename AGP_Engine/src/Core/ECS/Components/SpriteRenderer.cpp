@@ -37,3 +37,6 @@ using namespace AGPEngine;
     return texture;
 } */
 
+void SpriteRenderer::resize(float x, float y) {
+    m_size = {x, y};
+}

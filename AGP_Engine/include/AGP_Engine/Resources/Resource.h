@@ -21,7 +21,12 @@
 
         ResourceHandle() = default;
         ResourceHandle(const Identifier& identifier) {
-            id = std::filesystem::canonical(std::filesystem::absolute(identifier)).string();
+            auto absolutePath = std::filesystem::absolute(identifier);
+            if (std::filesystem::exists(absolutePath)) {
+                id = std::filesystem::canonical(absolutePath);
+                return;
+            }
+            id = identifier;
         }
 
         bool operator== (const ResourceHandle& h) const {

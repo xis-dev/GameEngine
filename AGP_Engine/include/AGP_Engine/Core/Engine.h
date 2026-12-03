@@ -39,6 +39,7 @@ namespace AGPEngine {
         // These are temporary hacks to get sprites up
         static Engine* Get() {return Instance;}
         static TextureManager* GetTextureManager() {return Instance->m_textureManager.get();}
+        static Window* GetWindow() {return Instance->m_window.get();}
 
     private:
         // Engine has been initialized and is in a valid state to be destroyed

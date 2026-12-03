@@ -62,7 +62,11 @@ void* Window::GetProcAddress(const char* name) {
 }
 void Window::MakeRenderContext(const Window& win)  { SDL_GL_MakeCurrent(win.m_sdlWindow, win.m_glContext); }
 void Window::swapBuffers() const  { SDL_GL_SwapWindow(m_sdlWindow); }
-void Window::getSize(int& w, int& h) const { SDL_GetWindowSize(m_sdlWindow, &w, &h); }
+std::pair<int, int> Window::getSize() const {
+    int w, h;
+    SDL_GetWindowSize(m_sdlWindow, &w, &h);
+    return {w, h};
+}
 void Window::getPixelSize(int& w, int& h) const { SDL_GetWindowSizeInPixels(m_sdlWindow, &w, &h); }
 
 

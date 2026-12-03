@@ -131,7 +131,7 @@ namespace  AGPEngine
 
             // Textures that wrap as repeat cannot draw from the atlas. Neither can textures loaded after the atlas was
             // built (their region is still empty). Those are drawn separately with their own texture bound.
-            const bool inAtlas = atlasValid && !sprite->samplerIsRepeat();
+            const bool inAtlas = atlasValid && !sprite->getSamplerInfo().samplerIsRepeat();
 
             ent->transform->setDepth(spriteRenderer->getZLayer());
             // TODO: Draw first here

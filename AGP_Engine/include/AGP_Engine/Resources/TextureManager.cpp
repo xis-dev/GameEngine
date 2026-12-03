@@ -4,6 +4,8 @@
 
 #include "TextureManager.h"
 
+#include "glad/glad.h"
+
 #include <cstring>
 #include <ranges>
 
@@ -22,12 +24,31 @@ ResourceHandle<Texture2D> TextureManager::load(const std::string &file, const Lo
     return loadedHandle;
 }
 
+void TextureManager::setTextureSamplerInfo(const ResourceHandle<Texture2D> &handle, const SamplerInfo &info) {
+    if (!m_resources.contains(handle)) return;
+
+    auto* tex = m_resources[handle].get();
+    tex->m_samplerInfo = info;
+
+    if (info.samplerIsRepeat()) {
+        if (m_builtAtlasSuccess) {
+            // Rebuild atlas if it already existed and this sprite is now repeat
+            buildAtlas();
+        }
+    }
+
+    glBindTexture(GL_TEXTURE_2D, tex->m_gpuTexture->getHandle());
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, SamplerInfo::wrapToGLenum(info.xWrap));
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, SamplerInfo::wrapToGLenum(info.yWrap));
+    glBindTexture(GL_TEXTURE_2D, 0);
+}
+
 void TextureManager::buildAtlas() {
    const int pad = 1;
    std::vector<Texture2D*> packed;
    for (auto& tPtr: m_resources | std::ranges::views::values) {
        // Repeat type textures will not be packed
-       if (tPtr->samplerIsRepeat()) continue;
+       if (tPtr->m_samplerInfo.samplerIsRepeat()) continue;
 
        packed.push_back(tPtr.get());
    }

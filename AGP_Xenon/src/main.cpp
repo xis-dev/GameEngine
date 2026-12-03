@@ -37,42 +37,45 @@ void TestComponent::onDestroy() {
 
 
 using namespace AGPEngine;
-class BasicLevel: public AGPEngine::Level {
+class XenonLevel: public AGPEngine::Level {
 
 public:
-    BasicLevel(const ResourceHandle<Texture2D>& p): plankton(p) {}
+    XenonLevel() = default;
     void onGameBegin() override;
     void update(float deltaTime) override;
 
-    ResourceHandle<Texture2D> plankton{};
+    ResourceHandle<Texture2D> background{};
 };
 
 
-void BasicLevel::onGameBegin() {
-    createEntity("basic");
-    auto* basicEnt = getEntity("basic");
-    plankton = Engine::GetTextureManager()->getHandle("plankton");
-    basicEnt->addComponent<AGPEngine::SpriteRenderer>(plankton);
-    basicEnt->addComponent<TestComponent>(1.0f);
+void XenonLevel::onGameBegin() {
+    auto* backgroundEnt = createEntity("background");
+    background = Engine::GetTextureManager()->getHandle("background");
+    auto* sR = backgroundEnt->addComponent<SpriteRenderer>(background);
+    auto* win = Engine::GetWindow();
+    backgroundEnt->transform->setScale({win->getSize().first/32, win->getSize().second/32});
 
     Level::onGameBegin();
 }
 
-void BasicLevel::update(float deltaTime) {
+void XenonLevel::update(float deltaTime) {
     Level::update(deltaTime);
 
-    auto* basicEnt = getEntity("basic");
-    basicEnt->transform->rotateDegrees(10.0f * deltaTime);
+    // auto* basicEnt = getEntity("background");
+    // basicEnt->transform->rotateDegrees(10.0f * deltaTime);
 //    if (auto* ent = getEntity("basic")) ent->destroy();
 }
 
 void AGPEngine::createGame() {
+
    Engine e{500, 500, "AGPEngine", false};
 
     auto* texMgr = Engine::GetTextureManager();
-    //auto planktonHandle = texMgr->load(std::string(TEXTURES_DIR) + "plankton.jpg");
-    auto secondPlankton = texMgr->load(std::string(TEXTURES_DIR) + "plankton.jpg",{{.name = "plankton"}, {}, {}});
-    BasicLevel testLevel{secondPlankton};
+    auto backgroundHandle = texMgr->load("Graphics/galaxy2.bmp", {{.name = "background"}});
+    auto* background = texMgr->get(backgroundHandle);
+    texMgr->setTextureSamplerInfo(backgroundHandle, SamplerInfo{.xWrap = SamplerInfo::WrapType::Repeat, .yWrap = SamplerInfo::WrapType::Repeat});
+
+    XenonLevel testLevel{};
     e.run(testLevel);
 }
 

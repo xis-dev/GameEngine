@@ -50,7 +50,10 @@ namespace AGPEngine {
 
         T out;
         ResourceHandle<T> outHandle = out.loadFromFile(file, desc);
-        if (outHandle == ResourceHandle<T>::Invalid) return outHandle;
+        if (outHandle == ResourceHandle<T>::Invalid) {
+            std::cerr << "AGP_ENGINE::RESOURCE_MANAGER: Failed to load file: " << file << "\n";
+            return outHandle;
+        }
 
         m_resources[outHandle] = std::make_unique<T>(std::move(out));
 

@@ -17,6 +17,7 @@ public:
 
 
     ResourceHandle<Texture2D> load(const std::string &file, const LoadDescriptorForT<Texture2D> &desc) override;
+    void setTextureSamplerInfo(const ResourceHandle<Texture2D>& handle, const SamplerInfo& info);
     // Atlas to be built on load
     void buildAtlas();
     bool atlasIsValid() const;

@@ -51,6 +51,8 @@ namespace AGPEngine {
         // Does nothing unless wrap is set to ClampToBorder
         glm::vec4 borderColor{};
 
+        // Helper texture to know if the sampler is repeat or not
+        bool samplerIsRepeat() const;
 
     };
 
@@ -69,8 +71,8 @@ namespace AGPEngine {
 
     struct TextureLoadOptions: public ResourceLoadDescriptor
     {
-        TextureLoadOptions(const ResourceLoadDescriptor& desc, const std::optional<ColorKey>& key = {}, const SamplerInfo& sampler = {})
-        : ResourceLoadDescriptor{desc}, colorKey{key}, sampler{sampler} {}
+        TextureLoadOptions(const ResourceLoadDescriptor& basicDescriptor, const std::optional<ColorKey>& key = {}, const SamplerInfo& sampler = {})
+        : ResourceLoadDescriptor{basicDescriptor}, colorKey{key}, sampler{sampler} {}
         std::optional<ColorKey> colorKey{};
         SamplerInfo sampler{};
     };
@@ -105,8 +107,6 @@ namespace AGPEngine {
         const GPUTexture2D& getGPUTex() const {return *m_gpuTexture;}
 
 
-        // Helper texture to know if the sampler is repeat or not
-        bool samplerIsRepeat() const;
 
 
         const SamplerInfo& getSamplerInfo() const;
@@ -117,6 +117,7 @@ namespace AGPEngine {
     private:
         TextureData m_data{};
         SamplerInfo m_samplerInfo{};
+
     };
 
 }
