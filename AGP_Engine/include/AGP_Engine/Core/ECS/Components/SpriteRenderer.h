@@ -18,16 +18,25 @@ namespace AGPEngine {
             m_texture = texture;
         }
 
-        const ResourceHandle<Texture2D> getTexture() const {return m_texture;}
+        [[nodiscard]] const ResourceHandle<Texture2D>& getTexture() const {return m_texture;}
+
+        void resize(float x, float y);
+        [[nodiscard]] const glm::vec2& getSize() const {return m_size;}
+
+        // Alpha channel determines blend factor, 1 -> color Only, 0 -> spriteColor only
+        void changeColor(float r, float g, float b, float a) {m_color = glm::vec4{r,g,b,a};}
+        // Alpha channel determines blend factor, 1 -> color Only, 0 -> spriteColor only
+        void changeColor(const glm::vec4& color) {m_color = color;}
+        [[nodiscard]] const glm::vec4& getColor() const {return m_color;}
+
+        void setZLayer(uint32_t layer) {zLayer = layer;}
+        [[nodiscard]] uint32_t getZLayer() const {return zLayer;}
     private:
-        glm::vec2 m_size{};
-        glm::vec3 m_color{};
-        // "z" axis rotation angle
-        float m_rotation{};
+        glm::vec2 m_size{1.0f, 1.0f};
+        glm::vec4 m_color{1.0f, 1.0f, 1.0f, 0.0f};
         // Z/Depth sorting layer,
         uint32_t zLayer{};
         ResourceHandle<Texture2D> m_texture{};
-
     };
 
 }

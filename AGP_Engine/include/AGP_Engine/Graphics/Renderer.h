@@ -47,6 +47,7 @@ namespace AGPEngine {
             glm::mat4 modelMatrix{};
             glm::vec2 uvOffset{};
             glm::vec2 uvScale{};
+            glm::vec4 blendColor{};
         };
 
         // Model matrices of every sprite drawn this frame, uploaded to the SSBO in one go

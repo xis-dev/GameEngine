@@ -4,19 +4,38 @@
 // Output(o)
 layout (location = 0) out vec4 oFragColour;
 
-// Uniforms(u)
-layout (location = 1) uniform sampler2D uSprite; // At
-
 // Varyings(v) from vert shader
 layout (location = 0) in vec3 vFragPos;
 layout (location = 1) in vec2 vUV;
+layout (location = 2) flat in int instanceID;
+
+// Uniforms(u)
+uniform bool uUseAtlas;
+uniform sampler2D uSprite; // At
+
+struct SpriteInfo {
+    mat4 mModelMatrix;
+    vec2 uvOffset;
+    vec2 uvScale;
+// alpha channel as blend factor
+    vec4 blendColor;
+
+};
+
+uniform SpriteInfo uSingleInstanceInfo;
+
+layout (binding = 0, std430) readonly buffer spriteInfos {
+    SpriteInfo infos[];
+};
+
 
 void main() {
-vec4 color = texture(uSprite, vUV);
+
+    SpriteInfo info = uUseAtlas ? infos[instanceID] : uSingleInstanceInfo;
+    vec3 color = mix(texture(uSprite, vUV).rgb, info.blendColor.rgb, info.blendColor.a);
 
     //TODO: Color keying out chosen colors
-    if (color.a <= 0.0) discard;
+    //if (color.rb == vec2(1.0)) discard;
 
-
-    oFragColour = vec4(texture(uSprite,vUV).rgb, 1.0);
+    oFragColour = vec4(color, 1.0);
 }

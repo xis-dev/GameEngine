@@ -132,15 +132,24 @@ namespace  AGPEngine
             // Textures that wrap as repeat cannot draw from the atlas. Neither can textures loaded after the atlas was
             // built (their region is still empty). Those are drawn separately with their own texture bound.
             const bool inAtlas = atlasValid && !sprite->samplerIsRepeat();
+
+            ent->transform->setDepth(spriteRenderer->getZLayer());
+            // TODO: Draw first here
             if (!inAtlas) {
-                // Add the sprite info and its texture to the separate draw list
-                m_separateDraws.push_back({
-                    SpriteInstanceInfo{
-                        .modelMatrix = ent->transform->getTransform(),
-                            .uvOffset = {0.0f, 0.0f},
-                            .uvScale = {1.0f, 1.0f}
-                            }, {sprite}
-                });
+                auto spriteInfo = SpriteInstanceInfo{
+                    .modelMatrix = ent->transform->getTransform(),
+                    .uvOffset = {0.0f, 0.0f},
+                // This sprite's texture is not atlased, it can use sprite size for scale
+                    .uvScale = spriteRenderer->getSize(),
+                    .blendColor = spriteRenderer->getColor()};
+
+                m_spriteShader.setUniform("uUseAtlas", false);
+
+                m_spriteShader.setUniform("uSingleInstanceInfo.mModelMatrix", spriteInfo.modelMatrix);
+                m_spriteShader.setUniform("uSingleInstanceInfo.uvOffset", spriteInfo.uvOffset);
+                m_spriteShader.setUniform("uSingleInstanceInfo.uvScale", spriteInfo.uvScale);
+                glBindTexture(GL_TEXTURE_2D, sprite->getGPUTex().getHandle());
+                m_spriteMesh->drawInstanced(1);
                 continue;
             }
 
@@ -150,7 +159,8 @@ namespace  AGPEngine
                 .modelMatrix = ent->transform->getTransform(),
                 // Sprites that are not in the atlas use their whole texture
                 .uvOffset = region.offset,
-                .uvScale  = region.scale
+                .uvScale  = region.scale,
+                .blendColor = spriteRenderer->getColor(),
             });
         }
 
@@ -181,23 +191,6 @@ namespace  AGPEngine
             glBindTexture(GL_TEXTURE_2D, texManager->atlasHandle);
             //glUniform1i(3, 0); // Instances start at the beginning of the buffer
             m_spriteMesh->drawInstanced(m_spriteInfos.size());
-        }
-
-        if (!m_separateDraws.empty()) {
-            // Disable shader using the atlas
-           m_spriteShader.setUniform("uUseAtlas", false);
-            // Since separate ents only need one instance and draw at instance id one, we can use the same ssbo only setting the value of the first element
-            glBufferSubData(GL_SHADER_STORAGE_BUFFER, 0, sizeof(SpriteInstanceInfo), m_separateDraws.data());
-        }
-
-
-        for (const auto& [spriteInfo, texture]: m_separateDraws) {
-
-            m_spriteShader.setUniform("uSingleInstanceInfo.mModelMatrix", spriteInfo.modelMatrix);
-            m_spriteShader.setUniform("uSingleInstanceInfo.uvOffset", spriteInfo.uvOffset);
-            m_spriteShader.setUniform("uSingleInstanceInfo.uvScale", spriteInfo.uvScale);
-            glBindTexture(GL_TEXTURE_2D, texture->getGPUTex().getHandle());
-            m_spriteMesh->drawInstanced(1);
         }
 
         // Unbind ssbo, texture and vao
