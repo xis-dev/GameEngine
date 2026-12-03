@@ -23,7 +23,7 @@
         ResourceHandle(const Identifier& identifier) {
             auto absolutePath = std::filesystem::absolute(identifier);
             if (std::filesystem::exists(absolutePath)) {
-                id = std::filesystem::canonical(absolutePath);
+                id = std::filesystem::canonical(absolutePath).string();
                 return;
             }
             id = identifier;
