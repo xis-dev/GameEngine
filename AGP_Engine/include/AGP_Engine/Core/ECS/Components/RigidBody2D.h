@@ -3,12 +3,16 @@
 
 #include "Component.h"
 #include "Transform2D.h"
-#include "Collider2D.h"
+#include "AGP_Engine/Physics/CollisionShape2D.h"
 #include "box2d/collision.h"
 #include "box2d/id.h"
 #include "box2d/types.h"
 #include "glm/vec2.hpp"
-#include "AGP_Engine/Utility/Delegate.h"
+
+#include <concepts>
+#include <cstddef>
+#include <memory>
+#include <utility>
 
 namespace AGPEngine {
 
@@ -29,6 +33,7 @@ namespace AGPEngine {
     };
 
     class RigidBody2D final: public Component {
+        friend class CollisionShape2D;
 
     public:
 
@@ -105,16 +110,27 @@ namespace AGPEngine {
         // TODO: Something about propagating transform changes back to rigidbody(components?)
         void updateBody();
 
-        void movePosition(const glm::vec2& translation){}
-        void rotate(float rot){}
-        void rotateDegrees(float rotDeg){}
-
         // Helper setters and getters
         void changeBodyType(BodyType type);
         [[nodiscard]] BodyType getBodyType() const;
 
-        void setCollider(Collider2D* collider);
-        [[nodiscard]] Collider2D* getCollider() const {return m_collider;}
+        template<typename Shape, typename... Args>
+        requires std::derived_from<Shape, CollisionShape2D> && std::constructible_from<Shape, Args...>
+        Shape* setCollisionShape(Args&&... args) {
+            auto shape = std::make_unique<Shape>(std::forward<Args>(args)...);
+
+            destroyShape();
+            if (m_collisionShape) m_collisionShape->m_rigidBody = nullptr;
+            m_collisionShape = std::move(shape);
+            if (!m_collisionShape) return nullptr;
+
+            m_collisionShape->m_rigidBody = this;
+            if (hasNativeBody()) rebuildShape();
+            return static_cast<Shape*>(m_collisionShape.get());
+        }
+
+        void clearCollisionShape();
+        [[nodiscard]] CollisionShape2D* getCollisionShape() const { return m_collisionShape.get(); }
 
         void setPhysicsMaterial(const PhysicsMaterial& mat);
         [[nodiscard]] const PhysicsMaterial& getPhysicsMaterial() const;
@@ -124,22 +140,21 @@ namespace AGPEngine {
 
         [[nodiscard]] bool hasNativeBody() const;
         [[nodiscard]] b2BodyId getNativeBodyId() const {return m_box2dBodyId;}
-        [[nodiscard]] b2ShapeId getNativeShapeId() const {return m_box2dShapeId;}
+        [[nodiscard]] b2ShapeId getNativeShapeId() const { return m_nativeShapeId; }
 
         void setLinearVelocity(float x, float y);
       private:
         class PhysicsWorld2D* m_world{};
         Transform2D* m_transform{nullptr};
-        Collider2D* m_collider{nullptr};
-
         Settings m_settings{};
         PhysicsMaterial m_material{};
 
         // Box2D variables & functions
         b2BodyId m_box2dBodyId{};
-        b2ShapeId m_box2dShapeId{};
+        b2ShapeId m_nativeShapeId{};
+        std::unique_ptr<CollisionShape2D> m_collisionShape{};
 
-        // Destroys current body and shape and creates it again from settings.
+        // Destroys and recreates the native body and shape.
         void rebuildBody(bool syncFromTransform = true);
         void rebuildShape();
         void destroyBody();
@@ -147,15 +162,10 @@ namespace AGPEngine {
 
         void syncSettingsFromTransform();
 
-        // Delegate Bindings
-        SingleScopedBinding<const Collider2D::Settings&, const Collider2D::Settings&> m_colliderSettingsBinding{};
-        void onColliderSettingsChanged(const Collider2D::Settings& previous, const Collider2D::Settings& current);
-
-        SingleScopedBinding<const b2Polygon&> m_colliderGeometryBinding{};
-        void onColliderGeometryChanged(const b2Polygon& polygon);
-
-        SingleScopedBinding<> m_colliderDestroyedBinding{};
-        void onColliderDestroyed();
+        void onCollisionShapeSettingsChanged(CollisionShape2D* shape,
+                                             const CollisionShape2D::Settings& previous,
+                                             const CollisionShape2D::Settings& current);
+        void onCollisionShapeGeometryChanged(CollisionShape2D* shape, const b2Polygon& polygon);
     };
 
 }

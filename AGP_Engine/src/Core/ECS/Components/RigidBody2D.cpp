@@ -132,23 +132,13 @@ RigidBody2D::~RigidBody2D() {
 
 void RigidBody2D::onAttach(Entity *entity) {
     Component::onAttach(entity);
-    // Check if the entity has any Collider components and use the first
-    if (auto* collider = entity->getComponentOfType<Collider2D>()) {
-        setCollider(collider);
-    }
     m_transform = entity->transform;
 }
 
 void RigidBody2D::onBegin(const Level& level) {
     Component::onBegin(level);
 
-    // Components may have been added after this one, try the owning entity again
     if (!m_transform && m_owner) m_transform = m_owner->transform;
-    if (!m_collider && m_owner) {
-        if (auto* collider = m_owner->getComponentOfType<Collider2D>()) {
-            setCollider(collider);
-        }
-    }
 
     m_world = &level.getPhysicsWorld();
     rebuildBody();
@@ -174,7 +164,7 @@ void RigidBody2D::onDisable() {
 }
 
 void RigidBody2D::updateBody() {
-   if (!m_transform || !hasNativeBody() || !m_collider) return;
+   if (!m_transform || !hasNativeBody()) return;
 
     auto position = b2Body_GetPosition(m_box2dBodyId);
     auto rotation = b2Body_GetRotation(m_box2dBodyId);
@@ -223,26 +213,27 @@ void RigidBody2D::rebuildShape() {
     if (!hasNativeBody()) return;
 
     destroyShape();
-    if (!m_collider) return;
+    if (!m_collisionShape) return;
 
-    b2ShapeDef shapeDef = Collider2D::Settings::ToB2d(m_collider->getSettings());
+    b2ShapeDef shapeDef = CollisionShape2D::toB2d(m_collisionShape->getSettings());
     shapeDef.material = PhysicsMaterial::ToB2d(m_material);
-    m_box2dShapeId = b2CreatePolygonShape(m_box2dBodyId, &shapeDef, &m_collider->getNativePolygon());
+    m_nativeShapeId = b2CreatePolygonShape(
+        m_box2dBodyId, &shapeDef, &m_collisionShape->getNativePolygon());
 }
 
 void RigidBody2D::destroyBody() {
+    destroyShape();
     if (b2Body_IsValid(m_box2dBodyId)) {
         b2DestroyBody(m_box2dBodyId);
     }
     m_box2dBodyId = b2_nullBodyId;
-    m_box2dShapeId = b2_nullShapeId;
 }
 
 void RigidBody2D::destroyShape() {
-    if (b2Shape_IsValid(m_box2dShapeId)) {
-        b2DestroyShape(m_box2dShapeId, true);
+    if (b2Shape_IsValid(m_nativeShapeId)) {
+        b2DestroyShape(m_nativeShapeId, true);
     }
-    m_box2dShapeId = b2_nullShapeId;
+    m_nativeShapeId = b2_nullShapeId;
 }
 
 void RigidBody2D::changeBodyType(BodyType type) {
@@ -255,30 +246,17 @@ RigidBody2D::BodyType RigidBody2D::getBodyType() const {
     return m_settings.type;
 }
 
-void RigidBody2D::setCollider(Collider2D *collider) {
-    if (collider == m_collider) return;
-
-
-    m_colliderSettingsBinding.unbind();
-    m_colliderGeometryBinding.unbind();
-    m_colliderDestroyedBinding.unbind();
-
-    m_collider = collider;
-
-    if (m_collider) {
-        m_colliderSettingsBinding = m_collider->OnSettingsChanged.bindScoped(this, &RigidBody2D::onColliderSettingsChanged);
-        m_colliderGeometryBinding = m_collider->OnGeometryChanged.bindScoped(this, &RigidBody2D::onColliderGeometryChanged);
-        m_colliderDestroyedBinding = m_collider->OnColliderDestroyed.bindScoped(this, &RigidBody2D::onColliderDestroyed);
-    }
-
-    rebuildShape();
+void RigidBody2D::clearCollisionShape() {
+    destroyShape();
+    if (m_collisionShape) m_collisionShape->m_rigidBody = nullptr;
+    m_collisionShape.reset();
 }
 
 void RigidBody2D::setPhysicsMaterial(const PhysicsMaterial &mat) {
     m_material = mat;
-    if (b2Shape_IsValid(m_box2dShapeId)) {
+    if (b2Shape_IsValid(m_nativeShapeId)) {
         const auto b2Mat = PhysicsMaterial::ToB2d(mat);
-        b2Shape_SetSurfaceMaterial(m_box2dShapeId, &b2Mat);
+        b2Shape_SetSurfaceMaterial(m_nativeShapeId, &b2Mat);
     }
 }
 
@@ -370,21 +348,33 @@ void RigidBody2D::changeSettings(const Settings &settings) {
         b2Body_SetAwake(id, m_settings.isAwake);
 }
 
-void RigidBody2D::onColliderSettingsChanged(const Collider2D::Settings &previous, const Collider2D::Settings &current) {
-    if (!b2Shape_IsValid(m_box2dShapeId)) return;
-
-    if (Collider2D::Settings::RequiresRecreation(previous, current)) {
-        rebuildShape();
+void RigidBody2D::onCollisionShapeSettingsChanged(CollisionShape2D* shape,
+                                                   const CollisionShape2D::Settings& previous,
+                                                   const CollisionShape2D::Settings& current) {
+    if (shape != m_collisionShape.get()) return;
+    if (!b2Shape_IsValid(m_nativeShapeId)) {
+        if (hasNativeBody()) rebuildShape();
         return;
     }
 
-    const b2ShapeId id = m_box2dShapeId;
+    if (CollisionShape2D::Settings::RequiresRecreation(previous, current)) {
+        destroyShape();
+        if (hasNativeBody()) {
+            b2ShapeDef shapeDef = CollisionShape2D::toB2d(current);
+            shapeDef.material = PhysicsMaterial::ToB2d(m_material);
+            m_nativeShapeId = b2CreatePolygonShape(
+                m_box2dBodyId, &shapeDef, &shape->getNativePolygon());
+        }
+        return;
+    }
+
+    const b2ShapeId id = m_nativeShapeId;
 
     if (previous.density != current.density)
         b2Shape_SetDensity(id, current.density, current.updateBodyMass);
 
-    if (previous.filter != current.filter)
-        b2Shape_SetFilter(id, Collider2D::Filter::ToB2d(current.filter));
+    if (previous.collisionFilter != current.collisionFilter)
+        b2Shape_SetFilter(id, CollisionShape2D::toB2d(current).filter);
 
     if (previous.enableSensorEvents != current.enableSensorEvents)
         b2Shape_EnableSensorEvents(id, current.enableSensorEvents);
@@ -404,18 +394,8 @@ void RigidBody2D::onColliderSettingsChanged(const Collider2D::Settings &previous
     // updateBodyMass is only an argument to creation/SetDensity, nothing to apply on its own
 }
 
-void RigidBody2D::onColliderGeometryChanged(const b2Polygon &polygon) {
-    if (b2Shape_IsValid(m_box2dShapeId)) {
-        b2Shape_SetPolygon(m_box2dShapeId, &polygon);
-    } else {
-        rebuildShape();
+void RigidBody2D::onCollisionShapeGeometryChanged(CollisionShape2D* shape, const b2Polygon& polygon) {
+    if (shape == m_collisionShape.get() && b2Shape_IsValid(m_nativeShapeId)) {
+        b2Shape_SetPolygon(m_nativeShapeId, &polygon);
     }
-}
-
-void RigidBody2D::onColliderDestroyed() {
-    destroyShape();
-    m_collider = nullptr;
-    m_colliderSettingsBinding.unbind();
-    m_colliderGeometryBinding.unbind();
-    m_colliderDestroyedBinding.unbind();
 }

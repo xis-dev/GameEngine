@@ -5,7 +5,6 @@
 #include "../include/ShooterLevel.h"
 
 #include "AGP_Engine/Core/Engine.h"
-#include "AGP_Engine/Core/ECS/Components/BoxCollider2D.h"
 #include "AGP_Engine/Core/ECS/Components/RigidBody2D.h"
 #include "AGP_Engine/Core/ECS/Components/SpriteRenderer.h"
 #include "include/ShooterCharacter.h"

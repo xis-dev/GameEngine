@@ -8,7 +8,7 @@
 #include "AGP_Engine/Core/ECS/Entity.h"
 #include "AGP_Engine/Core/ECS/Components/Animator.h"
 #include "AGP_Engine/Core/ECS/Components/SpriteRenderer.h"
-#include "AGP_Engine/Core/ECS/Components/BoxCollider2D.h"
+#include "AGP_Engine/Physics/BoxCollisionShape2D.h"
 #include "AGP_Engine/Core/ECS/Components/RigidBody2D.h"
 #include "AGP_Engine/Input/InputManager.h"
 
@@ -16,9 +16,11 @@ using namespace AGPEngine;
 void ShooterCharacter::onBegin(const Level &level) {
     Component::onBegin(level);
     m_spriteRenderer = m_owner->addComponent<SpriteRenderer>(Engine::GetTextureManager()->getHandle("shooterBackground"));
-    m_owner->addComponent<BoxCollider2D>(2.5f, 2.5f);
     if ((m_rigidBody = m_owner->addComponent<RigidBody2D>())) {
         m_rigidBody->changeBodyType(RigidBody2D::BodyType::Kinematic);
+        auto* shape = m_rigidBody->setCollisionShape<BoxCollisionShape2D>(2.5f, 2.5f);
+        shape->setCollisionLayer(CollisionLayer::Player);
+        shape->setCollidesWith(CollisionLayer::World | CollisionLayer::Enemy | CollisionLayer::EnemyProjectile);
     }
     m_animator = m_owner->addComponent<Animator>(m_spriteRenderer);
 
@@ -49,6 +51,6 @@ void ShooterCharacter::fixedUpdate(float deltaTime) {
     Component::fixedUpdate(deltaTime);
     auto xWeight = Engine::GetInputManager().getAxis("Horizontal");
     std::cerr << xWeight << "\n";
-    xWeight *= 5.0f * deltaTime;
+    xWeight *= m_speed * deltaTime;
     m_rigidBody->setLinearVelocity(xWeight, 0.0f);
 }

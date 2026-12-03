@@ -229,7 +229,6 @@ b2WorldDef PhysicsWorldDesc::physicsWorldDescTob2dDef(const PhysicsWorldDesc &de
     def.workerCount              = desc.workerCount;
     def.userData                 = desc.userData;
 
-    // internalValue and capacity are left as b2DefaultWorldDef() set them.
     return def;
 }
 

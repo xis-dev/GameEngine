@@ -3,7 +3,6 @@
 #include <iostream>
 
 #include "AGP_Engine/Core/Level.h"
-#include "AGP_Engine/Core/ECS/Components/BoxCollider2D.h"
 #include "AGP_Engine/Core/ECS/Components/SpriteRenderer.h"
 #include "AGP_Engine/Resources/ResourceLoadDescriptor.h"
 #include "include/ShooterLevel.h"
@@ -83,4 +82,3 @@ void AGPEngine::createGame() {
     ShooterLevel level{};
     e.run(level);
 }
-

@@ -16,7 +16,7 @@ public:
     void update(float deltaTime) override;
     void fixedUpdate(float deltaTime) override;
 
-    float m_speed = 0.5f;
+    float m_speed = 10.0f;
     AGPEngine::RigidBody2D* m_rigidBody{nullptr};
     AGPEngine::SpriteRenderer* m_spriteRenderer{nullptr};
     AGPEngine::Animator* m_animator{nullptr};

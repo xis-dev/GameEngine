@@ -92,16 +92,17 @@ set(PROJECT_SOURCES
         external_deps/stb/stb_rect_pack.cpp
         src/Physics/PhysicsWorld2D.cpp
         include/AGP_Engine/Physics/PhysicsWorld2D.h
+        include/AGP_Engine/Physics/CollisionLayer.h
+        src/Physics/CollisionShape2D.cpp
+        include/AGP_Engine/Physics/CollisionShape2D.h
+        src/Physics/BoxCollisionShape2D.cpp
+        include/AGP_Engine/Physics/BoxCollisionShape2D.h
         include/AGP_Engine/Input/InputManager.h
         src/Core/ECS/Components/RigidBody2D.cpp
         include/AGP_Engine/Core/ECS/Components/RigidBody2D.h
         src/Input/InputManager.cpp
         include/AGP_Engine/Utility/DelegateVariable.h
         include/AGP_Engine/Resources/ResourceLoadDescriptor.h
-        src/Core/ECS/Components/Collider2D.cpp
-        include/AGP_Engine/Core/ECS/Components/Collider2D.h
-        src/Core/ECS/Components/BoxCollider2D.cpp
-        include/AGP_Engine/Core/ECS/Components/BoxCollider2D.h
 )
 
 

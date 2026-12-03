@@ -13,6 +13,8 @@ add_executable(AGP_Xenon src/main.cpp
         include/ShooterLevel.h
         include/ShooterCharacter.cpp
         include/ShooterCharacter.h
+        include/Enemy.cpp
+        include/Enemy.h
 )
 
 #include(tests.cmake)
