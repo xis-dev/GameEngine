@@ -9,31 +9,24 @@ set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
 add_subdirectory(../AGP_Engine AGP_Engine)
 
 add_executable(AGP_Xenon src/main.cpp
-        src/ShooterLevel.cpp
-        src/ScrollingBackground.cpp
-        src/ScrollingRockLayer.cpp
-        src/EnemySpawner.cpp
         include/ShooterLevel.h
-        include/ScrollingBackground.h
-        include/ScrollingRockLayer.h
-        include/EnemySpawner.h
-        include/ShooterCharacter.cpp
+        src/ShooterLevel.cpp
         include/ShooterCharacter.h
+        include/ShooterCharacter.cpp
         include/Enemy.cpp
         include/Enemy.h
-        include/Health.cpp
+        src/Health.cpp
         include/Health.h
-        include/Loner.cpp
-        include/Loner.h
-        include/Rusher.cpp
-        include/Rusher.h
-        include/RusherSpawner.h
-        include/BitmapText.h
-        include/BitmapText.h
-        include/Combat.h
-        include/Effects.h
-        include/Pickup.h
+        src/Projectile.cpp
         include/Projectile.h
+        src/Pickup.cpp
+        include/Pickup.h
+        src/Combat.cpp
+        include/Combat.h
+        src/Effects.cpp
+        include/Effects.h
+        src/BitmapText.cpp
+        include/BitmapText.h
         include/XenonCommon.h
 )
 

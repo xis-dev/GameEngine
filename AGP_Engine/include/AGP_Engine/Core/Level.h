@@ -47,7 +47,7 @@ namespace AGPEngine {
 
         virtual void onUpdate(float deltaTime) {}
 
-        void fixedUpdate(float fixedTime) {
+       virtual void fixedUpdate(float fixedTime) {
             m_physicsWorld->fixedUpdate(*this, fixedTime);
             for (const auto& ent: m_entities) {
                 ent->fixedUpdate(fixedTime);

@@ -29,7 +29,7 @@ public:
     explicit Pickup(PickupType type) : type(type) {}
 
     void fixedUpdate(float deltaTime) override;
-    void onContactBegin(RigidBody2D* other) override;
+    void onContactBegin(AGPEngine::RigidBody2D* other) override;
 
     PickupType type;
 };
