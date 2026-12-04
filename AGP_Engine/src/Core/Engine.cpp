@@ -47,7 +47,7 @@ bool Engine::init(int winWidth, int winHeight, const std::string &winTitle) {
     m_window->getPixelSize(pixelW, pixelH);
 
 
-    m_renderer = std::make_unique<Renderer>(m_window.get(), winWidth, winHeight);
+    m_renderer = std::make_unique<Renderer>(m_window.get(), pixelW, pixelH);
     if (!m_renderer->isValid())
     {
         std::cerr << "AGP_ENGINE: Engine Initialization Failed: Renderer could not be created.\n";
@@ -103,8 +103,7 @@ void Engine::run(Level& level) {
             m_fixedUpdateAccumulator -= FixedTimeStep;
         }
 
-        //level.update(deltaTime);
-        level.onUpdate(deltaTime); // onUpdate is the virtual hook (its default implementation calls Level::update), levels override it
+        level.update(deltaTime);
         m_renderer->render(level);
 
         level.updateEnd();

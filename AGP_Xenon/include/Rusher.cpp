@@ -34,7 +34,7 @@ void Rusher::activate(const glm::vec2& position, float verticalVelocity) {
 }
 
 void Rusher::update(float deltaTime) {
-    Enemy::update(deltaTime);
+    Component::update(deltaTime);
     if (!m_active) return;
 
     const float y = m_owner->transform->getPosition().y;

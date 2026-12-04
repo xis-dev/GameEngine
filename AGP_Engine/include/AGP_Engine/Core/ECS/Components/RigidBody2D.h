@@ -4,6 +4,7 @@
 #include "Component.h"
 #include "Transform2D.h"
 #include "AGP_Engine/Physics/CollisionShape2D.h"
+#include "AGP_Engine/Physics/CollisionLayer.h"
 #include "box2d/collision.h"
 #include "box2d/id.h"
 #include "box2d/types.h"
@@ -94,6 +95,23 @@ namespace AGPEngine {
             bool operator==(const Settings &) const = default;
         };
 
+        struct CollisionSettings {
+            float density{1.0f};
+            CollisionFilter collisionFilter{};
+            bool enableCustomFiltering{};
+            bool isSensor{};
+            bool enableSensorEvents{};
+            bool enableContactEvents{};
+            bool enableHitEvents{};
+            bool enablePreSolveEvents{};
+            bool invokeContactCreation{true};
+            bool updateBodyMass{true};
+            void* userData{};
+
+            static bool RequiresRecreation(const CollisionSettings& from, const CollisionSettings& to);
+            bool operator==(const CollisionSettings&) const = default;
+        };
+
         RigidBody2D() = default;
         explicit RigidBody2D(const Settings& settings): m_settings(settings) {}
         ~RigidBody2D() override;
@@ -135,6 +153,9 @@ namespace AGPEngine {
         void setPhysicsMaterial(const PhysicsMaterial& mat);
         [[nodiscard]] const PhysicsMaterial& getPhysicsMaterial() const;
 
+        void changeCollisionSettings(const CollisionSettings& settings);
+        [[nodiscard]] const CollisionSettings& getCollisionSettings() const;
+
         void changeSettings(const Settings& settings);
         [[nodiscard]] const Settings& getSettings() const;
 
@@ -147,6 +168,7 @@ namespace AGPEngine {
         class PhysicsWorld2D* m_world{};
         Transform2D* m_transform{nullptr};
         Settings m_settings{};
+        CollisionSettings m_collisionSettings{};
         PhysicsMaterial m_material{};
 
         // Box2D variables & functions
@@ -162,10 +184,8 @@ namespace AGPEngine {
 
         void syncSettingsFromTransform();
 
-        void onCollisionShapeSettingsChanged(CollisionShape2D* shape,
-                                             const CollisionShape2D::Settings& previous,
-                                             const CollisionShape2D::Settings& current);
         void onCollisionShapeGeometryChanged(CollisionShape2D* shape, const b2Polygon& polygon);
+        void applyCollisionSettings(const CollisionSettings& previous, const CollisionSettings& current);
     };
 
 }

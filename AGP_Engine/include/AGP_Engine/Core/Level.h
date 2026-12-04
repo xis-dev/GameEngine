@@ -38,21 +38,24 @@ namespace AGPEngine {
 
         //virtual void updateBegin();
 
-        void update(float deltaTime) const {
+        void update(float deltaTime) {
             for (const auto& ent: m_entities) {
                 ent->update(deltaTime);
             }
+           onUpdate(deltaTime);
         }
 
-        virtual void onUpdate(float deltaTime) {
-            update(deltaTime);
-        }
+        virtual void onUpdate(float deltaTime) {}
 
-        virtual void fixedUpdate(float fixedTime) {
+        void fixedUpdate(float fixedTime) {
             m_physicsWorld->fixedUpdate(*this, fixedTime);
             for (const auto& ent: m_entities) {
                 ent->fixedUpdate(fixedTime);
             }
+            onFixedUpdate(fixedTime);
+        }
+
+        virtual void onFixedUpdate(float fixedTime) {
         }
 
         // TODO: Consider if this should be overridable or not, its mainly to actually remove entities that are to be destroyed

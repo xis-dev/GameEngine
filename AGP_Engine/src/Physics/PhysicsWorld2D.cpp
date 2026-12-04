@@ -64,7 +64,7 @@ void AGPEngine::PhysicsWorld2D::processSensorEvents() const {
 
         b2BodyId sensorBodyId  = b2Shape_GetBody(endTouch.sensorShapeId);
         auto* sensorBody = static_cast<RigidBody2D*>(b2Body_GetUserData(sensorBodyId));
-        if (!sensorBody) continue;
+        if (!sensorBody || !sensorBody->getOwner()) continue;
         // Sensor shape exists but visitor may not
         if (!b2Shape_IsValid(endTouch.visitorShapeId)) {
             sensorBody->getOwner()->sensorTouchEnd(nullptr);
@@ -158,11 +158,11 @@ void AGPEngine::PhysicsWorld2D::processContactEvents() const {
             auto* contactBodyA = static_cast<RigidBody2D*>(b2Body_GetUserData(bodyA));
             if (!contactBodyA) continue;
             if (!b2Shape_IsValid(shapeB)) {
-                contactBodyA->getOwner()->contactBegin(nullptr);
+                contactBodyA->getOwner()->contactHit(nullptr);
                 continue;
             }
             auto* contactBodyB = static_cast<RigidBody2D*>(b2Body_GetUserData(b2Shape_GetBody(shapeB)));
-            contactBodyA->getOwner()->contactBegin(contactBodyB);
+            contactBodyA->getOwner()->contactHit(contactBodyB);
         }
 
         if (b2Shape_IsValid(shapeB)) {
@@ -170,11 +170,11 @@ void AGPEngine::PhysicsWorld2D::processContactEvents() const {
             auto* contactBodyB = static_cast<RigidBody2D*>(b2Body_GetUserData(bodyB));
             if (!contactBodyB) continue;
             if (!b2Shape_IsValid(shapeA)) {
-               contactBodyB->getOwner()->contactBegin(nullptr);
+               contactBodyB->getOwner()->contactHit(nullptr);
                 continue;
             }
             auto* contactBodyA = static_cast<RigidBody2D*>(b2Body_GetUserData(b2Shape_GetBody(shapeA)));
-            contactBodyB->getOwner()->contactBegin(contactBodyA);
+            contactBodyB->getOwner()->contactHit(contactBodyA);
         }
     }
 

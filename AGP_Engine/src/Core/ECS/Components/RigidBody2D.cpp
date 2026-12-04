@@ -14,6 +14,32 @@
 
 using namespace AGPEngine;
 
+namespace {
+    b2Filter toB2dFilter(const CollisionFilter& filter) {
+        return b2Filter{
+            .categoryBits = CollisionLayerMask{filter.layer}.bits(),
+            .maskBits = filter.collidesWith.bits(),
+            .groupIndex = 0
+        };
+    }
+
+    b2ShapeDef toB2dShapeDef(const RigidBody2D::CollisionSettings& settings) {
+        auto shapeDef = b2DefaultShapeDef();
+        shapeDef.density = settings.density;
+        shapeDef.filter = toB2dFilter(settings.collisionFilter);
+        shapeDef.enableCustomFiltering = settings.enableCustomFiltering;
+        shapeDef.isSensor = settings.isSensor;
+        shapeDef.enableSensorEvents = settings.enableSensorEvents;
+        shapeDef.enableContactEvents = settings.enableContactEvents;
+        shapeDef.enableHitEvents = settings.enableHitEvents;
+        shapeDef.enablePreSolveEvents = settings.enablePreSolveEvents;
+        shapeDef.invokeContactCreation = settings.invokeContactCreation;
+        shapeDef.updateBodyMass = settings.updateBodyMass;
+        shapeDef.userData = settings.userData;
+        return shapeDef;
+    }
+}
+
 
 b2SurfaceMaterial PhysicsMaterial::ToB2d(const PhysicsMaterial &mat) {
     b2SurfaceMaterial m = b2DefaultSurfaceMaterial();
@@ -126,6 +152,13 @@ bool RigidBody2D::Settings::RequiresRecreation(const Settings &from, const Setti
     return from.allowFastRotation != to.allowFastRotation;
 }
 
+bool RigidBody2D::CollisionSettings::RequiresRecreation(
+    const CollisionSettings& from, const CollisionSettings& to) {
+    return from.isSensor != to.isSensor ||
+           from.enableCustomFiltering != to.enableCustomFiltering ||
+           from.invokeContactCreation != to.invokeContactCreation;
+}
+
 RigidBody2D::~RigidBody2D() {
     destroyBody();
 }
@@ -215,7 +248,7 @@ void RigidBody2D::rebuildShape() {
     destroyShape();
     if (!m_collisionShape) return;
 
-    b2ShapeDef shapeDef = CollisionShape2D::toB2d(m_collisionShape->getSettings());
+    b2ShapeDef shapeDef = toB2dShapeDef(m_collisionSettings);
     shapeDef.material = PhysicsMaterial::ToB2d(m_material);
     m_nativeShapeId = b2CreatePolygonShape(
         m_box2dBodyId, &shapeDef, &m_collisionShape->getNativePolygon());
@@ -262,6 +295,17 @@ void RigidBody2D::setPhysicsMaterial(const PhysicsMaterial &mat) {
 
 const PhysicsMaterial & RigidBody2D::getPhysicsMaterial() const {
     return m_material;
+}
+
+void RigidBody2D::changeCollisionSettings(const CollisionSettings& settings) {
+    if (m_collisionSettings == settings) return;
+    const CollisionSettings previous = m_collisionSettings;
+    m_collisionSettings = settings;
+    applyCollisionSettings(previous, m_collisionSettings);
+}
+
+const RigidBody2D::CollisionSettings& RigidBody2D::getCollisionSettings() const {
+    return m_collisionSettings;
 }
 
 const RigidBody2D::Settings & RigidBody2D::getSettings() const {
@@ -348,23 +392,16 @@ void RigidBody2D::changeSettings(const Settings &settings) {
         b2Body_SetAwake(id, m_settings.isAwake);
 }
 
-void RigidBody2D::onCollisionShapeSettingsChanged(CollisionShape2D* shape,
-                                                   const CollisionShape2D::Settings& previous,
-                                                   const CollisionShape2D::Settings& current) {
-    if (shape != m_collisionShape.get()) return;
+void RigidBody2D::applyCollisionSettings(const CollisionSettings& previous,
+                                         const CollisionSettings& current) {
     if (!b2Shape_IsValid(m_nativeShapeId)) {
         if (hasNativeBody()) rebuildShape();
         return;
     }
 
-    if (CollisionShape2D::Settings::RequiresRecreation(previous, current)) {
+    if (CollisionSettings::RequiresRecreation(previous, current)) {
         destroyShape();
-        if (hasNativeBody()) {
-            b2ShapeDef shapeDef = CollisionShape2D::toB2d(current);
-            shapeDef.material = PhysicsMaterial::ToB2d(m_material);
-            m_nativeShapeId = b2CreatePolygonShape(
-                m_box2dBodyId, &shapeDef, &shape->getNativePolygon());
-        }
+        if (hasNativeBody()) rebuildShape();
         return;
     }
 
@@ -374,7 +411,7 @@ void RigidBody2D::onCollisionShapeSettingsChanged(CollisionShape2D* shape,
         b2Shape_SetDensity(id, current.density, current.updateBodyMass);
 
     if (previous.collisionFilter != current.collisionFilter)
-        b2Shape_SetFilter(id, CollisionShape2D::toB2d(current).filter);
+        b2Shape_SetFilter(id, toB2dShapeDef(current).filter);
 
     if (previous.enableSensorEvents != current.enableSensorEvents)
         b2Shape_EnableSensorEvents(id, current.enableSensorEvents);

@@ -14,7 +14,6 @@ public:
     void setSpeed(float speed) override;
     void activate(const glm::vec2 &position, float velocityWeight) override;
 
-    void setDespawnY(float despawnY);
     [[nodiscard]] bool isActive() const { return m_active; }
 
 private:

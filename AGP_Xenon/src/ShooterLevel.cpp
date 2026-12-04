@@ -12,6 +12,20 @@
 void ShooterLevel::onGameBegin() {
     auto* textureManager = AGPEngine::Engine::GetTextureManager();
     const auto blocks = textureManager->getHandle("blocks");
+
+    auto* renderer = AGPEngine::Engine::GetRenderer();
+    const auto background = textureManager->getHandle("background");
+    m_backgroundEntity = createEntity();
+    if (m_backgroundEntity) {
+        auto* br = m_backgroundEntity->addComponent<AGPEngine::SpriteRenderer>(background);
+        resizeBackground(renderer->getViewportWidth(), renderer->getViewportHeight());
+        m_viewportResizedBinding = renderer->OnViewportResized.bindScoped(
+            this, &ShooterLevel::resizeBackground);
+        if (br) br->setZLayer(10);
+    } else {
+        std::cerr << "XENON::SHOOTER_LEVEL: Failed to create the background entity.\n";
+    }
+
     const auto sheet = AGPEngine::SpriteSheet::Create(blocks, 8, 32);
 
     // if (sheet) {
@@ -58,7 +72,7 @@ void ShooterLevel::onGameBegin() {
             config.poolSize = 4;
             config.minSpawnInterval = 2.5f;
             config.maxSpawnInterval = 6.0f;
-            config.sizeScale = {5.0f, 5.0f};
+            config.sizeScale = glm::vec2{2.5f};
             config.speed = 0.5f;
             config.seed = 2026;
             spawner->init(*this, config);
@@ -69,4 +83,14 @@ void ShooterLevel::onGameBegin() {
 
     auto* ship = createEntity("PlayerShip");
     ship->addComponent<ShooterCharacter>();
+}
+
+void ShooterLevel::resizeBackground(int, int) {
+    if (!m_backgroundEntity) return;
+
+    const auto& camera = AGPEngine::Engine::GetRenderer()->getCamera();
+    const float worldHeight = camera.getViewHeight() / camera.getZoom();
+    const float worldWidth = worldHeight * camera.getAspect();
+    m_backgroundEntity->transform->setScale({
+        worldWidth, worldHeight});
 }

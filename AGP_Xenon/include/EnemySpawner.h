@@ -6,6 +6,8 @@
 #include <vector>
 
 #include "AGP_Engine/Core/ECS/Components/Component.h"
+#include "AGP_Engine/Core/ECS/Components/Animator.h"
+#include "AGP_Engine/Core/ECS/Components/SpriteRenderer.h"
 #include "AGP_Engine/Resources/Texture2D.h"
 #include "glm/vec2.hpp"
 #include "Rusher.h"
@@ -43,11 +45,17 @@
     private:
         float randomInterval() {return std::uniform_real_distribution<float>(m_config.minSpawnInterval, m_config.maxSpawnInterval)(m_rng);}
         virtual void spawnOne();
-        AGPEngine::ScopedBinding<int, int> m_winResizedBinding{};
-        void onWinResized(int width, int height);
+        void playDeathEffect(const glm::vec2& position, const glm::vec2& size);
+        AGPEngine::ScopedBinding<int, int> m_viewportResizedBinding{};
+        void onViewportResized(int width, int height);
+        void updateViewBounds();
 
         Config m_config{};
         std::vector<T*> m_pool{};
+        AGPEngine::Entity* m_deathAnimator{};
+        AGPEngine::Animator* m_deathEffectAnimator{};
+        std::shared_ptr<const AGPEngine::Animation> m_deathAnimation{};
+        bool m_deathEffectActive{};
         std::mt19937 m_rng{};
         glm::vec2 m_cameraCenter{};
         glm::vec2 m_worldSize{};
@@ -106,26 +114,31 @@ void EnemySpawner<T>::init(AGPEngine::Level &level, const Config &config) {
     }
 
     const auto& idleSheet = idleAnim->sheet;
+    m_deathAnimation = std::move(deathAnim);
 
-    auto* window = AGPEngine::Engine::GetWindow();
-    if (!window) {
-        std::cerr << "XENON::RUSHER_SPAWNER: Window is unavailable.\n";
-        return;
-    }
-
-    m_winResizedBinding = window->OnResized.bindScoped(this, &EnemySpawner::onWinResized);
-
-    const auto [width, height] = window->getSize();
-    if (width <= 0 || height <= 0) {
-        std::cerr << "XENON::RUSHER_SPAWNER: Window has invalid dimensions.\n";
-        return;
-    }
-
-    const float aspect = static_cast<float>(width) / static_cast<float>(height);
-    m_viewHalfHeight = AGPEngine::PhysicsWorld2D::Units::toMeters(static_cast<float>(height)) * 0.5f;
-    m_viewHalfWidth = m_viewHalfHeight * aspect;
-    m_cameraCenter = AGPEngine::Engine::Get()->getRenderer().getCamera().getPosition();
+    auto* renderer = AGPEngine::Engine::GetRenderer();
+    m_viewportResizedBinding = renderer->OnViewportResized.bindScoped(
+        this, &EnemySpawner::onViewportResized);
+    updateViewBounds();
+    m_cameraCenter = renderer->getCamera().getPosition();
     m_rng.seed(m_config.seed != 0 ? m_config.seed : std::random_device{}());
+
+    m_deathAnimator = level.createEntity();
+    if (!m_deathAnimator) {
+        std::cerr << "XENON::ENEMY_SPAWNER: Failed to create the death effect entity.\n";
+        return;
+    }
+    auto* deathSprite = m_deathAnimator->addComponent<AGPEngine::SpriteRenderer>();
+    m_deathEffectAnimator = m_deathAnimator->addComponent<AGPEngine::Animator>(deathSprite);
+    if (!deathSprite || !m_deathEffectAnimator) {
+        std::cerr << "XENON::ENEMY_SPAWNER: Failed to configure the death effect entity.\n";
+        level.destroyEntity(m_deathAnimator);
+        m_deathAnimator = nullptr;
+        m_deathEffectAnimator = nullptr;
+        return;
+    }
+    deathSprite->setZLayer(3);
+    m_deathAnimator->transform->setScale({0.0f, 0.0f});
 
     m_pool.reserve(m_config.poolSize);
     for (size_t i = 0; i < m_config.poolSize; ++i) {
@@ -154,8 +167,11 @@ void EnemySpawner<T>::init(AGPEngine::Level &level, const Config &config) {
                 config.sizeScale.y};
         }
 
-        enemy->configure(idleAnim, deathAnim, m_worldSize,
+        enemy->configure(idleAnim, m_worldSize,
                          {m_viewHalfWidth, m_viewHalfHeight});
+        enemy->setDeathEffectHandler([this](const glm::vec2& position, const glm::vec2& size) {
+            playDeathEffect(position, size);
+        });
         m_pool.push_back(enemy);
     }
 
@@ -173,6 +189,11 @@ void EnemySpawner<T>::update(float deltaTime) {
     Component::update(deltaTime);
     if (!m_initialized) return;
 
+    if (m_deathEffectActive && !m_deathEffectAnimator->isPlaying()) {
+        m_deathAnimator->transform->setScale({0.0f, 0.0f});
+        m_deathEffectActive = false;
+    }
+
     m_timeUntilSpawn -= deltaTime;
     if (m_timeUntilSpawn > 0.0f) return;
 
@@ -186,6 +207,16 @@ void EnemySpawner<T>::update(float deltaTime) {
 
     spawnOne();
     m_timeUntilSpawn = randomInterval();
+}
+
+template<typename T> requires std::derived_from<T, Enemy>
+void EnemySpawner<T>::playDeathEffect(const glm::vec2& position, const glm::vec2& size) {
+    if (!m_deathAnimator || !m_deathEffectAnimator || !m_deathAnimation) return;
+
+    m_deathAnimator->transform->setPosition(position);
+    m_deathAnimator->transform->setScale(size);
+    m_deathEffectAnimator->play(m_deathAnimation, true);
+    m_deathEffectActive = true;
 }
 
 template<typename T> requires std::derived_from<T, Enemy>
@@ -232,12 +263,17 @@ inline void EnemySpawner<Rusher>::spawnOne() {
 // Specialization for Loner
 
 template<typename T> requires std::derived_from<T, Enemy>
-void EnemySpawner<T>::onWinResized(int width, int height) {
-    // TODO: Destruction height & spawn height
-    m_viewHalfWidth = AGPEngine::PhysicsWorld2D::Units::toMeters(width * 0.5f);
-    m_viewHalfHeight = AGPEngine::PhysicsWorld2D::Units::toMeters(height * 0.5f);
+void EnemySpawner<T>::onViewportResized(int, int) {
+    updateViewBounds();
 
     for (auto* enemy : m_pool) {
         enemy->setDespawnPos({m_viewHalfWidth, m_viewHalfHeight});
     }
+}
+
+template<typename T> requires std::derived_from<T, Enemy>
+void EnemySpawner<T>::updateViewBounds() {
+    const auto& camera = AGPEngine::Engine::GetRenderer()->getCamera();
+    m_viewHalfHeight = camera.getViewHeight() / (2.0f * camera.getZoom());
+    m_viewHalfWidth = m_viewHalfHeight * camera.getAspect();
 }
