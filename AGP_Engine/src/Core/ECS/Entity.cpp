@@ -25,7 +25,7 @@ void Entity::begin(Level &level) {
     m_cachedSnapshot.clear();
     for (auto &comp: m_components | std::views::values) m_cachedSnapshot.push_back(comp.get());
     for (auto* comp: m_cachedSnapshot) {
-        if (!comp->m_enabled) return;
+        if (!comp->m_enabled) continue;
         comp->onBegin(level);
     }
 }
@@ -36,7 +36,7 @@ void Entity::update(float deltaTime)
     m_cachedSnapshot.clear();
     for (auto &comp: m_components | std::views::values) m_cachedSnapshot.push_back(comp.get());
     for (auto* comp: m_cachedSnapshot) {
-        if (!comp->m_enabled) return;
+        if (!comp->m_enabled) continue;
         comp->update(deltaTime);
     }
 }
@@ -47,7 +47,7 @@ void Entity::fixedUpdate(float fixedTime) {
     m_cachedSnapshot.clear();
     for (auto &comp: m_components | std::views::values) m_cachedSnapshot.push_back(comp.get());
     for (auto* comp: m_cachedSnapshot) {
-        if (!comp->m_enabled) return;
+        if (!comp->m_enabled) continue;
         comp->fixedUpdate(fixedTime);
     }
 }
@@ -72,7 +72,7 @@ void Entity::sensorTouchBegin(RigidBody2D *other) {
     m_cachedSnapshot.clear();
     for (auto &comp: m_components | std::views::values) m_cachedSnapshot.push_back(comp.get());
     for (auto* comp: m_cachedSnapshot) {
-        if (!comp->m_enabled) return;
+        if (!comp->m_enabled) continue;
         comp->onSensorTouchBegin(other);
     }
 }
@@ -83,7 +83,7 @@ void Entity::sensorTouchEnd(RigidBody2D *other) {
     m_cachedSnapshot.clear();
     for (auto &comp: m_components | std::views::values) m_cachedSnapshot.push_back(comp.get());
     for (auto* comp: m_cachedSnapshot) {
-        if (!comp->m_enabled) return;
+        if (!comp->m_enabled) continue;
         comp->onSensorTouchEnd(other);
     }
 }
@@ -94,7 +94,7 @@ void Entity::contactBegin(RigidBody2D *other) {
     m_cachedSnapshot.clear();
     for (auto &comp: m_components | std::views::values) m_cachedSnapshot.push_back(comp.get());
     for (auto* comp: m_cachedSnapshot) {
-        if (!comp->m_enabled) return;
+        if (!comp->m_enabled) continue;
         comp->onContactBegin(other);
     }
 }
@@ -105,7 +105,7 @@ void Entity::contactEnd(RigidBody2D *other) {
     m_cachedSnapshot.clear();
     for (auto &comp: m_components | std::views::values) m_cachedSnapshot.push_back(comp.get());
     for (auto* comp: m_cachedSnapshot) {
-        if (!comp->m_enabled) return;
+        if (!comp->m_enabled) continue;
         comp->onContactEnd(other);
     }
 }
@@ -116,7 +116,7 @@ void Entity::contactHit(RigidBody2D *other) {
     m_cachedSnapshot.clear();
     for (auto &comp: m_components | std::views::values) m_cachedSnapshot.push_back(comp.get());
     for (auto* comp: m_cachedSnapshot) {
-        if (!comp->m_enabled) return;
+        if (!comp->m_enabled) continue;
         comp->onContactHit(other);
     }
 }
