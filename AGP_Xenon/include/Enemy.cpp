@@ -2,123 +2,105 @@
 // Created by seer on 03/12/26.
 //
 
+
 #include "Enemy.h"
 
-#include "AGP_Engine/Core/ECS/Entity.h"
-#include "AGP_Engine/Core/ECS/Components/Animator.h"
-#include "AGP_Engine/Core/ECS/Components/RigidBody2D.h"
-#include "AGP_Engine/Physics/BoxCollisionShape2D.h"
-#include "AGP_Engine/Physics/CollisionShape2D.h"
-#include "AGP_Engine/Core/ECS/Components/SpriteRenderer.h"
+#include <algorithm>
+#include <cmath>
 
-void Enemy::onBegin(const AGPEngine::Level &level) {
+#include "glm/geometric.hpp"
+
+#include "Combat.h"
+#include "ShooterLevel.h"
+#include "XenonCommon.h"
+
+using namespace AGPEngine;
+
+void Enemy::onBegin(const Level& level) {
     Component::onBegin(level);
-    m_health = m_owner->addComponent<Health>();
-    m_health->setHealth(100);
-    m_health->OnDeath.bindFunction(this, &Enemy::onDeath);
-    m_rigidBody = m_owner->addComponent<AGPEngine::RigidBody2D>();
-    m_sprite = m_owner->getComponent<AGPEngine::SpriteRenderer>();
-    m_animator = m_owner->getComponent<AGPEngine::Animator>();
-    if (!m_rigidBody || !m_sprite || !m_animator) {
-        std::cerr << "XENON::RUSHER: Missing sprite, animator, animation, or rigid body.\n";
-        return;
-    }
-
-    auto settings = m_rigidBody->getSettings();
-    settings.type = AGPEngine::RigidBody2D::BodyType::Kinematic;
-    settings.gravityScale = 0.0f;
-    settings.linearVelocity = {};
-    m_rigidBody->changeSettings(settings);
-
-    auto boxShape = AGPEngine::BoxCollisionShape2D(0.5f, 0.5f);
-    auto shapeSettings = boxShape.getSettings();
-    shapeSettings.enableContactEvents = true;
-    boxShape.changeSettings(shapeSettings);
-    auto* shape = m_rigidBody->setCollisionShape<AGPEngine::BoxCollisionShape2D>(0.5f, 0.5f);
-    if (!shape) {
-        std::cerr << "XENON::RUSHER: Failed to create collision shape.\n";
-        return;
-    }
-    shape->setCollisionLayer(AGPEngine::CollisionLayer::Enemy);
-    shape->setCollidesWith(AGPEngine::CollisionLayer::Player |
-                           AGPEngine::CollisionLayer::PlayerProjectile);
-
-    m_sprite->setZLayer(2);
-    m_sprite->resize(1.0f, 1.0f);
-    m_owner->transform->setScale({0.0f, 0.0f});
-    m_animator->play(m_idleAnimation, true);
-    deactivate();
+    m_body = m_owner->getComponent<RigidBody2D>();
+    // Stagger first shots so a pair of Loners doesn't fire in unison
+    m_fireTimer = 0.8f + std::fmod(std::abs(m_phase), 1.0f);
 }
 
-void Enemy::update(float deltaTime) {
-    Component::update(deltaTime);
-    if (m_dying && m_animator && !m_animator->isPlaying()) {
-        deactivate();
+void Enemy::fixedUpdate(float deltaTime) {
+    Component::fixedUpdate(deltaTime);
+    if (!m_body) return;
+
+    m_time += deltaTime;
+    const glm::vec2 pos = m_owner->transform->getPosition();
+    const auto& bounds = Xenon::worldBounds();
+    auto* level = ShooterLevel::Get();
+    const Entity* player = level ? level->player() : nullptr;
+
+    glm::vec2 velocity{0.0f};
+
+    switch (m_kind) {
+        case EnemyKind::Drone: {
+            // Velocity is the derivative of x(t) = x0 + A * (sin(w t + phase) - sin(phase)) so the drone starts at
+            // the x it was spawned at and then snakes around it.
+            constexpr float amplitude = 14.0f;
+            constexpr float omega = 1.6f;
+            velocity.x = amplitude * omega * std::cos(omega * m_time + m_phase);
+            velocity.y = -9.0f;
+            break;
+        }
+        case EnemyKind::Rusher: {
+            velocity.y = -26.0f;
+            // Only steer while still above the player, otherwise it would curve back up the screen
+            if (player && pos.y > player->transform->getPosition().y + 8.0f) {
+                const float dx = player->transform->getPosition().x - pos.x;
+                velocity.x = std::clamp(dx * 1.5f, -10.0f, 10.0f);
+            }
+            break;
+        }
+        case EnemyKind::Loner: {
+            const float hoverY = bounds.halfH * 0.45f;
+            if (!m_hovering && pos.y <= hoverY) m_hovering = true;
+
+            if (!m_hovering) {
+                velocity.y = -8.0f;
+            } else {
+                m_hoverTime += deltaTime;
+                velocity.x = 5.0f * std::cos(m_hoverTime * 0.9f + m_phase);
+                // After a while it gets bored and flies off the bottom of the screen
+                velocity.y = m_hoverTime > 7.0f ? -10.0f : 0.0f;
+            }
+
+            m_fireTimer -= deltaTime;
+            if (m_fireTimer <= 0.0f && pos.y < bounds.halfH - 2.0f) {
+                fireAtPlayer();
+                m_fireTimer = 1.4f;
+            }
+            break;
+        }
+    }
+
+    m_body->setLinearVelocity(velocity.x, velocity.y);
+
+    // Left the screen without being shot: remove silently (no score, no explosion)
+    if (level && (pos.y < -bounds.halfH - 8.0f || std::abs(pos.x) > bounds.halfW + 14.0f)) {
+        level->kill(m_owner);
     }
 }
 
-void Enemy::onContactBegin(AGPEngine::RigidBody2D *other) {
+void Enemy::fireAtPlayer() {
+    auto* level = ShooterLevel::Get();
+    if (!level) return;
+
+    const glm::vec2 pos = m_owner->transform->getPosition();
+    glm::vec2 direction{0.0f, -1.0f};
+    if (const Entity* player = level->player()) {
+        const glm::vec2 toPlayer = player->transform->getPosition() - pos;
+        if (glm::length(toPlayer) > 0.001f) direction = glm::normalize(toPlayer);
+    }
+    const glm::vec2 velocity = direction * Xenon::Tuning::EnemyBulletSpeed;
+
+    // Never create entities directly from component updates, the level is iterating its entity list.
+    level->queue([pos, velocity](ShooterLevel& l) { l.spawnEnemyBullet(pos, velocity); });
+}
+
+void Enemy::onContactBegin(RigidBody2D* other) {
     Component::onContactBegin(other);
-    m_health->takeDamage(100);
-}
-
-void Enemy::configure(std::shared_ptr<const AGPEngine::Animation> idleAnim, std::shared_ptr<const AGPEngine::Animation> deathAnim,
-                      const glm::vec2 &size, const glm::vec2 &despawnPos) {
-    m_idleAnimation = std::move(idleAnim);
-    m_deathAnimation = std::move(deathAnim);
-    m_size = size;
-    auto* shape = m_rigidBody->setCollisionShape<AGPEngine::BoxCollisionShape2D>(
-        m_size.x * 0.5f, m_size.y * 0.5f);
-    if (!shape) {
-        std::cerr << "XENON::RUSHER: Failed to create collision shape.\n";
-        return;
-    }
-    shape->setCollisionLayer(AGPEngine::CollisionLayer::Enemy);
-    shape->setCollidesWith(AGPEngine::CollisionLayer::Player |
-                           AGPEngine::CollisionLayer::PlayerProjectile);
-    m_despawnPos = despawnPos;
-}
-
-void Enemy::activate(const glm::vec2 &position, float velocityWeight) {
-    if (!m_rigidBody || !m_sprite || !m_animator || !m_rigidBody->getCollisionShape()) return;
-
-    m_health->setHealth(100.0f);
-    m_speed = std::abs(velocityWeight);
-    m_active = true;
-    m_dying = false;
-    m_owner->transform->setScale(m_size);
-    m_owner->transform->setPosition(position);
-    m_rigidBody->getCollisionShape()->setCollidesWith(
-        AGPEngine::CollisionLayer::Player | AGPEngine::CollisionLayer::PlayerProjectile);
-    m_animator->play(m_idleAnimation, true);
-}
-
-void Enemy::deactivate() {
-    if (!m_rigidBody || !m_owner) return;
-
-    m_active = false;
-    m_dying = false;
-    m_rigidBody->setLinearVelocity(0.0f, 0.0f);
-    if (auto* shape = m_rigidBody->getCollisionShape()) {
-        shape->setCollidesWith(AGPEngine::CollisionLayerMask::None());
-    }
-    m_owner->transform->setScale({0.0f, 0.0f});
-}
-
-void Enemy::setSpeed(float speed) {
-    m_speed = speed;
-}
-
-void Enemy::setDespawnPos(const glm::vec2 &despawnPos) {
-    m_despawnPos = despawnPos;
-}
-
-void Enemy::onDeath() {
-    std::cout << "Enemy died" << std::endl;
-    m_dying = true;
-    m_rigidBody->setLinearVelocity(0.0f, 0.0f);
-    if (auto* shape = m_rigidBody->getCollisionShape()) {
-        shape->setCollidesWith(AGPEngine::CollisionLayerMask::None());
-    }
-    m_animator->play(m_deathAnimation, false);
+    Xenon::Combat::dispatch(m_owner, other);
 }

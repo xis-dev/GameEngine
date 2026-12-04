@@ -28,6 +28,13 @@ add_executable(AGP_Xenon src/main.cpp
         include/Rusher.cpp
         include/Rusher.h
         include/RusherSpawner.h
+        include/BitmapText.h
+        include/BitmapText.h
+        include/Combat.h
+        include/Effects.h
+        include/Pickup.h
+        include/Projectile.h
+        include/XenonCommon.h
 )
 
 #include(tests.cmake)

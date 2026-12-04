@@ -1,49 +1,33 @@
 #pragma once
+
 #include "AGP_Engine/Core/ECS/Components/Component.h"
-#include "AGP_Engine/Utility/Delegate.h"
 
-#include "Health.h"
-#include "glm/vec2.hpp"
+enum class EnemyKind {
+    Drone,
+    Rusher,
+    Loner,
+};
 
-namespace AGPEngine {
-    struct Animation;
-    class SpriteRenderer;
-    class Animator;
-}
+// Movement + shooting behaviour. Sprite, collider and Health are added by ShooterLevel::spawnEnemy.
+class Enemy : public AGPEngine::Component {
+public:
+    // `phase` offsets the sine wave so formations can cross each other
+    explicit Enemy(EnemyKind kind, float phase = 0.0f) : m_kind(kind), m_phase(phase) {}
 
-class Enemy: public AGPEngine::Component
-{
-    public:
-    void onBegin(const AGPEngine::Level &level) override;
-    void update(float deltaTime) override;
-    void onContactBegin(AGPEngine::RigidBody2D *other) override;
+    void onBegin(const AGPEngine::Level& level) override;
+    void fixedUpdate(float deltaTime) override;
+    void onContactBegin(AGPEngine::RigidBody2D* other) override;
 
-    virtual void configure(std::shared_ptr<const AGPEngine::Animation> idleAnim,
-                           std::shared_ptr<const AGPEngine::Animation> deathAnim,
-                           const glm::vec2& size, const glm::vec2& despawnPos);
+    [[nodiscard]] EnemyKind kind() const { return m_kind; }
 
-    virtual void activate(const glm::vec2& position, float velocityWeight);
-    virtual void deactivate();
+private:
+    void fireAtPlayer();
 
-    virtual void setSpeed(float speed);
-
-    virtual void setDespawnPos(const glm::vec2& despawnPos);
-
-protected:
-
-    Health* m_health{};
-    AGPEngine::SpriteRenderer* m_sprite{};
-    AGPEngine::RigidBody2D* m_rigidBody{};
-    AGPEngine::Animator* m_animator{};
-    std::shared_ptr<const AGPEngine::Animation> m_idleAnimation{};
-    std::shared_ptr<const AGPEngine::Animation> m_deathAnimation{};
-    //std::shared_ptr<const AGPEngine::Animation> m_deathAnimation{};
-    float m_speed{};
-    glm::vec2 m_size{};
-
-    glm::vec2 m_despawnPos{};
-    bool m_active{};
-    bool m_dying{};
-
-    virtual void onDeath();
+    EnemyKind m_kind;
+    float m_phase{0.0f};
+    float m_time{0.0f};
+    float m_fireTimer{1.0f};
+    float m_hoverTime{0.0f};
+    bool m_hovering{false};
+    AGPEngine::RigidBody2D* m_body{nullptr};
 };

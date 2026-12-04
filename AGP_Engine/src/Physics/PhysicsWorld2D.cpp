@@ -141,7 +141,7 @@ void AGPEngine::PhysicsWorld2D::processContactEvents() const {
                 contactBodyB->getOwner()->contactEnd(nullptr);
                 continue;
             }
-            auto* contactBodyA = static_cast<RigidBody2D*>(b2Body_GetUserData(b2Shape_GetBody(shapeA)));
+            auto* contactBodyAauto* contactBodyA = static_cast<RigidBody2D*>(b2Body_GetUserData(b2Shape_GetBody(shapeA)));
             contactBodyB->getOwner()->contactEnd(contactBodyA);
         }
     }
