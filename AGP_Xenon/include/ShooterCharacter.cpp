@@ -15,12 +15,18 @@
 using namespace AGPEngine;
 void ShooterCharacter::onBegin(const Level &level) {
     Component::onBegin(level);
+    m_owner->transform->setScale({2.5f, 2.5f});
     m_spriteRenderer = m_owner->addComponent<SpriteRenderer>();
     if ((m_rigidBody = m_owner->addComponent<RigidBody2D>())) {
         m_rigidBody->changeBodyType(RigidBody2D::BodyType::Kinematic);
-        auto* shape = m_rigidBody->setCollisionShape<BoxCollisionShape2D>(2.5f, 2.5f);
-        shape->setCollisionLayer(CollisionLayer::Player);
-        shape->setCollidesWith(CollisionLayer::World | CollisionLayer::Enemy | CollisionLayer::EnemyProjectile);
+        m_rigidBody->setCollisionShape<BoxCollisionShape2D>(m_owner->transform->getScale().x * 0.5f, m_owner->transform->getScale().y * 0.5f);
+        auto collisionSettings = m_rigidBody->getCollisionSettings();
+        collisionSettings.enableContactEvents = true;
+        collisionSettings.enableSensorEvents = true;
+        collisionSettings.collisionFilter.layer = CollisionLayer::Player;
+        collisionSettings.collisionFilter.collidesWith =
+            CollisionLayer::World | CollisionLayer::Enemy | CollisionLayer::EnemyProjectile;
+        m_rigidBody->changeCollisionSettings(collisionSettings);
     }
     m_animator = m_owner->addComponent<Animator>(m_spriteRenderer);
 
@@ -47,7 +53,6 @@ void ShooterCharacter::onBegin(const Level &level) {
 
     auto& inputM = Engine::GetInputManager();
     inputM.addAxis("Horizontal", Key::A, Key::D);
-    m_owner->transform->setScale({5.0f, 5.0f});
 }
 
 void ShooterCharacter::update(float deltaTime) {

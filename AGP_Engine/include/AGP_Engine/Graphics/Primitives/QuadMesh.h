@@ -26,10 +26,10 @@ namespace AGPEngine {
     private:
 
         static constexpr std::array<Vertex, 4> vertices = {
-            Vertex{.position = { 1.0f, -1.0f, 0.0f}, .uv = {1.0f, 0.0f}},
-            Vertex{.position = { 1.0f,  1.0f, 0.0f}, .uv = {1.0f, 1.0f}},
-            Vertex{.position = {-1.0f,  1.0f, 0.0f}, .uv = {0.0f, 1.0f}},
-            Vertex{.position = {-1.0f, -1.0f, 0.0f}, .uv = {0.0f, 0.0f}}
+            Vertex{.position = { 0.5f, -0.5f, 0.0f}, .uv = {1.0f, 0.0f}},
+            Vertex{.position = { 0.5f,  0.5f, 0.0f}, .uv = {1.0f, 1.0f}},
+            Vertex{.position = {-0.5f,  0.5f, 0.0f}, .uv = {0.0f, 1.0f}},
+            Vertex{.position = {-0.5f, -0.5f, 0.0f}, .uv = {0.0f, 0.0f}}
         };
 
         static constexpr std::array<uint32_t, 6> indices = {
@@ -43,4 +43,3 @@ namespace AGPEngine {
     };
 
 }
-

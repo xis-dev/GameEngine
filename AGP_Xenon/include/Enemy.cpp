@@ -8,7 +8,6 @@
 #include "AGP_Engine/Core/ECS/Components/Animator.h"
 #include "AGP_Engine/Core/ECS/Components/RigidBody2D.h"
 #include "AGP_Engine/Physics/BoxCollisionShape2D.h"
-#include "AGP_Engine/Physics/CollisionShape2D.h"
 #include "AGP_Engine/Core/ECS/Components/SpriteRenderer.h"
 
 void Enemy::onBegin(const AGPEngine::Level &level) {
@@ -30,42 +29,34 @@ void Enemy::onBegin(const AGPEngine::Level &level) {
     settings.linearVelocity = {};
     m_rigidBody->changeSettings(settings);
 
-    auto boxShape = AGPEngine::BoxCollisionShape2D(0.5f, 0.5f);
-    auto shapeSettings = boxShape.getSettings();
-    shapeSettings.enableContactEvents = true;
-    boxShape.changeSettings(shapeSettings);
     auto* shape = m_rigidBody->setCollisionShape<AGPEngine::BoxCollisionShape2D>(0.5f, 0.5f);
     if (!shape) {
         std::cerr << "XENON::RUSHER: Failed to create collision shape.\n";
         return;
     }
-    shape->setCollisionLayer(AGPEngine::CollisionLayer::Enemy);
-    shape->setCollidesWith(AGPEngine::CollisionLayer::Player |
-                           AGPEngine::CollisionLayer::PlayerProjectile);
+    auto collisionSettings = m_rigidBody->getCollisionSettings();
+    collisionSettings.isSensor = true;
+    collisionSettings.enableSensorEvents = true;
+    collisionSettings.collisionFilter.layer = AGPEngine::CollisionLayer::Enemy;
+    collisionSettings.collisionFilter.collidesWith =
+        AGPEngine::CollisionLayer::Player | AGPEngine::CollisionLayer::PlayerProjectile;
+    m_rigidBody->changeCollisionSettings(collisionSettings);
 
     m_sprite->setZLayer(2);
     m_sprite->resize(1.0f, 1.0f);
     m_owner->transform->setScale({0.0f, 0.0f});
-    m_animator->play(m_idleAnimation, true);
     deactivate();
 }
 
-void Enemy::update(float deltaTime) {
-    Component::update(deltaTime);
-    if (m_dying && m_animator && !m_animator->isPlaying()) {
-        deactivate();
-    }
-}
-
-void Enemy::onContactBegin(AGPEngine::RigidBody2D *other) {
-    Component::onContactBegin(other);
+void Enemy::onSensorTouchBegin(AGPEngine::RigidBody2D *other) {
+    Component::onSensorTouchBegin(other);
+    if (!m_active || !other || !m_health) return;
     m_health->takeDamage(100);
 }
 
-void Enemy::configure(std::shared_ptr<const AGPEngine::Animation> idleAnim, std::shared_ptr<const AGPEngine::Animation> deathAnim,
+void Enemy::configure(std::shared_ptr<const AGPEngine::Animation> idleAnim,
                       const glm::vec2 &size, const glm::vec2 &despawnPos) {
     m_idleAnimation = std::move(idleAnim);
-    m_deathAnimation = std::move(deathAnim);
     m_size = size;
     auto* shape = m_rigidBody->setCollisionShape<AGPEngine::BoxCollisionShape2D>(
         m_size.x * 0.5f, m_size.y * 0.5f);
@@ -73,10 +64,13 @@ void Enemy::configure(std::shared_ptr<const AGPEngine::Animation> idleAnim, std:
         std::cerr << "XENON::RUSHER: Failed to create collision shape.\n";
         return;
     }
-    shape->setCollisionLayer(AGPEngine::CollisionLayer::Enemy);
-    shape->setCollidesWith(AGPEngine::CollisionLayer::Player |
-                           AGPEngine::CollisionLayer::PlayerProjectile);
     m_despawnPos = despawnPos;
+    m_animator->play(m_idleAnimation, true);
+}
+
+void Enemy::setDeathEffectHandler(
+    std::function<void(const glm::vec2&, const glm::vec2&)> handler) {
+    m_deathEffectHandler = std::move(handler);
 }
 
 void Enemy::activate(const glm::vec2 &position, float velocityWeight) {
@@ -85,11 +79,12 @@ void Enemy::activate(const glm::vec2 &position, float velocityWeight) {
     m_health->setHealth(100.0f);
     m_speed = std::abs(velocityWeight);
     m_active = true;
-    m_dying = false;
     m_owner->transform->setScale(m_size);
     m_owner->transform->setPosition(position);
-    m_rigidBody->getCollisionShape()->setCollidesWith(
-        AGPEngine::CollisionLayer::Player | AGPEngine::CollisionLayer::PlayerProjectile);
+    auto collisionSettings = m_rigidBody->getCollisionSettings();
+    collisionSettings.collisionFilter.collidesWith =
+        AGPEngine::CollisionLayer::Player | AGPEngine::CollisionLayer::PlayerProjectile;
+    m_rigidBody->changeCollisionSettings(collisionSettings);
     m_animator->play(m_idleAnimation, true);
 }
 
@@ -97,11 +92,10 @@ void Enemy::deactivate() {
     if (!m_rigidBody || !m_owner) return;
 
     m_active = false;
-    m_dying = false;
     m_rigidBody->setLinearVelocity(0.0f, 0.0f);
-    if (auto* shape = m_rigidBody->getCollisionShape()) {
-        shape->setCollidesWith(AGPEngine::CollisionLayerMask::None());
-    }
+    auto collisionSettings = m_rigidBody->getCollisionSettings();
+    collisionSettings.collisionFilter.collidesWith = AGPEngine::CollisionLayerMask::None();
+    m_rigidBody->changeCollisionSettings(collisionSettings);
     m_owner->transform->setScale({0.0f, 0.0f});
 }
 
@@ -114,11 +108,9 @@ void Enemy::setDespawnPos(const glm::vec2 &despawnPos) {
 }
 
 void Enemy::onDeath() {
-    std::cout << "Enemy died" << std::endl;
-    m_dying = true;
-    m_rigidBody->setLinearVelocity(0.0f, 0.0f);
-    if (auto* shape = m_rigidBody->getCollisionShape()) {
-        shape->setCollidesWith(AGPEngine::CollisionLayerMask::None());
+    if (!m_active) return;
+    if (m_deathEffectHandler) {
+        m_deathEffectHandler(m_owner->transform->getPosition(), m_size);
     }
-    m_animator->play(m_deathAnimation, false);
+    deactivate();
 }

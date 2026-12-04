@@ -46,11 +46,10 @@ void AGPEngine::Transform2D::rotateDegrees(float rotDeg) {
 }
 
 glm::mat4 AGPEngine::Transform2D::getTransform() const {
-    // Model matrix is Transform * Rotation * Scale: scale first, then rotate, then translate.
-    // I Changed this just to reduce the amount of matrix multis per frame
+    // Apply scale and rotation locally, then translate into world space.
     glm::mat4 outTransform {1.0f};
-    outTransform = glm::scale(outTransform, glm::vec3(m_scale, 1.0f));
-    outTransform = glm::toMat4(glm::quat(glm::vec3(0.0f, 0.0f, m_rotation))) * outTransform;
     outTransform = glm::translate(outTransform, glm::vec3(m_position, m_depth));
+    outTransform = outTransform * glm::toMat4(glm::quat(glm::vec3(0.0f, 0.0f, m_rotation)));
+    outTransform = glm::scale(outTransform, glm::vec3(m_scale, 1.0f));
     return outTransform;
 }

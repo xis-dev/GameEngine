@@ -9,4 +9,10 @@ public:
     void onGameBegin() override;
 
     void spawnLonerEnemy();
+
+private:
+    void resizeBackground(int, int);
+
+    AGPEngine::Entity* m_backgroundEntity{};
+    AGPEngine::ScopedBinding<int, int> m_viewportResizedBinding{};
 };

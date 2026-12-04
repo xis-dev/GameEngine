@@ -5,6 +5,8 @@
 void AGPEngine::createGame() {
     Engine engine{512, 512, "AGPEngine", false};
     auto* textureManager = Engine::GetTextureManager();
+
+    textureManager->load("Graphics/galaxy2.bmp", {{.name = "background"}});
     textureManager->load("Graphics/Ship1.bmp", {{.name = "playerIdle"}});
     textureManager->load("Graphics/Blocks.bmp", {{.name = "blocks"}});
     textureManager->load("Graphics/rusher.bmp", {{.name = "rusher"}});

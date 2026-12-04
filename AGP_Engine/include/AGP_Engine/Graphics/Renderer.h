@@ -29,9 +29,18 @@ namespace AGPEngine {
 
         [[nodiscard]] Camera2D& getCamera() {return m_camera;};
         [[nodiscard]] const Camera2D& getCamera() const {return m_camera;};
+        // Viewport width in pixels
+        [[nodiscard]] int getViewportWidth() const { return m_viewportWidth; }
+        // Viewport height in pixels
+        [[nodiscard]] int getViewportHeight() const { return m_viewportHeight; }
+
+        // Reports the effective render viewport in pixels, excluding letterbox bars.
+        Delegate<int, int> OnViewportResized{};
 
     private:
         bool m_valid{false};
+        int m_viewportX{};
+        int m_viewportY{};
         int m_viewportWidth{};
         int m_viewportHeight{};
         Window* m_renderWindow{nullptr};
@@ -61,8 +70,9 @@ namespace AGPEngine {
         std::vector<std::pair<Entity*, SpriteRenderer*>> m_separateDrawEnts{};
 
         // Callback functions and bindings
-        ScopedBinding<int, int> WindowResizedBinding{};
+        ScopedBinding<int, int> m_windowResizedBinding{};
         void onWindowResized(int width, int height);
+        void resizeViewport(int pixelWidth, int pixelHeight);
 
 
     };

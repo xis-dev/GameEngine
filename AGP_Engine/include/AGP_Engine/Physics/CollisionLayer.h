@@ -53,8 +53,7 @@ namespace AGPEngine {
         explicit constexpr CollisionLayerMask(uint64_t bits) : m_bits(bits) {}
 
         [[nodiscard]] static constexpr uint64_t layerBit(CollisionLayer layer) {
-            const auto index = static_cast<uint8_t>(layer);
-            return index < 64 ? uint64_t{1} << index : 0;
+            return static_cast<uint8_t>(layer);
         }
 
         uint64_t m_bits{};

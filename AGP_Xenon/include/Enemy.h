@@ -5,6 +5,8 @@
 #include "Health.h"
 #include "glm/vec2.hpp"
 
+#include <functional>
+
 namespace AGPEngine {
     struct Animation;
     class SpriteRenderer;
@@ -15,12 +17,12 @@ class Enemy: public AGPEngine::Component
 {
     public:
     void onBegin(const AGPEngine::Level &level) override;
-    void update(float deltaTime) override;
-    void onContactBegin(AGPEngine::RigidBody2D *other) override;
+    void onSensorTouchBegin(AGPEngine::RigidBody2D *other) override;
 
     virtual void configure(std::shared_ptr<const AGPEngine::Animation> idleAnim,
-                           std::shared_ptr<const AGPEngine::Animation> deathAnim,
                            const glm::vec2& size, const glm::vec2& despawnPos);
+    void setDeathEffectHandler(
+        std::function<void(const glm::vec2&, const glm::vec2&)> handler);
 
     virtual void activate(const glm::vec2& position, float velocityWeight);
     virtual void deactivate();
@@ -36,14 +38,12 @@ protected:
     AGPEngine::RigidBody2D* m_rigidBody{};
     AGPEngine::Animator* m_animator{};
     std::shared_ptr<const AGPEngine::Animation> m_idleAnimation{};
-    std::shared_ptr<const AGPEngine::Animation> m_deathAnimation{};
-    //std::shared_ptr<const AGPEngine::Animation> m_deathAnimation{};
+    std::function<void(const glm::vec2&, const glm::vec2&)> m_deathEffectHandler{};
     float m_speed{};
     glm::vec2 m_size{};
 
     glm::vec2 m_despawnPos{};
     bool m_active{};
-    bool m_dying{};
 
     virtual void onDeath();
 };

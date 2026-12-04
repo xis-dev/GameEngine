@@ -29,9 +29,6 @@ namespace AGPEngine {
 
         [[nodiscard]] bool isValid() const;
 
-        // Only works if isValid() is true. We can reach the camera via getRenderer().getCamera()
-        [[nodiscard]] Renderer& getRenderer() { return *m_renderer; }
-
 
         void requestQuitGame();
 
@@ -40,6 +37,7 @@ namespace AGPEngine {
         static TextureManager* GetTextureManager() {return Instance->m_textureManager.get();}
         static Window* GetWindow() {return Instance->m_window.get();}
         static InputManager& GetInputManager() { return *Instance->m_inputManager; }
+        static Renderer* GetRenderer() { return Instance->m_renderer.get(); }
 
     private:
         // Engine has been initialized and is in a valid state to be destroyed

@@ -40,8 +40,7 @@ namespace  AGPEngine
     }
 #endif
 
-    Renderer::Renderer(Window* win, int vpWidth, int vpHeight):
-        m_viewportWidth(vpWidth), m_viewportHeight(vpHeight)
+    Renderer::Renderer(Window* win, int vpWidth, int vpHeight)
     {
         AGPASSERT(win != nullptr, "AGP_ENGINE::RENDERER: Found nullptr window while creating renderer.");
 
@@ -66,8 +65,7 @@ namespace  AGPEngine
         glDebugMessageCallback(glDebugCallback, nullptr);
 #endif
 
-        glViewport(0, 0, vpWidth, vpHeight);
-        m_camera.setViewport(vpWidth, vpHeight);
+        resizeViewport(vpWidth, vpHeight);
 
         // Transparency comes from the texture's alpha channel. Colour keyed images (like Xenon 2000's purple
         // backgrounds) get their alpha set when the texture is loaded, see ColorKey in Texture2D.h
@@ -115,7 +113,7 @@ namespace  AGPEngine
     {
         if (!m_valid) return;
 
-        glClearColor(1.0f, 1.0f, 0.0f, 1.0f);
+        glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT);
 
         // Use shader and set uniforms that will be constant within all draw calls
@@ -227,22 +225,34 @@ namespace  AGPEngine
             return;
         }
         // Unbind if there was already a previous window
-        if (m_renderWindow) WindowResizedBinding.unbind();
+        if (m_renderWindow) m_windowResizedBinding.unbind();
 
         Window::MakeRenderContext(*win);
         m_renderWindow = win;
-        WindowResizedBinding = m_renderWindow->OnResized.bindScoped(this, &Renderer::onWindowResized);
+        m_windowResizedBinding = m_renderWindow->OnResized.bindScoped(this, &Renderer::onWindowResized);
+        int pixelWidth{}, pixelHeight{};
+        m_renderWindow->getPixelSize(pixelWidth, pixelHeight);
+        if (m_valid) resizeViewport(pixelWidth, pixelHeight);
     }
 
-    void Renderer::onWindowResized(int width, int height) {
-        // Width and height are in pixels. Zero when the window is minimised, nothing to draw into then.
-        if (width <= 0 || height <= 0) return;
+    void Renderer::onWindowResized(int, int) {
+        if (!m_renderWindow) return;
+        int pixelWidth{}, pixelHeight{};
+        m_renderWindow->getPixelSize(pixelWidth, pixelHeight);
+        resizeViewport(pixelWidth, pixelHeight);
+    }
 
-        m_viewportWidth = width;
-        m_viewportHeight = height;
-        glViewport(0, 0, width, height);
-        // Keeps sprites from stretching: the camera adjusts how much of the world it shows horizontally
-        m_camera.setViewport(width, height);
+    void Renderer::resizeViewport(int pixelWidth, int pixelHeight) {
+        if (pixelWidth <= 0 || pixelHeight <= 0) return;
+
+        m_viewportWidth = std::min(pixelWidth, pixelHeight);
+        m_viewportHeight = m_viewportWidth;
+        m_viewportX = (pixelWidth - m_viewportWidth) / 2;
+        m_viewportY = (pixelHeight - m_viewportHeight) / 2;
+
+        glViewport(m_viewportX, m_viewportY, m_viewportWidth, m_viewportHeight);
+        m_camera.setViewport(m_viewportWidth, m_viewportHeight, m_viewportX, m_viewportY);
+        OnViewportResized.broadcast(m_viewportWidth, m_viewportHeight);
     }
 
 }
