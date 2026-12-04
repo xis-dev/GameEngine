@@ -26,6 +26,8 @@ namespace AGPEngine {
         void update(float deltaTime) override;
 
         void play(const std::shared_ptr<const Animation> &anim, bool playFromBeginning = false);
+        void pause();
+        void pauseOnAnimFrame(uint32_t frame);
 
         [[nodiscard]] bool isPlaying() const {return m_playing;}
 

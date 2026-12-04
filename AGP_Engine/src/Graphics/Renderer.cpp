@@ -18,6 +18,12 @@
 
 #include "Core/Engine.h"
 
+namespace {
+    inline void applyFlip(glm::vec2& offset, glm::vec2& scale, bool flipX, bool flipY) {
+        if (flipX) { offset.x += scale.x; scale.x = -scale.x; }
+        if (flipY) { offset.y += scale.y; scale.y = -scale.y; }
+    }
+}
 
 namespace  AGPEngine
 {
@@ -138,6 +144,8 @@ namespace  AGPEngine
 
             // TODO: Theres a "bug" wherein spritesheets logically cannot be repeat and must be in the atlas however they can
 
+            auto spriteOffset = spriteRenderer->getOffset();
+            auto spriteScale = spriteRenderer->getSize();
             // Textures that wrap as repeat cannot draw from the atlas. Neither can textures loaded after the atlas was
             // built (their region is still empty). Those are drawn separately with their own texture bound.
             const bool inAtlas = atlasValid && !sprite->getSamplerInfo().samplerIsRepeat();
@@ -145,11 +153,14 @@ namespace  AGPEngine
             ent->transform->setDepth(spriteRenderer->getZLayer());
             // TODO: Draw first here
             if (!inAtlas) {
+                glm::vec2 uvOffset = spriteOffset;
+                glm::vec2 uvScale  = spriteScale;
+                applyFlip(uvOffset, uvScale, spriteRenderer->getFlipX(), spriteRenderer->getFlipY());
                 auto spriteInfo = SpriteInstanceInfo{
                     .modelMatrix = ent->transform->getTransform(),
-                    .uvOffset = spriteRenderer->getOffset(),
+                    .uvOffset = uvOffset,
                 // This sprite's texture is not atlased, it can use sprite size for scale
-                    .uvScale = spriteRenderer->getSize(),
+                    .uvScale = uvScale,
                     .blendColor = spriteRenderer->getColor()};
 
                 m_spriteShader.setUniform("uUseAtlas", false);
@@ -163,14 +174,15 @@ namespace  AGPEngine
             }
 
             const auto& region = sprite->getTextureData().region;
-            const auto& spriteOffset = spriteRenderer->getOffset();
-            const auto& spriteScale = spriteRenderer->getSize();
+            glm::vec2 uvOffset = region.offset + spriteOffset * region.scale;
+            glm::vec2 uvScale  = region.scale * spriteScale;
+            applyFlip(uvOffset, uvScale, spriteRenderer->getFlipX(), spriteRenderer->getFlipY());
 
             m_spriteInfos.emplace_back(SpriteInstanceInfo{
                 .modelMatrix = ent->transform->getTransform(),
                 // Sprites that are not in the atlas use their whole texture
-                .uvOffset = region.offset + spriteOffset * region.scale,
-                .uvScale  = region.scale * spriteScale,
+                .uvOffset = uvOffset,
+                .uvScale  = uvScale,
                 .blendColor = spriteRenderer->getColor(),
             });
         }

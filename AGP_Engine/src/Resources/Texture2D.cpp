@@ -95,7 +95,8 @@ const SamplerInfo & Texture2D::getSamplerInfo() const {return m_samplerInfo;}
 
 const TextureData & Texture2D::getTextureData() const {return m_data;}
 
-std::shared_ptr<const SpriteSheet> SpriteSheet::Create(ResourceHandle<Texture2D> tex, int cols, int rows) {
+std::shared_ptr<const SpriteSheet> SpriteSheet::Create(ResourceHandle<Texture2D> tex, uint32_t cols, uint32_t rows,
+    const glm::vec2 &frameSize) {
 
     if (!tex) return nullptr;
     auto* texture = AGPEngine::Engine::GetTextureManager()->get(tex);
@@ -106,11 +107,13 @@ std::shared_ptr<const SpriteSheet> SpriteSheet::Create(ResourceHandle<Texture2D>
         return nullptr;
     }
 
-
     auto s = std::make_shared<SpriteSheet>();
     s->texture = tex;
     const auto& img = texture->getTextureData().image;
     s->frameSizePx = { float(img.width) / cols, float(img.height) / rows };   // real pixels, no region
+    if (frameSize != glm::vec2(-1.0f)) {
+        s->frameSizePx = frameSize;
+    }
     const glm::vec2 scale{ 1.0f / cols, 1.0f / rows };
     for (int i = 0; i < cols * rows; ++i) {
         const int c = i % cols, r = i / cols;
@@ -118,5 +121,5 @@ std::shared_ptr<const SpriteSheet> SpriteSheet::Create(ResourceHandle<Texture2D>
     }
 
     return s;
-
 }
+

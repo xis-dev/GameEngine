@@ -22,5 +22,6 @@ public:
     AGPEngine::Animator* m_animator{nullptr};
 
     // Animation clips
-    std::shared_ptr<AGPEngine::Animation> m_idleAnim{};
+    std::shared_ptr<AGPEngine::Animation> m_leftAnim{};
+    std::shared_ptr<AGPEngine::Animation> m_rightAnim{};
 };
