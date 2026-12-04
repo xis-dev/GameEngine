@@ -146,9 +146,9 @@ namespace Xenon {
     // Box2D never makes contacts between two kinematic bodies, so enemies/bullets/pickups are Dynamic and only
     // the player is Kinematic.
     inline AGPEngine::RigidBody2D* addBody(AGPEngine::Entity* e, AGPEngine::RigidBody2D::BodyType type,
-                                           glm::vec2 halfExtents, Layer layer,
-                                           AGPEngine::CollisionLayerMask collidesWith,
-                                           glm::vec2 velocity = {0.0f, 0.0f}, bool bullet = false) {
+                                       glm::vec2 halfExtents, Layer layer,
+                                       AGPEngine::CollisionLayerMask collidesWith,
+                                       glm::vec2 velocity = {0.0f, 0.0f}, bool bullet = false) {
         AGPEngine::RigidBody2D::Settings settings{};
         settings.type = type;
         settings.gravityScale = 0.0f;
@@ -158,14 +158,16 @@ namespace Xenon {
         settings.motionLocks.angularZ = true;
 
         auto* body = e->addComponent<AGPEngine::RigidBody2D>(settings);
-        auto* shape = body->setCollisionShape<AGPEngine::BoxCollisionShape2D>(halfExtents.x, halfExtents.y);
+        body->setCollisionShape<AGPEngine::BoxCollisionShape2D>(halfExtents.x, halfExtents.y);
 
-        auto shapeSettings = shape->getSettings();
-        shapeSettings.collisionFilter.layer = layer;
-        shapeSettings.collisionFilter.collidesWith = collidesWith;
-        // Off by default in the engine's CollisionShape2D::Settings, without it onContactBegin never fires
-        shapeSettings.enableContactEvents = true;
-        shape->changeSettings(shapeSettings);
+        // Filtering + contact events live on RigidBody2D::CollisionSettings, not on the shape.
+        AGPEngine::RigidBody2D::CollisionSettings cs{};
+        cs.collisionFilter.layer        = layer;
+        cs.collisionFilter.collidesWith = collidesWith;
+        // Off by default, without this onContactBegin never fires
+        cs.enableContactEvents          = true;
+        body->changeCollisionSettings(cs);
+
         return body;
     }
 }
