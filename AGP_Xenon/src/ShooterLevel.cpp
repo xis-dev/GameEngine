@@ -444,5 +444,5 @@ void ShooterLevel::updateHud() {
   //  m_healthText.set(healthLine);
    // m_weaponText.set(weaponLine);
 
-    m_messageText.set(m_phase == Phase::GameOver ? "    GAME  OVER" : "");
+   // m_messageText.set(m_phase == Phase::GameOver ? "    GAME  OVER" : "");
 }
