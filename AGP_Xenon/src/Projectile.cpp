@@ -23,7 +23,12 @@ void Projectile::fixedUpdate(float deltaTime) {
     }
 }
 
-void Projectile::onContactBegin(RigidBody2D* other) {
+void Projectile::onSensorTouchBegin(AGPEngine::RigidBody2D *other) {
+    Component::onSensorTouchBegin(other);
+    Xenon::Combat::dispatch(m_owner, other);
+}
+
+void Projectile::onContactBegin(AGPEngine::RigidBody2D *other) {
     Component::onContactBegin(other);
     Xenon::Combat::dispatch(m_owner, other);
 }

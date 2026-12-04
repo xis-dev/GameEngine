@@ -146,7 +146,8 @@ Entity* ShooterLevel::spawnPlayerBullet(glm::vec2 position, glm::vec2 velocity, 
     auto* bullet = createEntity();
     bullet->transform->setPosition(position);
     addSprite(bullet, Tex::PlayerBullet, {px(16), px(32)});
-    addBody(bullet, RigidBody2D::BodyType::Dynamic, {0.4f, 0.9f}, Layer::PlayerProjectile, Layer::Enemy, velocity, true);
+    addBody(bullet, RigidBody2D::BodyType::Dynamic, {0.4f, 0.9f}, Layer::PlayerProjectile, Layer::Enemy,
+            velocity, true, true);
     bullet->addComponent<Projectile>(damage, true);
     return bullet;
 }
@@ -155,7 +156,9 @@ Entity* ShooterLevel::spawnEnemyBullet(glm::vec2 position, glm::vec2 velocity) {
     auto* bullet = createEntity();
     bullet->transform->setPosition(position);
     addSprite(bullet, Tex::EnemyBullet, {px(16) * 1.3f, px(16) * 1.3f}, getAnim(Tex::EnemyBullet, 8, 1, 14.0f));
-    addBody(bullet, RigidBody2D::BodyType::Dynamic, {0.4f, 0.4f}, Layer::EnemyProjectile, Layer::Player, velocity, true);    bullet->addComponent<Projectile>(Tuning::EnemyBulletDamage, false);
+    addBody(bullet, RigidBody2D::BodyType::Dynamic, {0.4f, 0.4f}, Layer::EnemyProjectile, Layer::Player,
+            velocity, true);
+    bullet->addComponent<Projectile>(Tuning::EnemyBulletDamage, false);
     return bullet;
 }
 
@@ -356,7 +359,7 @@ void ShooterLevel::runNextPattern() {
     switch (m_patternIndex++ % 4) {
         case 0: {   // A snake of drones, all following the same path
             const int count = 5 + std::min(m_difficulty / 4, 4);
-            const float x0 = randomRange(-12.0f, 12.0f);
+            const float x0 = randomRange(-6.0f, 6.0f);
             for (int i = 0; i < count; ++i) {
                 schedule(0.4f * static_cast<float>(i), [x0, spawnY](ShooterLevel& l) {
                     l.spawnEnemy(EnemyKind::Drone, {x0, spawnY}, 0.0f);
@@ -380,7 +383,10 @@ void ShooterLevel::runNextPattern() {
             if (m_difficulty > 8) spawnEnemy(EnemyKind::Loner, {-x, spawnY}, 1.0f);
             break;
         }
-        default: {  // Two drone snakes crossing paths
+        default:
+            // Disabled droneesd
+        break;
+        {  // Two drone snakes crossing paths
             const int count = 4 + std::min(m_difficulty / 5, 3);
             const float pi = std::numbers::pi_v<float>;
             for (int i = 0; i < count; ++i) {

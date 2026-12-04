@@ -92,6 +92,7 @@ void Engine::run(Level& level) {
     while (!m_window->shouldClose()) {
         const uint64_t currentTime = SDL_GetPerformanceCounter();
         const double deltaTime = std::min(static_cast<float>(static_cast<double>(currentTime - lastCounter) / counterFrequency), MaxDeltaTime);
+        lastCounter = currentTime;
 
         m_fixedUpdateAccumulator += std::min(deltaTime, MaxFrameTime);
 

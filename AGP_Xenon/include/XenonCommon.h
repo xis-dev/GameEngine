@@ -148,7 +148,8 @@ namespace Xenon {
     inline AGPEngine::RigidBody2D* addBody(AGPEngine::Entity* e, AGPEngine::RigidBody2D::BodyType type,
                                        glm::vec2 halfExtents, Layer layer,
                                        AGPEngine::CollisionLayerMask collidesWith,
-                                       glm::vec2 velocity = {0.0f, 0.0f}, bool bullet = false) {
+                                       glm::vec2 velocity = {0.0f, 0.0f}, bool bullet = false,
+                                       bool sensor = false) {
         AGPEngine::RigidBody2D::Settings settings{};
         settings.type = type;
         settings.gravityScale = 0.0f;
@@ -164,6 +165,9 @@ namespace Xenon {
         AGPEngine::RigidBody2D::CollisionSettings cs{};
         cs.collisionFilter.layer        = layer;
         cs.collisionFilter.collidesWith = collidesWith;
+        cs.isSensor                     = sensor;
+        // Box2D requires sensor events enabled on both shapes in an overlap pair.
+        cs.enableSensorEvents           = true;
         // Off by default, without this onContactBegin never fires
         cs.enableContactEvents          = true;
         body->changeCollisionSettings(cs);

@@ -19,6 +19,7 @@ public:
     void onBegin(const AGPEngine::Level &level) override;
     void update(float deltaTime) override;
     void fixedUpdate(float deltaTime) override;
+    void onSensorTouchBegin(AGPEngine::RigidBody2D* other) override;
     void onContactBegin(AGPEngine::RigidBody2D* other) override;
 
     // Pickups

@@ -22,6 +22,7 @@ public:
     Projectile(float damage, bool fromPlayer, bool pierce = false) : damage(damage), fromPlayer(fromPlayer), pierce(pierce) {}
 
     void fixedUpdate(float deltaTime) override;
+    void onSensorTouchBegin(AGPEngine::RigidBody2D *other) override;
     void onContactBegin(AGPEngine::RigidBody2D* other) override;
 
     float damage{10.0f};
