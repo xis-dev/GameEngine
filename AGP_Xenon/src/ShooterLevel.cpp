@@ -427,22 +427,22 @@ void ShooterLevel::restart() {
 // ============================================================================
 
 void ShooterLevel::updateHud() {
-    m_scoreText.set(std::format("SCORE {:06}", m_score));
+  /*  m_scoreText.set(std::format("SCORE {:06}", m_score));
     m_livesText.set(std::format("LIVES {}", std::max(m_lives, 0)));
 
     std::string healthLine = "HP ";
-    std::string weaponLine = "WEAPON ";
+    std::string weaponLine = "WEAPON ";*/
     if (m_player) {
         if (auto* health = m_player->getComponent<Health>()) {
             const int bars = static_cast<int>(std::ceil(health->fraction() * 10.0f));
-            healthLine += std::string(static_cast<size_t>(std::clamp(bars, 0, 10)), '#');
+            //healthLine += std::string(static_cast<size_t>(std::clamp(bars, 0, 10)), '#');
         }
         if (auto* ship = m_player->getComponent<ShooterCharacter>()) {
-            weaponLine += std::to_string(ship->weaponLevel());
+            //weaponLine += std::to_string(ship->weaponLevel());
         }
     }
-    m_healthText.set(healthLine);
-    m_weaponText.set(weaponLine);
+  //  m_healthText.set(healthLine);
+   // m_weaponText.set(weaponLine);
 
     m_messageText.set(m_phase == Phase::GameOver ? "    GAME  OVER" : "");
 }
