@@ -48,13 +48,13 @@ void ShooterCharacter::onBegin(const Level &level) {
 
     // Kinematic body that we steer with velocity. Hitbox is smaller than the sprite, like in the arcade original.
     // The transform position was set by ShooterLevel::spawnPlayer before this component was added.
-    m_rigidBody = addBody(m_owner, RigidBody2D::BodyType::Kinematic, {2.2f, 2.6f}, Layer::Player,
-                          Layer::World | Layer::Enemy | Layer::EnemyProjectile | Layer::Default);
+    m_rigidBody = addBody(m_owner, RigidBody2D::BodyType::Kinematic, {0.9f, 1.2f}, Layer::Player,
+                      Layer::World | Layer::Enemy | Layer::EnemyProjectile | Layer::Default);
 
     auto& inputM = Engine::GetInputManager();
     inputM.addAxis("Horizontal", Key::A, Key::D);
     inputM.addAxis("Vertical", Key::S, Key::W);
-    m_owner->transform->setScale({5.0f, 5.0f});
+    m_owner->transform->setScale({px(64), px(64)});
 }
 
 void ShooterCharacter::update(float deltaTime) {

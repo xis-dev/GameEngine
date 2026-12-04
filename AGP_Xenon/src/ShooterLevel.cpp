@@ -40,22 +40,25 @@ void ShooterLevel::onGameBegin() {
 
     auto winSize = Engine::GetWindow()->getSize();
     auto& bounds = worldBounds();
-    bounds.halfW = PhysicsWorld2D::Units::toMeters(static_cast<float>(winSize.first));
-    bounds.halfH = PhysicsWorld2D::Units::toMeters(static_cast<float>(winSize.second));
+    // The camera shows windowPixels / PixelsPerMeter units in total, so the visible half extent is half of that
+    bounds.halfW = PhysicsWorld2D::Units::toMeters(static_cast<float>(winSize.first)) * 0.5f;
+    bounds.halfH = PhysicsWorld2D::Units::toMeters(static_cast<float>(winSize.second)) * 0.5f;
 
     background = createEntity("background");
-    background->transform->setScale({bounds.halfW, bounds.halfH});
+    // The quad is 1x1 units, so scale is the full size
+    background->transform->setScale({bounds.halfW * 2.0f, bounds.halfH * 2.0f});
     auto* sR = background->addComponent<SpriteRenderer>(Engine::GetTextureManager()->getHandle(Tex::Background));
     sR->setZLayer(1);
     background->addComponent<ScrollingBackground>(Tuning::BackgroundScroll);
 
     // HUD. Created before any gameplay entity, so it is drawn first (see "draw order" note in the README).
     const float top = bounds.halfH - 1.5f;
-    m_scoreText.init(*this, {-bounds.halfW + 1.0f, top}, 12, 0.75f);
-    m_healthText.init(*this, {-bounds.halfW + 1.0f, top - 2.0f}, 13, 0.75f);
-    m_livesText.init(*this, {bounds.halfW - 14.0f, top}, 8, 0.75f);
-    m_weaponText.init(*this, {bounds.halfW - 14.0f, top - 2.0f}, 8, 0.75f);
+    m_scoreText.init(*this, {-bounds.halfW + 1.0f, top}, 12, 0.5f);
+    m_healthText.init(*this, {-bounds.halfW + 1.0f, top - 2.0f}, 13, 0.5f);
+    m_livesText.init(*this, {bounds.halfW - 8.5f, top}, 8, 0.5f);
+    m_weaponText.init(*this, {bounds.halfW - 8.5f, top - 2.0f}, 8, 0.5f);
     m_messageText.init(*this, {-9.0f * 2.0f, 4.0f}, 18, 1.0f);
+
 
     m_score = 0;
     m_lives = Tuning::StartingLives;
@@ -143,7 +146,7 @@ Entity* ShooterLevel::spawnPlayerBullet(glm::vec2 position, glm::vec2 velocity, 
     auto* bullet = createEntity();
     bullet->transform->setPosition(position);
     addSprite(bullet, Tex::PlayerBullet, {px(16), px(32)});
-    addBody(bullet, RigidBody2D::BodyType::Dynamic, {0.5f, 1.4f}, Layer::PlayerProjectile, Layer::Enemy, velocity, true);
+    addBody(bullet, RigidBody2D::BodyType::Dynamic, {0.4f, 0.9f}, Layer::PlayerProjectile, Layer::Enemy, velocity, true);
     bullet->addComponent<Projectile>(damage, true);
     return bullet;
 }
@@ -152,8 +155,7 @@ Entity* ShooterLevel::spawnEnemyBullet(glm::vec2 position, glm::vec2 velocity) {
     auto* bullet = createEntity();
     bullet->transform->setPosition(position);
     addSprite(bullet, Tex::EnemyBullet, {px(16) * 1.3f, px(16) * 1.3f}, getAnim(Tex::EnemyBullet, 8, 1, 14.0f));
-    addBody(bullet, RigidBody2D::BodyType::Dynamic, {0.6f, 0.6f}, Layer::EnemyProjectile, Layer::Player, velocity, true);
-    bullet->addComponent<Projectile>(Tuning::EnemyBulletDamage, false);
+    addBody(bullet, RigidBody2D::BodyType::Dynamic, {0.4f, 0.4f}, Layer::EnemyProjectile, Layer::Player, velocity, true);    bullet->addComponent<Projectile>(Tuning::EnemyBulletDamage, false);
     return bullet;
 }
 
@@ -188,8 +190,8 @@ Entity* ShooterLevel::spawnEnemy(EnemyKind kind, glm::vec2 position, float phase
     }
 
     auto* health = enemy->addComponent<Health>(hp);
-    addBody(enemy, RigidBody2D::BodyType::Dynamic, halfSize * hitHalfScale, Layer::Enemy,
-            Layer::Player | Layer::PlayerProjectile);
+    addBody(enemy, RigidBody2D::BodyType::Dynamic, halfSize * (hitHalfScale * 0.5f), Layer::Enemy,
+        Layer::Player | Layer::PlayerProjectile);
     enemy->addComponent<Enemy>(kind, phase);
 
     health->onDeath = [this, enemy, kind] { onEnemyKilled(enemy, kind); };
@@ -213,7 +215,7 @@ Entity* ShooterLevel::spawnPickup(PickupType type, glm::vec2 position) {
     addSprite(pickup, tex, {px(32), px(32)},
               type == PickupType::Life ? nullptr : getAnim(tex, 4, 2, 8.0f));
 
-    addBody(pickup, RigidBody2D::BodyType::Dynamic, {1.6f, 1.6f}, Layer::Default, Layer::Player,
+    addBody(pickup, RigidBody2D::BodyType::Dynamic, {0.8f, 0.8f}, Layer::Default, Layer::Player,
             {0.0f, -Tuning::PickupFallSpeed});
     pickup->addComponent<Pickup>(type);
     return pickup;

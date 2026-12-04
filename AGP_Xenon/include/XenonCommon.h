@@ -3,10 +3,10 @@
 // Shared helpers + tuning values for the Xenon game code.
 //
 // World units cheat sheet (derived from how Camera2D / the quad mesh work today):
-//   * the quad mesh is 2x2 units, so Transform scale == HALF the sprite size in world units
-//   * the camera shows (windowPixels / 16) units on each side of the origin => 8 pixels per world unit
-//   * so px(N) below gives the Transform scale that shows an N pixel sprite 1:1, and it is also the
-//     half-extent of a collider that exactly covers that sprite.
+//   * the quad mesh is 1x1 units, so Transform scale == the full sprite size in world units
+//   * the camera shows (windowPixels / 16) units in total => 16 pixels per world unit
+//   * so px(N) below gives the Transform scale that shows an N pixel sprite 1:1. Colliders take HALF extents,
+//     so a collider that covers that sprite exactly is px(N) / 2.
 
 #include <algorithm>
 #include <cmath>
