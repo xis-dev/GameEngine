@@ -103,8 +103,8 @@ void Engine::run(Level& level) {
             m_fixedUpdateAccumulator -= FixedTimeStep;
         }
 
-        level.update(deltaTime);
-
+        //level.update(deltaTime);
+        level.onUpdate(deltaTime); // onUpdate is the virtual hook (its default implementation calls Level::update), levels override it
         m_renderer->render(level);
 
         level.updateEnd();

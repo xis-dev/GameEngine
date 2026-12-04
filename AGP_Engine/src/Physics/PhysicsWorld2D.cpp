@@ -108,7 +108,7 @@ void AGPEngine::PhysicsWorld2D::processContactEvents() const {
                contactBodyB->getOwner()->contactBegin(nullptr);
                 continue;
             }
-            auto* contactBodyA = static_cast<RigidBody2D*>(b2Body_GetUserData(b2Shape_GetBody(shapeB)));
+            auto* contactBodyA = static_cast<RigidBody2D*>(b2Body_GetUserData(b2Shape_GetBody(shapeA)));
             contactBodyB->getOwner()->contactBegin(contactBodyA);
         }
     }
@@ -141,7 +141,7 @@ void AGPEngine::PhysicsWorld2D::processContactEvents() const {
                 contactBodyB->getOwner()->contactEnd(nullptr);
                 continue;
             }
-            auto* contactBodyA = static_cast<RigidBody2D*>(b2Body_GetUserData(b2Shape_GetBody(shapeB)));
+            auto* contactBodyA = static_cast<RigidBody2D*>(b2Body_GetUserData(b2Shape_GetBody(shapeA)));
             contactBodyB->getOwner()->contactEnd(contactBodyA);
         }
     }
@@ -173,7 +173,7 @@ void AGPEngine::PhysicsWorld2D::processContactEvents() const {
                contactBodyB->getOwner()->contactBegin(nullptr);
                 continue;
             }
-            auto* contactBodyA = static_cast<RigidBody2D*>(b2Body_GetUserData(b2Shape_GetBody(shapeB)));
+            auto* contactBodyA = static_cast<RigidBody2D*>(b2Body_GetUserData(b2Shape_GetBody(shapeA)));
             contactBodyB->getOwner()->contactBegin(contactBodyA);
         }
     }
