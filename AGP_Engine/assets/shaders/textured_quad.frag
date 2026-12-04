@@ -31,10 +31,10 @@ layout (binding = 0, std430) readonly buffer spriteInfos {
 void main() {
 
     SpriteInfo info = uUseAtlas ? infos[instanceID] : uSingleInstanceInfo;
-    vec3 color = mix(texture(uSprite, vUV).rgb, info.blendColor.rgb, info.blendColor.a);
+    vec4 texel = texture(uSprite, vUV);
+    // Colour keyed pixels (and unused atlas space) have alpha 0, see ColorKey in Texture2D.h
+    if (texel.a <= 0.0) discard;
 
-    //TODO: Color keying out chosen colors
-    if (color.rb == vec2(1.0)) discard;
-
-    oFragColour = vec4(color, 1.0);
+    vec3 color = mix(texel.rgb, info.blendColor.rgb, info.blendColor.a);
+    oFragColour = vec4(color, texel.a);
 }

@@ -70,11 +70,7 @@ void TextureManager::buildAtlas() {
         if (stbrp_pack_rects(&ctx, rects.data(), (int)rects.size())) break;
     }
 
-    // Fill with magenta since we'll discard in shader
-    std::vector<uint8_t> pixels(size * size * 4);
-    for (size_t i = 0; i < pixels.size(); i += 4) {
-        pixels[i] = 255; pixels[i+1] = 0; pixels[i+2] = 255; pixels[i+3] = 255;
-    }
+    std::vector<uint8_t> pixels(size * size * 4, 0);
 
     for (auto& r: rects) {
         Texture2D* t = packed[r.id];
