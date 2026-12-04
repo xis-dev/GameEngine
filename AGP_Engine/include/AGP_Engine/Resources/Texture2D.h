@@ -125,7 +125,8 @@ namespace AGPEngine {
         glm::vec2 frameSizePx;
 
         static std::shared_ptr<const SpriteSheet> Create(ResourceHandle<Texture2D> tex,
-            int cols, int rows);
+                                                         uint32_t cols, uint32_t rows,
+                                                         const glm::vec2& frameSize = glm::vec2(-1.0f));
     };
 
 }

@@ -35,11 +35,20 @@ namespace AGPEngine {
 
         void setZLayer(uint32_t layer) {zLayer = layer;}
         [[nodiscard]] uint32_t getZLayer() const {return zLayer;}
+
+        void  setFlipX(bool flip) { m_flipX = flip; }
+        void  setFlipY(bool flip) { m_flipY = flip; }
+        bool  getFlipX() const    { return m_flipX; }
+        bool  getFlipY() const    { return m_flipY; }
+        void  setFlip(bool x, bool y) { m_flipX = x; m_flipY = y; }
+
     private:
         // Size and offset are only relevant if the related texture has a repeat type sampler
         glm::vec2 m_size{1.0f, 1.0f};
         glm::vec2 m_offset{0.0f, 0.0f};
         glm::vec4 m_color{1.0f, 1.0f, 1.0f, 0.0f};
+        bool m_flipX{false};
+        bool m_flipY{false};
         // Z/Depth sorting layer, default to 1 so any idea of a background is 0
         uint32_t zLayer{1};
         ResourceHandle<Texture2D> m_texture{};

@@ -15,7 +15,7 @@
 using namespace AGPEngine;
 void ShooterCharacter::onBegin(const Level &level) {
     Component::onBegin(level);
-    m_spriteRenderer = m_owner->addComponent<SpriteRenderer>(Engine::GetTextureManager()->getHandle("shooterBackground"));
+    m_spriteRenderer = m_owner->addComponent<SpriteRenderer>();
     if ((m_rigidBody = m_owner->addComponent<RigidBody2D>())) {
         m_rigidBody->changeBodyType(RigidBody2D::BodyType::Kinematic);
         auto* shape = m_rigidBody->setCollisionShape<BoxCollisionShape2D>(2.5f, 2.5f);
@@ -28,15 +28,22 @@ void ShooterCharacter::onBegin(const Level &level) {
         Engine::GetTextureManager()->getHandle("playerIdle"),
         7, 1);
 
-    m_idleAnim = std::make_shared<Animation>(
+    m_leftAnim = std::make_shared<Animation>(
     Animation{
         .sheet = idleSheet,
-        .frames = {0,1,2,3,4,5,6,5,4,3,2,1},
-        .fps = 0.75f,
-        .loop = true
+        .frames = {3,2,1,0},
+        .fps = 1.0f,
+        .loop = false
     });
 
-    m_animator->play(m_idleAnim);
+    m_rightAnim = std::make_shared<Animation>(
+    Animation{
+        .sheet = idleSheet,
+        .frames = {3,4,5,6},
+        .fps = 1.0f,
+        .loop = false
+    });
+
 
     auto& inputM = Engine::GetInputManager();
     inputM.addAxis("Horizontal", Key::A, Key::D);
@@ -50,7 +57,12 @@ void ShooterCharacter::update(float deltaTime) {
 void ShooterCharacter::fixedUpdate(float deltaTime) {
     Component::fixedUpdate(deltaTime);
     auto xWeight = Engine::GetInputManager().getAxis("Horizontal");
-    std::cerr << xWeight << "\n";
     xWeight *= m_speed * deltaTime;
     m_rigidBody->setLinearVelocity(xWeight, 0.0f);
+    if (xWeight != 0) {
+        m_animator->play(xWeight > 0.0f ? m_rightAnim : m_leftAnim);
+    }
+    else {
+        m_animator->pauseOnAnimFrame(3);
+    }
 }

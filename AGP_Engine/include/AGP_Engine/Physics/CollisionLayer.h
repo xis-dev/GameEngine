@@ -5,13 +5,13 @@
 
 namespace AGPEngine {
     enum class CollisionLayer : uint8_t {
-        Default = 0,
-        World,
-        Player,
-        Enemy,
-        PlayerProjectile,
-        EnemyProjectile,
-        Sensor
+        Default = 1 << 0,
+        World = 1 << 1,
+        Player = 1 << 2,
+        Enemy = 1 << 3,
+        PlayerProjectile = 1 << 4,
+        EnemyProjectile = 1 << 5 ,
+        Sensor = 1 << 6
     };
 
     class CollisionLayerMask {

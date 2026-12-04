@@ -31,6 +31,18 @@ void Animator::play(const std::shared_ptr<const Animation> &anim, bool playFromB
     applyFrame();
 }
 
+void Animator::pause() {
+    m_playing = false;
+}
+
+void Animator::pauseOnAnimFrame(uint32_t frame) {
+    if (m_currentAnim && m_currentAnim->frames.size() > frame) {
+        m_time = static_cast<float>(frame) / m_currentAnim->fps;
+        applyFrame();
+        pause();
+    }
+}
+
 void Animator::update(float deltaTime) {
     Component::update(deltaTime);
     if (!m_playing || !m_currentAnim || !m_sprite) return;

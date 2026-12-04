@@ -19,7 +19,6 @@ struct SpriteInfo {
     vec2 uvScale;
 // alpha channel as blend factor
     vec4 blendColor;
-
 };
 
 uniform SpriteInfo uSingleInstanceInfo;
