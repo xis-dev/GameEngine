@@ -42,6 +42,7 @@ set(DEPS_SOURCES
 set(PROJECT_SOURCES
         src/Core/Engine.cpp
         src/Core/Window.cpp
+        src/Graphics/GLContext.cpp
         src/Graphics/GLRenderer.cpp
         src/Core/Level.cpp
         src/Resources/ResourceManager.cpp
@@ -57,6 +58,7 @@ set(PROJECT_SOURCES
         src/Graphics/GLQuadMesh.cpp
         src/Graphics/GLQuadMesh.cpp
         include/AGP_Engine/Graphics/Camera2D.h
+        include/AGP_Engine/Graphics/GLContext.h
         src/Graphics/Camera2D.cpp
         include/AGP_Engine/Core/ECS/Components/Animator.h
         src/Core/ECS/Components/Animator.cpp

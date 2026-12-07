@@ -3,7 +3,6 @@
 #include "AGP_Engine/Graphics/Renderer.h"
 #include "AGP_Engine/Graphics/Primitives/GLQuadMesh.h"
 #include "AGP_Engine/Resources/GLShader.h"
-#include "AGP_Engine/Resources/ResourceManager.h"
 #include "AGP_Engine/Core/ECS/Components/SpriteRenderer.h"
 #include "AGP_Engine/Core/Window.h"
 
@@ -15,7 +14,7 @@ namespace AGPEngine {
     class GLRenderer final : public Renderer {
     public:
         GLRenderer(Window* window, int viewportWidth, int viewportHeight);
-        ~GLRenderer() override = default;
+        ~GLRenderer() override;
 
         void render(const Level& level) override;
         void destroy() override;

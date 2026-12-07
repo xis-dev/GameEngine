@@ -20,7 +20,7 @@
 
 namespace {
     // Helper function to apply flip transformations to a sprite's offset and scale
-    inline void applyFlip(glm::vec2& offset, glm::vec2& scale, bool flipX, bool flipY) {
+    void applyFlip(glm::vec2& offset, glm::vec2& scale, bool flipX, bool flipY) {
         if (flipX) { offset.x += scale.x; scale.x = -scale.x; }
         if (flipY) { offset.y += scale.y; scale.y = -scale.y; }
     }
@@ -49,7 +49,7 @@ namespace  AGPEngine
 
         // Lazy load glad
         static bool gladLoaded = [] {
-            return gladLoadGLLoader(reinterpret_cast<GLADloadproc>(Window::GetProcAddress));
+            return gladLoadGLLoader(reinterpret_cast<GLADloadproc>(GLContext::GetProcAddress));
         }();
 
 
@@ -74,7 +74,7 @@ namespace  AGPEngine
         //glEnable(GL_DEPTH_TEST);
         glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
-        // Init sprte shader
+        // Init sprite shader
         m_spriteShader = GLShader("shaders/quad.vert", "shaders/textured_quad.frag");
         if (!m_spriteShader.isValid())
         {
@@ -85,9 +85,6 @@ namespace  AGPEngine
         m_spriteInfoSSBO = GLBufferObject::Create();
         glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 0, m_spriteInfoSSBO.getHandle());
 
-        m_valid = true;
-
-        // TODO: Temp ssbo generation
         m_spriteInfoSSBO = GLBufferObject::Create();
 
         glBindBuffer(GL_SHADER_STORAGE_BUFFER, m_spriteInfoSSBO.getHandle());
@@ -95,12 +92,21 @@ namespace  AGPEngine
         glBindBuffer(GL_SHADER_STORAGE_BUFFER, 0);
 
         m_spriteShader.use();
+        m_valid = m_spriteShader.isValid();
+    }
 
+    GLRenderer::~GLRenderer() {
+        destroy();
     }
 
     void GLRenderer::render(const Level& level)
     {
         if (!m_valid) return;
+        auto* context = m_renderWindow ? m_renderWindow->getGLContext() : nullptr;
+        if (!context || !context->makeCurrent()) {
+            std::cerr << "AGP_ENGINE::GL_RENDERER: Failed to make the rendering context current.\n";
+            return;
+        }
 
         glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
@@ -201,10 +207,22 @@ namespace  AGPEngine
     }
 
     void GLRenderer::destroy() {
+        if (!m_spriteMesh && !m_spriteInfoSSBO.isValid() && !m_spriteShader.isValid()) {
+            m_valid = false;
+            return;
+        }
+
+        auto* context = m_renderWindow ? m_renderWindow->getGLContext() : nullptr;
+        if (!context || !context->makeCurrent()) {
+            std::cerr << "AGP_ENGINE::GL_RENDERER: Cannot destroy renderer resources without a current context.\n";
+            return;
+        }
 
         if (m_spriteMesh) m_spriteMesh->destroy();
+        m_spriteMesh.reset();
         m_spriteInfoSSBO.destroy();
         m_spriteShader.destroy();
+        m_valid = false;
     }
 
     void GLRenderer::changeRenderingWindow(Window* win){
@@ -212,10 +230,14 @@ namespace  AGPEngine
             std::cerr << "AGP_ENGINE::RENDERER: Found null window while changing renderer context window.\n";
             return;
         }
-        // Unbind if there was already a previous window
+        auto* context = win->getGLContext();
+        if (!context || !context->makeCurrent()) {
+            std::cerr << "AGP_ENGINE::GL_RENDERER: Failed to activate the window's GL context.\n";
+            return;
+        }
+
         if (m_renderWindow) m_windowResizedBinding.unbind();
 
-        Window::MakeRenderContext(*win);
         m_renderWindow = win;
         m_windowResizedBinding = m_renderWindow->OnResized.bindScoped(this, &GLRenderer::onWindowResized);
         int pixelWidth{}, pixelHeight{};
@@ -232,6 +254,11 @@ namespace  AGPEngine
 
     void GLRenderer::resizeViewport(int pixelWidth, int pixelHeight) {
         if (pixelWidth <= 0 || pixelHeight <= 0) return;
+        auto* context = m_renderWindow ? m_renderWindow->getGLContext() : nullptr;
+        if (!context || !context->makeCurrent()) {
+            std::cerr << "AGP_ENGINE::GL_RENDERER: Cannot resize the viewport without a current context.\n";
+            return;
+        }
 
         const int viewportWidth = std::min(pixelWidth, pixelHeight);
         const int viewportHeight = viewportWidth;

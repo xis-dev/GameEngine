@@ -41,6 +41,7 @@ namespace AGPEngine {
     static_assert(static_cast<int>(MouseButton::X2) == SDL_BUTTON_X2);
     static_assert(InputManager::KeyCount >= SDL_SCANCODE_COUNT);
 
+
     void InputManager::attach(Window &window) {
         // Unbinds from the previous window, if there was already one
         m_eventBinding.unbind();
@@ -75,7 +76,7 @@ namespace AGPEngine {
         return 1.0f;
     }
 
-    void InputManager::handleEvent(SDL_Event event) {
+    void InputManager::handleEvent(const SDL_Event& event) {
         switch (event.type) {
             case SDL_EVENT_KEY_DOWN:
                 // Ignore the OS repeating a held key, we track held state ourselves
