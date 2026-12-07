@@ -59,6 +59,43 @@ namespace AGPEngine {
         X2 = 5,
     };
 
+    enum class GamepadButton : uint8_t
+    {
+     South = 0,   // A / Cross
+     East,        // B / Circle
+     West,        // X / Square
+     North,       // Y / Triangle
+     Back,
+     Guide,
+     Start,
+     LeftStick,
+     RightStick,
+     LeftShoulder,
+     RightShoulder,
+     DPadUp,
+     DPadDown,
+     DPadLeft,
+     DPadRight,
+     Misc1,
+     Paddle1,
+     Paddle2,
+     Paddle3,
+     Paddle4,
+     Touchpad,
+     MAX
+    };
+
+    enum class GamepadAxis : uint8_t {
+        LeftX = 0,
+        LeftY,
+        RightX,
+        RightY,
+        LeftTrigger,
+        RightTrigger,
+        MAX
+    };
+
+
     // Keeps track of the keyboard and mouse. The engine owns one, used with Engine::GetInput().
     //
     // Each frame the engine calls beginFrame(), then the window feeds it every event it polls, so by the time
