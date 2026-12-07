@@ -1,4 +1,4 @@
-#include "../../include/AGP_Engine/Resources/Shader.h"
+#include "../../include/AGP_Engine/Resources/GLShader.h"
 
 #include <expected>
 #include <fstream>
@@ -9,11 +9,11 @@
 
 
 namespace AGPEngine {
-    Shader::~Shader() {
-        Shader::destroy();
+    GLShader::~GLShader() {
+        GLShader::destroy();
     }
 
-    Shader::Shader(const std::string &vert, const std::string &frag) {
+    GLShader::GLShader(const std::string &vert, const std::string &frag) {
 
         auto vertSrc = GetShaderSource(vert);
         if (!vertSrc) {
@@ -78,11 +78,11 @@ namespace AGPEngine {
 
     }
 
-    void Shader::use() const {
+    void GLShader::use() const {
         glUseProgram(m_handle);
     }
 
-    void Shader::destroy() {
+    void GLShader::destroy() {
         if (m_handle != InvalidHandle) {
             glDeleteProgram(m_handle);
             m_handle = InvalidHandle;
@@ -90,7 +90,7 @@ namespace AGPEngine {
 
     }
 
-    void Shader::setUniform(const std::string &name, int value) {
+    void GLShader::setUniform(const std::string &name, int value) {
         // Using find so no need to double find(contains is pretty much find without value)
         auto nameIt = m_uniformLocations.find(name);
         if (nameIt == m_uniformLocations.end()) {
@@ -105,7 +105,7 @@ namespace AGPEngine {
         glUniform1i(nameIt->second, value);
     }
 
-    void Shader::setUniform(const std::string &name, float value) {
+    void GLShader::setUniform(const std::string &name, float value) {
         // Using find so no need to double find(contains is pretty much find without value)
         auto nameIt = m_uniformLocations.find(name);
         if (nameIt == m_uniformLocations.end()) {
@@ -120,7 +120,7 @@ namespace AGPEngine {
         glUniform1f(nameIt->second, value);
     }
 
-    void Shader::setUniform(const std::string &name, const glm::vec2 &value) {
+    void GLShader::setUniform(const std::string &name, const glm::vec2 &value) {
         // Using find so no need to double find(contains is pretty much find without value)
         auto nameIt = m_uniformLocations.find(name);
         if (nameIt == m_uniformLocations.end()) {
@@ -135,7 +135,7 @@ namespace AGPEngine {
         glUniform2f(nameIt->second, value.x, value.y);
     }
 
-    void Shader::setUniform(const std::string &name, const glm::vec3 &value) {
+    void GLShader::setUniform(const std::string &name, const glm::vec3 &value) {
         // Using find so no need to double find(contains is pretty much find without value)
         auto nameIt = m_uniformLocations.find(name);
         if (nameIt == m_uniformLocations.end()) {
@@ -150,7 +150,7 @@ namespace AGPEngine {
         glUniform3f(nameIt->second, value.x, value.y, value.z);
     }
 
-    void Shader::setUniform(const std::string &name, const glm::mat4 &value) {
+    void GLShader::setUniform(const std::string &name, const glm::mat4 &value) {
         // Using find so no need to double find(contains is pretty much find without value)
         auto nameIt = m_uniformLocations.find(name);
         if (nameIt == m_uniformLocations.end()) {
@@ -165,13 +165,13 @@ namespace AGPEngine {
         glUniformMatrix4fv(nameIt->second, 1, GL_FALSE, glm::value_ptr(value));
     }
 
-    std::expected<std::string, Error<Shader>> Shader::GetShaderSource(const std::string &file) {
+    std::expected<std::string, Error<GLShader>> GLShader::GetShaderSource(const std::string &file) {
 
         std::ifstream stream{file};
         stream.open(file);
         if (!stream.is_open()) {
             std::cerr << "AGP_ENGINE::SHADER: Failed to load shader file: " << file.c_str() << "\n";
-            return std::unexpected(Error<Shader>{.message = "AGP_ENGINE: Failed to open shader file: " + file});
+            return std::unexpected(Error<GLShader>{.message = "AGP_ENGINE: Failed to open shader file: " + file});
         }
 
         std::stringstream outSrc;

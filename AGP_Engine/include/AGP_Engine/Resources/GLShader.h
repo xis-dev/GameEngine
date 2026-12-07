@@ -26,20 +26,20 @@ namespace AGPEngine {
         } stage;
     };
 
-    class Shader: public GPUResource {
+    class GLShader: public GPUResource {
 
     public:
-        Shader() = default;
+        GLShader() = default;
 
-        Shader(Shader&&) = default;
-        Shader& operator=(Shader&&) = default;
+        GLShader(GLShader&&) = default;
+        GLShader& operator=(GLShader&&) = default;
 
-        ~Shader() override;
+        ~GLShader() override;
 
         //std::expected<Shader, Error> Create(const ShaderDesc& desc);
 
         // TODO: Actual shaders as resources, this is a quick ver to get it up
-        Shader(const std::string& vert, const std::string& frag);
+        GLShader(const std::string& vert, const std::string& frag);
 
         void use() const;
 
@@ -53,7 +53,7 @@ namespace AGPEngine {
         void setUniform(const std::string& name, const glm::mat4& value);
 
     private:
-        static std::expected<std::string, Error<Shader>> GetShaderSource(const std::string &file);
+        static std::expected<std::string, Error<GLShader>> GetShaderSource(const std::string &file);
         // Cache uniform locs so we don't have to query them every time
         std::unordered_map<std::string, int> m_uniformLocations;
     };

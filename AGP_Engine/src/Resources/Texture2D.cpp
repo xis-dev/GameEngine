@@ -51,6 +51,9 @@ void GPUTexture2D::upload(const ImageData &texData, const SamplerInfo &info) {
     //glGenerateMipmap(GL_TEXTURE_2D);
 
     glBindTexture(GL_TEXTURE_2D, 0);
+
+    m_width = texData.width;
+    m_height = texData.height;
 }
 
 void GPUTexture2D::destroy() {

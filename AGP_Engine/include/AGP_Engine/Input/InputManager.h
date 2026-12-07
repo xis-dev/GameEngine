@@ -1,13 +1,13 @@
 #pragma once
 
 #include <array>
-#include <cstddef>
 #include <cstdint>
 
-#include <SDL3/SDL_events.h>
 #include <glm/vec2.hpp>
 
 #include "AGP_Engine/Utility/Delegate.h"
+
+union SDL_Event;
 
 namespace AGPEngine {
 
@@ -92,7 +92,7 @@ namespace AGPEngine {
         void beginFrame();
 
         // Normally only called by the window through the binding made in attach()
-        void handleEvent(SDL_Event event); //For some reason. SDL_Event expects a value rather than a reference
+        void handleEvent(const SDL_Event& event);
 
 
         [[nodiscard]] bool isKeyDown(Key key) const;
@@ -137,7 +137,7 @@ namespace AGPEngine {
         glm::vec2 m_mouseDelta{0.0f};
         float m_mouseWheel{0.0f};
 
-        ScopedBinding<SDL_Event> m_eventBinding{};
+        ScopedBinding<const SDL_Event&> m_eventBinding{};
 
         // Keys (negative, positive)
         std::unordered_map<std::string, std::pair<Key, Key>> m_keyMap{};

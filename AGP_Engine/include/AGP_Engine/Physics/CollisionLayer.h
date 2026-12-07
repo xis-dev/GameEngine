@@ -20,7 +20,7 @@ namespace AGPEngine {
         constexpr CollisionLayerMask(CollisionLayer layer) : m_bits(layerBit(layer)) {}
 
         [[nodiscard]] static constexpr CollisionLayerMask All() {
-            return CollisionLayerMask{std::numeric_limits<uint64_t>::max()};
+            return CollisionLayerMask{std::numeric_limits<uint8_t>::max()};
         }
 
         [[nodiscard]] static constexpr CollisionLayerMask None() {
