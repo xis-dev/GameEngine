@@ -49,6 +49,8 @@ void ShooterLevel::onGameBegin() {
 
     m_score = 0;
     m_lives = Tuning::StartingLives;
+    m_difficulty = Tuning::MinDifficulty;
+    m_spawnTimer = Tuning::MaxSpawnTimer;
     spawnPlayer(false);
 
     std::cout << "Xenon: WASD / arrows to move, hold SPACE to shoot.\n";
@@ -56,6 +58,11 @@ void ShooterLevel::onGameBegin() {
 
 void ShooterLevel::onUpdate(float deltaTime) {
     Level::onUpdate(deltaTime);
+    if (m_explosion && m_explosion->isAlive()) {
+        if (const auto* animator = m_explosion->getComponent<Animator>(); animator && !animator->isPlaying()) {
+            m_explosion->transform->setScale({0.0f, 0.0f});
+        }
+    }
 }
 
 void ShooterLevel::fixedUpdate(float deltaTime) {
@@ -65,7 +72,6 @@ void ShooterLevel::fixedUpdate(float deltaTime) {
     // Nothing is iterating the entity list from here on, so spawning is safe
     gameDirector(deltaTime);
     flushSchedule(deltaTime);
-    updateHud();
 }
 
 
@@ -98,11 +104,6 @@ void ShooterLevel::flushSchedule(float deltaTime) {
     }
 }
 
-
-// ============================================================================
-// Factories
-// ============================================================================
-
 Entity* ShooterLevel::spawnPlayer(bool invulnerable) {
     auto* ship = createEntity();
     const auto& bounds = worldBounds();
@@ -119,7 +120,7 @@ Entity* ShooterLevel::spawnPlayerBullet(glm::vec2 position, glm::vec2 velocity, 
     auto* bullet = createEntity();
     bullet->transform->setPosition(position);
     addSprite(bullet, Tex::PlayerBullet, {pxToMeters(16), pxToMeters(32)});
-    addBody(bullet, RigidBody2D::BodyType::Dynamic, {0.4f, 0.9f}, Layer::PlayerProjectile, Layer::Enemy,
+    addBodyWithBox(bullet, RigidBody2D::BodyType::Dynamic, {0.4f, 0.9f}, Layer::PlayerProjectile, Layer::Enemy,
             velocity, true, true);
     bullet->addComponent<Projectile>(damage, true);
     return bullet;
@@ -129,13 +130,13 @@ Entity* ShooterLevel::spawnEnemyBullet(glm::vec2 position, glm::vec2 velocity) {
     auto* bullet = createEntity();
     bullet->transform->setPosition(position);
     addSprite(bullet, Tex::EnemyBullet, {pxToMeters(16) * 1.3f, pxToMeters(16) * 1.3f}, getAnim(Tex::EnemyBullet, 8, 1, 14.0f));
-    addBody(bullet, RigidBody2D::BodyType::Dynamic, {0.4f, 0.4f}, Layer::EnemyProjectile, Layer::Player,
+    addBodyWithBox(bullet, RigidBody2D::BodyType::Dynamic, {0.4f, 0.4f}, Layer::EnemyProjectile, Layer::Player,
             velocity, true);
     bullet->addComponent<Projectile>(Tuning::EnemyBulletDamage, false);
     return bullet;
 }
 
-Entity* ShooterLevel::spawnEnemy(EnemyKind kind, glm::vec2 position, float phase) {
+Entity* ShooterLevel::spawnEnemy(EnemyKind kind, glm::vec2 position, float direction) {
     auto* enemy = createEntity();
     enemy->transform->setPosition(position);
 
@@ -147,21 +148,21 @@ Entity* ShooterLevel::spawnEnemy(EnemyKind kind, glm::vec2 position, float phase
         case EnemyKind::Rusher:
             halfSize = {pxToMeters(64), pxToMeters(32)};
             hp = Tuning::RusherHP;
-            addSprite(enemy, Tex::Rusher, halfSize, getAnim(Tex::Rusher, 4, 6, 16.0f));
+            addSprite(enemy, Tex::Rusher, halfSize, getAnim(Tex::Rusher, 4, 6, 16.0f))->setFlipY(direction > 0.0f);
             break;
         case EnemyKind::Loner: {
             halfSize = {pxToMeters(64), pxToMeters(64)};
             hp = Tuning::LonerHP;
-            addSprite(enemy, Tex::Loner, halfSize, getAnim(Tex::Loner, 4, 4, 10.0f));
+            addSprite(enemy, Tex::Loner, halfSize, getAnim(Tex::Loner, 4, 4, 10.0f))->setFlipX(direction < 0.0f);
             hitHalfScale = 0.6f;
             break;
         }
     }
 
     auto* health = enemy->addComponent<Health>(hp);
-    addBody(enemy, RigidBody2D::BodyType::Dynamic, halfSize * (hitHalfScale * 0.5f), Layer::Enemy,
+    addBodyWithBox(enemy, RigidBody2D::BodyType::Dynamic, halfSize * (hitHalfScale * 0.5f), Layer::Enemy,
         Layer::Player | Layer::PlayerProjectile);
-    enemy->addComponent<Enemy>(kind, phase);
+    enemy->addComponent<Enemy>(kind, direction);
 
     health->OnDeath.bind([this, enemy, kind] {
         onEnemyKilled(enemy, kind);
@@ -170,21 +171,19 @@ Entity* ShooterLevel::spawnEnemy(EnemyKind kind, glm::vec2 position, float phase
 }
 
 
-Entity* ShooterLevel::spawnExplosion(glm::vec2 position, ExplosionSize size) {
-    auto* explosion = createEntity();
-    explosion->transform->setPosition(position);
-
-    const char* tex = Tex::Explode32;
-    float pixels = 32.0f;
-    switch (size) {
-        case ExplosionSize::Small:  tex = Tex::Explode16; pixels = 16.0f; break;
-        case ExplosionSize::Medium: tex = Tex::Explode32; pixels = 32.0f; break;
-        case ExplosionSize::Large:  tex = Tex::Explode64; pixels = 64.0f; break;
-    }
+void ShooterLevel::spawnExplosion(glm::vec2 position) {
+    constexpr float pixels = 64.0f;
     const float fps = 24.0f;
-    addSprite(explosion, tex, {pxToMeters(pixels), pxToMeters(pixels)}, getAnim(tex, 5, 2, fps, false));
-    explosion->addComponent<Lifetime>(10.0f / fps);
-    return explosion;
+    const auto animation = getAnim(Tex::Explode64, 5, 2, fps, false);
+    if (!m_explosion || !m_explosion->isAlive()) {
+        m_explosion = createEntity();
+        addSprite(m_explosion, Tex::Explode64, {pxToMeters(pixels), pxToMeters(pixels)}, animation);
+        m_explosion->getComponent<Animator>()->pause();
+    }
+
+    m_explosion->transform->setPosition(position);
+    m_explosion->transform->setScale({pxToMeters(pixels), pxToMeters(pixels)});
+    m_explosion->getComponent<Animator>()->play(animation, true);
 }
 
 void ShooterLevel::onPlayerDied() {
@@ -192,7 +191,7 @@ void ShooterLevel::onPlayerDied() {
     const glm::vec2 pos = m_player->transform->getPosition();
     m_player->destroy();
 
-    spawnExplosion(pos, ExplosionSize::Large);
+    spawnExplosion(pos);
 
     --m_lives;
     if (m_lives > 0) {
@@ -209,25 +208,14 @@ void ShooterLevel::onEnemyKilled(Entity* enemy, EnemyKind kind) {
     const glm::vec2 pos = enemy->transform->getPosition();
     enemy->destroy();
 
-    int points = Tuning::DroneScore;
-    ExplosionSize size = ExplosionSize::Medium;
-    float dropChance = 0.08f;
+    int points = 0;
     switch (kind) {
-        case EnemyKind::Rusher: points = Tuning::RusherScore; size = ExplosionSize::Medium; dropChance = 0.12f; break;
-        case EnemyKind::Loner:  points = Tuning::LonerScore;  size = ExplosionSize::Large;  dropChance = 0.55f; break;
+        case EnemyKind::Rusher: points = Tuning::RusherScore; break;
+        case EnemyKind::Loner:  points = Tuning::LonerScore; break;
     }
     addScore(points);
 
-    spawnExplosion(pos, size);
-}
-
-
-float ShooterLevel::randomRange(float a, float b) {
-    return std::uniform_real_distribution<float>(a, b)(m_rng);
-}
-
-bool ShooterLevel::chance(float probability) {
-    return randomRange(0.0f, 1.0f) < probability;
+    spawnExplosion(pos);
 }
 
 // Waves / game flow
@@ -259,30 +247,39 @@ void ShooterLevel::runNextPattern() {
     const float edge = bounds.halfW - (bounds.halfW / 2);
 
     // Randomly choose between the two enemies
-    switch (std::uniform_int_distribution<int>(0, 1)(m_rng)) {
+    switch (std::uniform_int_distribution(0, 1)(Math::RandomGenerator)) {
         case 0: {
-            // Rushers dive at random columns
+            // Rushers enter from either vertical edge.
             const int count = std::min(2 + (m_difficulty * 2) / 6, 5);
             for (int i = 0; i < count; ++i) {
-                const float x = randomRange(-edge * 2.0f, edge * 2.0f);
-                schedule(0.5f * static_cast<float>(i), [x, spawnY](ShooterLevel& l) {
-                    l.spawnEnemy(EnemyKind::Rusher, {x, spawnY});
+                const float x = Math::RandomRange(-edge * 2.0f, edge * 2.0f);
+                const bool fromTop = std::uniform_int_distribution(0, 1)(Math::RandomGenerator) == 0;
+                const float y = fromTop ? spawnY : -spawnY;
+                const float direction = fromTop ? -1.0f : 1.0f;
+                schedule(0.5f * static_cast<float>(i), [x, y, direction](ShooterLevel& l) {
+                    l.spawnEnemy(EnemyKind::Rusher, {x, y}, direction);
                 });
             }
             break;
         }
-        case 1: {   // Loners, a pair once it gets harder
-            const float x = randomRange(-edge + 6.0f, edge - 6.0f);
-            spawnEnemy(EnemyKind::Loner, {x, spawnY});
-            if (m_difficulty > 8) spawnEnemy(EnemyKind::Loner, {-x, spawnY}, 1.0f);
+        case 1: {
+            // Loners cross horizontally, with pairs approaching from opposite sides.
+            const float y = Math::RandomRange(-bounds.halfH * 0.3f, bounds.halfH * 0.5f);
+            const float direction = std::uniform_int_distribution(0, 1)(Math::RandomGenerator) == 0 ? 1.0f : -1.0f;
+            const float x = direction > 0.0f ? -bounds.halfW - 4.0f : bounds.halfW + 4.0f;
+            spawnEnemy(EnemyKind::Loner, {x, y}, direction);
+            if (m_difficulty > 8) {
+                spawnEnemy(EnemyKind::Loner, {-x, y}, -direction);
+            }
             break;
         }
         default:
         break;
     }
 
-    ++m_difficulty;
-    m_spawnTimer = std::max(1.8f, 4.5f - 0.15f * static_cast<float>(m_difficulty));
+    m_difficulty = std::clamp(m_difficulty + 1, Tuning::MinDifficulty, Tuning::MaxDifficulty);
+    m_spawnTimer = std::clamp(Tuning::MaxSpawnTimer - 0.15f * static_cast<float>(m_difficulty),
+                              Tuning::MinSpawnTimer, Tuning::MaxSpawnTimer);
 }
 
 void ShooterLevel::restart() {
@@ -296,12 +293,8 @@ void ShooterLevel::restart() {
 
     m_score = 0;
     m_lives = Tuning::StartingLives;
-    m_difficulty = 0;
-    m_patternIndex = 0;
-    m_spawnTimer = 2.0f;
+    m_difficulty = Tuning::MinDifficulty;
+    m_spawnTimer = Tuning::MaxSpawnTimer;
     m_phase = Phase::Playing;
     spawnPlayer(true);
-}
-
-void ShooterLevel::updateHud() {
 }

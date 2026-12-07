@@ -48,7 +48,7 @@ void ShooterCharacter::onBegin(const Level &level) {
 
     // Kinematic body that we steer with velocity. Hitbox is smaller than the sprite, like in the arcade original.
     // The transform position was set by ShooterLevel::spawnPlayer before this component was added.
-    m_rigidBody = addBody(m_owner, RigidBody2D::BodyType::Kinematic, {0.9f, 1.2f}, Layer::Player,
+    m_rigidBody = addBodyWithBox(m_owner, RigidBody2D::BodyType::Kinematic, {0.9f, 1.2f}, Layer::Player,
                       Layer::World | Layer::Enemy | Layer::EnemyProjectile | Layer::Default,
                       {0.0f, 0.0f}, false, true);
 
@@ -90,9 +90,9 @@ void ShooterCharacter::fixedUpdate(float deltaTime) {
     if (!LowFramesAreLeft) frame = 6 - frame;
     setBankFrame(std::clamp(frame, 0, 6));
 
-    // Hold to fire. Polling the held state (instead of "was pressed this frame") is safe in the fixed update.
     m_fireCooldown -= deltaTime;
-    const bool wantsFire = input.isKeyDown(Key::Space) || input.isKeyDown(Key::J) || input.isKeyDown(Key::LeftCtrl);
+    // TODO: Add gamepad input
+    const bool wantsFire = input.isKeyDown(Key::Space) ;
     if (wantsFire && m_fireCooldown <= 0.0f) {
         fire();
         m_fireCooldown = Tuning::PlayerFireInterval;

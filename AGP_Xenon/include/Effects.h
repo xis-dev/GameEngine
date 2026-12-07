@@ -10,7 +10,7 @@ namespace AGPEngine {
     class SpriteRenderer;
 }
 
-// Removes its entity after `seconds` (explosions)
+// Removes its entity after `seconds`.
 class Lifetime : public AGPEngine::Component {
 public:
     explicit Lifetime(float seconds) : m_left(seconds) {}

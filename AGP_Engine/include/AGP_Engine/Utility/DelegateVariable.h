@@ -8,7 +8,7 @@ namespace AGPEngine {
     template<typename T>
     struct DelegateVariable {
         T value;
-        Delegate<const T&> delegate{};
+        SingleCastDelegate<const T&> delegate{};
 
         void changeValue(const T& val) {
             value = val;

@@ -13,7 +13,7 @@ namespace AGPEngine {
     class SpriteRenderer;
 }
 
-// The player's ship: movement (WASD / arrow keys), banking animation and shooting (Space / J / Left Ctrl, hold to fire).
+// The player's ship: movement (WASD / arrow keys), banking animation and shooting (Space, hold to fire).
 class ShooterCharacter: public AGPEngine::Component {
 public:
     void onBegin(const AGPEngine::Level &level) override;

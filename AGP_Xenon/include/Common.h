@@ -1,6 +1,5 @@
 #pragma once
 
-// Shared helpers + tuning values for the Game code.
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -19,6 +18,7 @@
 #include "AGP_Engine/Physics/CollisionLayer.h"
 #include "AGP_Engine/Physics/PhysicsWorld2D.h"
 
+// Shared helpers + tuning values for the Game code.
 namespace AGP_Xenon {
 
     // Scale that shows an N pixel sprite 1:1 (also the matching collider half extent)
@@ -37,8 +37,6 @@ namespace AGP_Xenon {
         inline constexpr const char* Drone        = "drone";
         inline constexpr const char* Rusher       = "rusher";
         inline constexpr const char* Loner       = "lonerA";
-        inline constexpr const char* Explode16    = "explode16";
-        inline constexpr const char* Explode32    = "explode32";
         inline constexpr const char* Explode64    = "explode64";
         inline constexpr const char* PUWeapon     = "puWeapon";
         inline constexpr const char* PUShield     = "puShield";
@@ -49,36 +47,34 @@ namespace AGP_Xenon {
         inline constexpr const char* Font         = "font8x8";
     }
 
-    // Everything you will want to tweak while playtesting lives here.
     namespace Tuning {
         // Player
         inline constexpr float PlayerHP            = 100.0f;
         inline constexpr float PlayerSpeed         = 30.0f;   // world units / second
-        inline constexpr float PlayerFireInterval  = 0.14f;   // seconds between volleys
+        inline constexpr float PlayerFireInterval  = 0.14f;
         inline constexpr float PlayerBulletSpeed   = 62.0f;
         inline constexpr float PlayerBulletDamage  = 10.0f;
         inline constexpr int   PlayerMaxWeapon     = 4;
         inline constexpr int   StartingLives       = 3;
         inline constexpr float RespawnDelay        = 1.5f;
         inline constexpr float RespawnInvuln       = 2.5f;
-        inline constexpr float InvulnPickupTime    = 6.0f;
         inline constexpr float GameOverDelay       = 4.0f;
         // Enemies
-        inline constexpr float DroneHP             = 20.0f;
         inline constexpr float RusherHP            = 30.0f;
+        inline constexpr float RusherSpeed         = 20.0f;
         inline constexpr float LonerHP             = 80.0f;
+        inline constexpr float LonerSpeed          = 8.0f;
         inline constexpr float EnemyBulletSpeed    = 20.0f;
         inline constexpr float EnemyBulletDamage   = 10.0f;
         inline constexpr float RamDamageToPlayer   = 25.0f;
         inline constexpr float RamDamageToEnemy    = 40.0f;
         inline constexpr float RamInvuln           = 1.0f;    // i-frames after a collision with an enemy
-        inline constexpr int   DroneScore          = 100;
         inline constexpr int   RusherScore         = 150;
         inline constexpr int   LonerScore          = 300;
-        // Pickups
-        inline constexpr float ShieldHeal          = 50.0f;
-        inline constexpr int   ScorePickupValue    = 500;
-        inline constexpr float PickupFallSpeed     = 6.0f;
+        inline constexpr int   MinDifficulty       = 0;
+        inline constexpr int   MaxDifficulty       = 18;
+        inline constexpr float MinSpawnTimer       = 1.8f;
+        inline constexpr float MaxSpawnTimer       = 4.5f;
         // Background
         inline constexpr float BackgroundScroll    = 0.06f;   // uv units / second
     }
@@ -131,11 +127,8 @@ namespace AGP_Xenon {
         return sr;
     }
 
-    // Rigid body + box collider with the flags the gameplay needs (top-down shooter => no gravity, no spin).
-    // IMPORTANT: set the entity's Transform position BEFORE calling this, the body is created at that position.
-    // Box2D never makes contacts between two kinematic bodies, so enemies/bullets/pickups are Dynamic and only
-    // the player is Kinematic.
-    inline AGPEngine::RigidBody2D* addBody(AGPEngine::Entity* e, AGPEngine::RigidBody2D::BodyType type,
+    // Helper function to add a rigid body and box collider to entity
+    inline AGPEngine::RigidBody2D* addBodyWithBox(AGPEngine::Entity* e, AGPEngine::RigidBody2D::BodyType type,
                                        glm::vec2 halfExtents, Layer layer,
                                        AGPEngine::CollisionLayerMask collidesWith,
                                        glm::vec2 velocity = {0.0f, 0.0f}, bool bullet = false,

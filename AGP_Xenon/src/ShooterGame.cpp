@@ -35,8 +35,6 @@ void ShooterGame::setup(AGPEngine::Engine& engine) {
     sprite(AGP_Xenon::Tex::Drone,        "drone.bmp");
     sprite(AGP_Xenon::Tex::Rusher,       "rusher.bmp");
     sprite(AGP_Xenon::Tex::Loner,       "LonerA.bmp");
-    sprite(AGP_Xenon::Tex::Explode16,    "explode16.bmp");
-    sprite(AGP_Xenon::Tex::Explode32,    "explode32.bmp");
     sprite(AGP_Xenon::Tex::Explode64,    "explode64.bmp");
     sprite(AGP_Xenon::Tex::PUWeapon,     "PUWeapon.bmp");
     sprite(AGP_Xenon::Tex::PUShield,     "PUShield.bmp");
