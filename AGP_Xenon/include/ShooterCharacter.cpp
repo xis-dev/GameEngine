@@ -104,28 +104,10 @@ void ShooterCharacter::fire() {
     const glm::vec2 pos = m_owner->transform->getPosition();
     const float speed = Tuning::PlayerBulletSpeed;
 
-    // (offset from the ship, velocity)
-    std::vector<std::pair<glm::vec2, glm::vec2>> shots;
-    switch (m_weaponLevel) {
-        case 1:
-            shots = {{{0.0f, 4.0f}, {0.0f, speed}}};
-            break;
-        case 2:
-            shots = {{{-1.6f, 3.0f}, {0.0f, speed}}, {{1.6f, 3.0f}, {0.0f, speed}}};
-            break;
-        case 3:
-            shots = {{{0.0f, 4.0f}, {0.0f, speed}},
-                     {{-1.8f, 3.0f}, {-9.0f, speed - 4.0f}}, {{1.8f, 3.0f}, {9.0f, speed - 4.0f}}};
-            break;
-        default:
-            shots = {{{-1.2f, 4.0f}, {0.0f, speed}}, {{1.2f, 4.0f}, {0.0f, speed}},
-                     {{-2.6f, 2.5f}, {-11.0f, speed - 6.0f}}, {{2.6f, 2.5f}, {11.0f, speed - 6.0f}}};
-            break;
-    }
+    // (offset from the ship and velocity)
+    std::pair<glm::vec2, glm::vec2> shot = {{0.0f, 4.0f}, {0.0f, speed}};
 
-    for (const auto& [offset, velocity] : shots) {
-        level->spawnPlayerBullet(pos + offset, velocity, Tuning::PlayerBulletDamage);
-    }
+    level->spawnPlayerBullet(pos + shot.first, shot.second, Tuning::PlayerBulletDamage);
 }
 
 void ShooterCharacter::setBankFrame(int frame) {
