@@ -5,7 +5,7 @@
 #include <string>
 #include <utility>
 
-#include "AGP_Engine/Graphics/GLContext.h"
+#include "../../../src/Graphics/OpenGL/GLContext.h"
 #include "AGP_Engine/Utility/Delegate.h"
 #include "AGP_Engine/Utility/Utility.h"
 

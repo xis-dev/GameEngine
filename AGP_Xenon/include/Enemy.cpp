@@ -12,7 +12,7 @@
 
 #include "Combat.h"
 #include "ShooterLevel.h"
-#include "XenonCommon.h"
+#include "Common.h"
 
 using namespace AGPEngine;
 
@@ -29,32 +29,19 @@ void Enemy::fixedUpdate(float deltaTime) {
 
     m_time += deltaTime;
     const glm::vec2 pos = m_owner->transform->getPosition();
-    const auto& bounds = Xenon::worldBounds();
+    const auto& bounds = AGP_Xenon::worldBounds();
     auto* level = ShooterLevel::Get();
     const Entity* player = level ? level->player() : nullptr;
 
     glm::vec2 velocity{0.0f};
 
     switch (m_kind) {
-        case EnemyKind::Drone: {
-            // Velocity is the derivative of x(t) = x0 + A * (sin(w t + phase) - sin(phase)) so the drone starts at
-            // the x it was spawned at and then snakes around it.
-            constexpr float amplitude = 14.0f;
-            constexpr float omega = 1.6f;
-            velocity.x = amplitude * omega * std::cos(omega * m_time + m_phase);
-            velocity.y = -9.0f;
-            break;
-        }
         case EnemyKind::Rusher: {
             velocity.y = -26.0f;
-            // // Only steer while still above the player, otherwise it would curve back up the screen
-            // if (player && pos.y > player->transform->getPosition().y + 8.0f) {
-            //     const float dx = player->transform->getPosition().x - pos.x;
-            //     velocity.x = std::clamp(dx * 1.5f, -10.0f, 10.0f);
-            // }
             break;
         }
         case EnemyKind::Loner: {
+            // TODO: Loner should just move horizontally
             const float hoverY = bounds.halfH * 0.45f;
             if (!m_hovering && pos.y <= hoverY) m_hovering = true;
 
@@ -80,11 +67,11 @@ void Enemy::fixedUpdate(float deltaTime) {
 
     // Left the screen without being shot: remove silently (no score, no explosion)
     if (level && (pos.y < -bounds.halfH - 8.0f || std::abs(pos.x) > bounds.halfW + 14.0f)) {
-        level->kill(m_owner);
+        level->destroyEntity(m_owner);
     }
 }
 
-void Enemy::fireAtPlayer() {
+void Enemy::fireAtPlayer() const {
     auto* level = ShooterLevel::Get();
     if (!level) return;
 
@@ -94,13 +81,12 @@ void Enemy::fireAtPlayer() {
         const glm::vec2 toPlayer = player->transform->getPosition() - pos;
         if (glm::length(toPlayer) > 0.001f) direction = glm::normalize(toPlayer);
     }
-    const glm::vec2 velocity = direction * Xenon::Tuning::EnemyBulletSpeed;
+    const glm::vec2 velocity = direction * AGP_Xenon::Tuning::EnemyBulletSpeed;
 
-    // Never create entities directly from component updates, the level is iterating its entity list.
-    level->queue([pos, velocity](ShooterLevel& l) { l.spawnEnemyBullet(pos, velocity); });
+    level->spawnEnemyBullet(pos, velocity);
 }
 
 void Enemy::onContactBegin(RigidBody2D* other) {
     Component::onContactBegin(other);
-    Xenon::Combat::dispatch(m_owner, other);
+    AGP_Xenon::Combat::dispatch(m_owner, other);
 }

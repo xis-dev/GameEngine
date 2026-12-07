@@ -56,6 +56,7 @@ namespace AGPEngine {
         float m_aspect{1.0f};
         int m_pixelWidth{1};
         int m_pixelHeight{1};
+        // Viewport pivot pixels
         int m_pixelPivotX{};
         int m_pixelPivotY{};
     };

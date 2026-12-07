@@ -1,4 +1,4 @@
-#include "Graphics/Primitives/GLQuadMesh.h"
+#include "GLQuadMesh.h"
 
 #include <iostream>
 

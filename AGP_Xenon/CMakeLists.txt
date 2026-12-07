@@ -11,19 +11,13 @@ add_executable(AGP_Xenon
         include/Health.h
         src/Projectile.cpp
         include/Projectile.h
-        src/Pickup.cpp
-        include/Pickup.h
         include/Combat.h
         src/Effects.cpp
         include/Effects.h
-        src/BitmapText.cpp
-        include/BitmapText.h
-        include/XenonCommon.h
+        include/Common.h
         src/Projectile.cpp
-        src/Pickup.cpp
         src/Combat.cpp
         src/Effects.cpp
-        src/BitmapText.cpp
         include/ShooterGame.h
         src/ShooterGame.cpp
 )

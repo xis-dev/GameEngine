@@ -9,7 +9,6 @@
 
 #include "AGP_Engine/Utility/Utility.h"
 #include "Core/ECS/Components/SpriteRenderer.h"
-#include "Graphics/Primitives/Quad.h"
 
 #include <format>
 #include <algorithm>

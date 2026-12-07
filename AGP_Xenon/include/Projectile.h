@@ -19,7 +19,7 @@ class Projectile : public AGPEngine::Component {
 
 
 public:
-    Projectile(float damage, bool fromPlayer, bool pierce = false) : damage(damage), fromPlayer(fromPlayer), pierce(pierce) {}
+    Projectile(float damage, bool fromPlayer) : damage(damage), fromPlayer(fromPlayer){}
 
     void fixedUpdate(float deltaTime) override;
     void onSensorTouchBegin(AGPEngine::RigidBody2D *other) override;
@@ -27,6 +27,4 @@ public:
 
     float damage{10.0f};
     bool fromPlayer{true};
-    // A piercing bullet is not destroyed by the thing it hits
-    bool pierce{false};
 };

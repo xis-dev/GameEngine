@@ -100,6 +100,7 @@ namespace AGPEngine {
             return nullptr;
         }
 
+        // TODO: Ideally would use bitmask
         template <typename C>
         requires std::derived_from<C, Component>
         bool hasComponent() const {

@@ -31,9 +31,6 @@ namespace AGPEngine {
 
         void begin();
 
-        // Anything to be done prior to running the level, can be used to create resources as they cannot be loaded in during runtime
-        virtual void preBeginGame(){}
-
         virtual void onGameBegin() {}
 
         //virtual void updateBegin();
@@ -47,16 +44,9 @@ namespace AGPEngine {
 
         virtual void onUpdate(float deltaTime) {}
 
-       virtual void fixedUpdate(float fixedTime) {
-            m_physicsWorld->fixedUpdate(*this, fixedTime);
-            for (const auto& ent: m_entities) {
-                ent->fixedUpdate(fixedTime);
-            }
-            onFixedUpdate(fixedTime);
-        }
+       virtual void fixedUpdate(float fixedTime);
 
-        virtual void onFixedUpdate(float fixedTime) {
-        }
+        virtual void onFixedUpdate(float fixedTime) {}
 
         // TODO: Consider if this should be overridable or not, its mainly to actually remove entities that are to be destroyed
         void updateEnd();
@@ -78,5 +68,7 @@ namespace AGPEngine {
         std::unique_ptr<PhysicsWorld2D> m_physicsWorld{nullptr};
 
         bool m_begun{false};
+
+        void createStagedEntities();
     };
 }

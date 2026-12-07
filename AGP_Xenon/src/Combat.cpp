@@ -9,15 +9,14 @@
 
 #include "include/Enemy.h"
 #include "include/Health.h"
-#include "include/Pickup.h"
 #include "include/Projectile.h"
 #include "include/ShooterCharacter.h"
 #include "include/ShooterLevel.h"
-#include "include/XenonCommon.h"
+#include "include/Common.h"
 
 using namespace AGPEngine;
 
-namespace Xenon::Combat {
+namespace AGP_Xenon::Combat {
     namespace {
 
         void projectileHit(Entity* projectileEnt, Entity* target) {
@@ -30,11 +29,9 @@ namespace Xenon::Combat {
             if (!validTarget) return;
 
             health->takeDamage(projectile->damage);
-            if (!projectile->pierce) {
-                if (auto* level = ShooterLevel::Get()) level->kill(projectileEnt);
-            }
         }
 
+        // Ram between an enemy and player
         void ram(Entity* enemyEnt, Entity* playerEnt) {
             auto* playerHealth = playerEnt->getComponent<Health>();
             auto* enemyHealth = enemyEnt->getComponent<Health>();
@@ -46,23 +43,12 @@ namespace Xenon::Combat {
             }
         }
 
-        void collect(Entity* pickupEnt, Entity* playerEnt) {
-            auto* pickup = pickupEnt->getComponent<Pickup>();
-            auto* ship = playerEnt->getComponent<ShooterCharacter>();
-            auto* level = ShooterLevel::Get();
-            if (!pickup || !ship || !level) return;
-
-            level->collectPickup(pickup->type, *ship);
-            level->kill(pickupEnt);
-        }
-
         void resolve(Entity* a, Entity* b) {
             if (a->hasComponent<Projectile>()) {
                 projectileHit(a, b);
-            } else if (a->hasComponent<Enemy>() && b->hasComponent<ShooterCharacter>()) {
+            }
+            else if (a->hasComponent<Enemy>() && b->hasComponent<ShooterCharacter>()) {
                 ram(a, b);
-            } else if (a->hasComponent<Pickup>() && b->hasComponent<ShooterCharacter>()) {
-                collect(a, b);
             }
         }
     }

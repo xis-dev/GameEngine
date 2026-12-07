@@ -1,13 +1,6 @@
 #pragma once
 
-// Shared helpers + tuning values for the Xenon game code.
-//
-// World units cheat sheet (derived from how Camera2D / the quad mesh work today):
-//   * the quad mesh is 1x1 units, so Transform scale == the full sprite size in world units
-//   * the camera shows (windowPixels / 16) units in total => 16 pixels per world unit
-//   * so px(N) below gives the Transform scale that shows an N pixel sprite 1:1. Colliders take HALF extents,
-//     so a collider that covers that sprite exactly is px(N) / 2.
-
+// Shared helpers + tuning values for the Game code.
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -23,17 +16,16 @@
 #include "AGP_Engine/Core/ECS/Components/Animator.h"
 #include "AGP_Engine/Core/ECS/Components/RigidBody2D.h"
 #include "AGP_Engine/Core/ECS/Components/SpriteRenderer.h"
-#include "AGP_Engine/Physics/BoxCollisionShape2D.h"
 #include "AGP_Engine/Physics/CollisionLayer.h"
 #include "AGP_Engine/Physics/PhysicsWorld2D.h"
 
-namespace Xenon {
+namespace AGP_Xenon {
 
     // Scale that shows an N pixel sprite 1:1 (also the matching collider half extent)
-    inline constexpr float px(float pixels) { return AGPEngine::PhysicsWorld2D::Units::toMeters(pixels); }
+    constexpr float pxToMeters(float pixels) { return AGPEngine::PhysicsWorld2D::Units::toMeters(pixels); }
 
     // Visible area is x in [-halfW, halfW], y in [-halfH, halfH]. Filled in by ShooterLevel::onGameBegin.
-    struct Bounds { float halfW{32.0f}; float halfH{32.0f}; };
+    struct Bounds { float halfW{1.0f}; float halfH{1.0f}; };
     inline Bounds& worldBounds() { static Bounds b; return b; }
 
     // Names the textures are registered under in createGame() (main.cpp)
@@ -44,9 +36,7 @@ namespace Xenon {
         inline constexpr const char* EnemyBullet  = "enemyBullet";
         inline constexpr const char* Drone        = "drone";
         inline constexpr const char* Rusher       = "rusher";
-        inline constexpr const char* LonerA       = "lonerA";
-        inline constexpr const char* LonerB       = "lonerB";
-        inline constexpr const char* LonerC       = "lonerC";
+        inline constexpr const char* Loner       = "lonerA";
         inline constexpr const char* Explode16    = "explode16";
         inline constexpr const char* Explode32    = "explode32";
         inline constexpr const char* Explode64    = "explode64";
@@ -128,7 +118,7 @@ namespace Xenon {
         return anim;
     }
 
-    // Sprite + optional animation. `halfSize` is the Transform scale, see px().
+    // Helper function to add a sprite renderer and anim to entity, halfSize is transform scale
     inline AGPEngine::SpriteRenderer* addSprite(AGPEngine::Entity* e, const std::string& texture, glm::vec2 halfSize,
                                                 const std::shared_ptr<const AGPEngine::Animation>& anim = nullptr) {
         e->transform->setScale(halfSize);
@@ -161,14 +151,12 @@ namespace Xenon {
         auto* body = e->addComponent<AGPEngine::RigidBody2D>(settings);
         body->setCollisionShape<AGPEngine::BoxCollisionShape2D>(halfExtents.x, halfExtents.y);
 
-        // Filtering + contact events live on RigidBody2D::CollisionSettings, not on the shape.
         AGPEngine::RigidBody2D::CollisionSettings cs{};
         cs.collisionFilter.layer        = layer;
         cs.collisionFilter.collidesWith = collidesWith;
         cs.isSensor                     = sensor;
-        // Box2D requires sensor events enabled on both shapes in an overlap pair.
+        // Box2d needs overlap events on both shapes
         cs.enableSensorEvents           = true;
-        // Off by default, without this onContactBegin never fires
         cs.enableContactEvents          = true;
         body->changeCollisionSettings(cs);
 

@@ -13,12 +13,12 @@
 #include "include/Health.h"
 #include "include/Projectile.h"
 #include "include/ShooterCharacter.h"
-#include "include/XenonCommon.h"
+#include "include/Common.h"
 
 using namespace AGPEngine;
-using namespace Xenon;
+using namespace AGP_Xenon;
 
-ShooterLevel* ShooterLevel::s_instance = nullptr;
+ShooterLevel* ShooterLevel::Instance = nullptr;
 
 ShooterLevel::ShooterLevel() {
     // Top down shooter: nothing falls. (Default Box2D gravity is (0, -10).)
@@ -27,16 +27,12 @@ ShooterLevel::ShooterLevel() {
 }
 
 ShooterLevel::~ShooterLevel() {
-    if (s_instance == this) s_instance = nullptr;
+    if (Instance == this) Instance = nullptr;
 }
-
-// ============================================================================
-// Setup
-// ============================================================================
 
 void ShooterLevel::onGameBegin() {
     Level::onGameBegin();
-    s_instance = this;
+    Instance = this;
 
     auto winSize = Engine::GetWindow()->getSize();
     auto& bounds = worldBounds();
@@ -51,14 +47,11 @@ void ShooterLevel::onGameBegin() {
     sR->setZLayer(15);
     background->addComponent<ScrollingBackground>(Tuning::BackgroundScroll);
 
-    // HUD. Created before any gameplay entity, so it is drawn first (see "draw order" note in the README).
-    const float top = bounds.halfH - 1.5f;
-
     m_score = 0;
     m_lives = Tuning::StartingLives;
     spawnPlayer(false);
 
-    std::cout << "Xenon: WASD / arrows to move, hold SPACE (or J / Left Ctrl) to shoot.\n";
+    std::cout << "Xenon: WASD / arrows to move, hold SPACE to shoot.\n";
 }
 
 void ShooterLevel::onUpdate(float deltaTime) {
@@ -70,20 +63,17 @@ void ShooterLevel::fixedUpdate(float deltaTime) {
     Level::fixedUpdate(deltaTime);
 
     // Nothing is iterating the entity list from here on, so spawning is safe
-    director(deltaTime);
-    flushQueue(deltaTime);
+    gameDirector(deltaTime);
+    flushSchedule(deltaTime);
     updateHud();
 }
 
-void ShooterLevel::queue(std::function<void(ShooterLevel&)> action) {
-    m_queue.push_back(std::move(action));
-}
 
 void ShooterLevel::schedule(float delaySeconds, std::function<void(ShooterLevel&)> action) {
     m_scheduled.push_back({delaySeconds, std::move(action)});
 }
 
-void ShooterLevel::flushQueue(float deltaTime) {
+void ShooterLevel::flushSchedule(float deltaTime) {
     // Scheduled actions that came due
     std::vector<std::function<void(ShooterLevel&)>> due;
     for (auto& s : m_scheduled) {
@@ -97,6 +87,7 @@ void ShooterLevel::flushQueue(float deltaTime) {
             ++it;
         }
     }
+
     for (auto& action : due) m_queue.push_back(std::move(action));
 
     // Actions may queue more actions, so swap out the list before running it
@@ -107,14 +98,6 @@ void ShooterLevel::flushQueue(float deltaTime) {
     }
 }
 
-void ShooterLevel::kill(Entity* entity) {
-    if (!entity || !entity->isAlive()) return;
-    if (entity == m_player) m_player = nullptr;
-    // The body stays in the Box2D world until the entity is erased at the end of the frame, so take it out of the
-    // simulation right away or it could still hit things in the remaining fixed steps of this frame.
-    if (auto* body = entity->getComponent<RigidBody2D>()) body->disable();
-    destroyEntity(entity);
-}
 
 // ============================================================================
 // Factories
@@ -135,7 +118,7 @@ Entity* ShooterLevel::spawnPlayer(bool invulnerable) {
 Entity* ShooterLevel::spawnPlayerBullet(glm::vec2 position, glm::vec2 velocity, float damage) {
     auto* bullet = createEntity();
     bullet->transform->setPosition(position);
-    addSprite(bullet, Tex::PlayerBullet, {px(16), px(32)});
+    addSprite(bullet, Tex::PlayerBullet, {pxToMeters(16), pxToMeters(32)});
     addBody(bullet, RigidBody2D::BodyType::Dynamic, {0.4f, 0.9f}, Layer::PlayerProjectile, Layer::Enemy,
             velocity, true, true);
     bullet->addComponent<Projectile>(damage, true);
@@ -145,7 +128,7 @@ Entity* ShooterLevel::spawnPlayerBullet(glm::vec2 position, glm::vec2 velocity, 
 Entity* ShooterLevel::spawnEnemyBullet(glm::vec2 position, glm::vec2 velocity) {
     auto* bullet = createEntity();
     bullet->transform->setPosition(position);
-    addSprite(bullet, Tex::EnemyBullet, {px(16) * 1.3f, px(16) * 1.3f}, getAnim(Tex::EnemyBullet, 8, 1, 14.0f));
+    addSprite(bullet, Tex::EnemyBullet, {pxToMeters(16) * 1.3f, pxToMeters(16) * 1.3f}, getAnim(Tex::EnemyBullet, 8, 1, 14.0f));
     addBody(bullet, RigidBody2D::BodyType::Dynamic, {0.4f, 0.4f}, Layer::EnemyProjectile, Layer::Player,
             velocity, true);
     bullet->addComponent<Projectile>(Tuning::EnemyBulletDamage, false);
@@ -161,22 +144,15 @@ Entity* ShooterLevel::spawnEnemy(EnemyKind kind, glm::vec2 position, float phase
     float hp = 1.0f;
 
     switch (kind) {
-        case EnemyKind::Drone:
-            halfSize = {px(32), px(32)};
-            hp = Tuning::DroneHP;
-            addSprite(enemy, Tex::Drone, halfSize, getAnim(Tex::Drone, 8, 2, 14.0f));
-            break;
         case EnemyKind::Rusher:
-            halfSize = {px(64), px(32)};
+            halfSize = {pxToMeters(64), pxToMeters(32)};
             hp = Tuning::RusherHP;
             addSprite(enemy, Tex::Rusher, halfSize, getAnim(Tex::Rusher, 4, 6, 16.0f));
             break;
         case EnemyKind::Loner: {
-            halfSize = {px(64), px(64)};
+            halfSize = {pxToMeters(64), pxToMeters(64)};
             hp = Tuning::LonerHP;
-            const char* textures[] = {Tex::LonerA, Tex::LonerB, Tex::LonerC};
-            const char* tex = textures[std::uniform_int_distribution<int>(0, 2)(m_rng)];
-            addSprite(enemy, tex, halfSize, getAnim(tex, 4, 4, 10.0f));
+            addSprite(enemy, Tex::Loner, halfSize, getAnim(Tex::Loner, 4, 4, 10.0f));
             hitHalfScale = 0.6f;
             break;
         }
@@ -187,32 +163,12 @@ Entity* ShooterLevel::spawnEnemy(EnemyKind kind, glm::vec2 position, float phase
         Layer::Player | Layer::PlayerProjectile);
     enemy->addComponent<Enemy>(kind, phase);
 
-    health->onDeath = [this, enemy, kind] { onEnemyKilled(enemy, kind); };
+    health->OnDeath.bind([this, enemy, kind] {
+        onEnemyKilled(enemy, kind);
+    });
     return enemy;
 }
 
-Entity* ShooterLevel::spawnPickup(PickupType type, glm::vec2 position) {
-    auto* pickup = createEntity();
-    pickup->transform->setPosition(position);
-
-    const char* tex = Tex::PUScore;
-    switch (type) {
-        case PickupType::Weapon: tex = Tex::PUWeapon; break;
-        case PickupType::Shield: tex = Tex::PUShield; break;
-        case PickupType::Speed:  tex = Tex::PUSpeed;  break;
-        case PickupType::Life:   tex = Tex::PULife;   break;
-        case PickupType::Score:  tex = Tex::PUScore;  break;
-        case PickupType::Invuln: tex = Tex::PUInvuln; break;
-    }
-    // Everything is a 4x2 spinning orb except the (single image) life icon
-    addSprite(pickup, tex, {px(32), px(32)},
-              type == PickupType::Life ? nullptr : getAnim(tex, 4, 2, 8.0f));
-
-    addBody(pickup, RigidBody2D::BodyType::Dynamic, {0.8f, 0.8f}, Layer::Default, Layer::Player,
-            {0.0f, -Tuning::PickupFallSpeed});
-    pickup->addComponent<Pickup>(type);
-    return pickup;
-}
 
 Entity* ShooterLevel::spawnExplosion(glm::vec2 position, ExplosionSize size) {
     auto* explosion = createEntity();
@@ -226,21 +182,17 @@ Entity* ShooterLevel::spawnExplosion(glm::vec2 position, ExplosionSize size) {
         case ExplosionSize::Large:  tex = Tex::Explode64; pixels = 64.0f; break;
     }
     const float fps = 24.0f;
-    addSprite(explosion, tex, {px(pixels), px(pixels)}, getAnim(tex, 5, 2, fps, false));
+    addSprite(explosion, tex, {pxToMeters(pixels), pxToMeters(pixels)}, getAnim(tex, 5, 2, fps, false));
     explosion->addComponent<Lifetime>(10.0f / fps);
     return explosion;
 }
 
-// ============================================================================
-// Game events
-// ============================================================================
-
 void ShooterLevel::onPlayerDied() {
     if (!m_player) return;
     const glm::vec2 pos = m_player->transform->getPosition();
-    kill(m_player);   // also clears m_player
+    m_player->destroy();
 
-    queue([pos](ShooterLevel& l) { l.spawnExplosion(pos, ExplosionSize::Large); });
+    spawnExplosion(pos, ExplosionSize::Large);
 
     --m_lives;
     if (m_lives > 0) {
@@ -255,56 +207,20 @@ void ShooterLevel::onPlayerDied() {
 
 void ShooterLevel::onEnemyKilled(Entity* enemy, EnemyKind kind) {
     const glm::vec2 pos = enemy->transform->getPosition();
-    kill(enemy);
+    enemy->destroy();
 
     int points = Tuning::DroneScore;
     ExplosionSize size = ExplosionSize::Medium;
     float dropChance = 0.08f;
     switch (kind) {
-        case EnemyKind::Drone:  points = Tuning::DroneScore;  size = ExplosionSize::Medium; dropChance = 0.08f; break;
         case EnemyKind::Rusher: points = Tuning::RusherScore; size = ExplosionSize::Medium; dropChance = 0.12f; break;
         case EnemyKind::Loner:  points = Tuning::LonerScore;  size = ExplosionSize::Large;  dropChance = 0.55f; break;
     }
     addScore(points);
 
-    // Roll the dice now, spawn later (we are inside a collision callback)
-    const bool drop = chance(dropChance);
-    const PickupType type = randomPickupType();
-    queue([pos, size, drop, type](ShooterLevel& l) {
-        l.spawnExplosion(pos, size);
-        if (drop) l.spawnPickup(type, pos);
-    });
+    spawnExplosion(pos, size);
 }
 
-void ShooterLevel::collectPickup(PickupType type, ShooterCharacter& ship) {
-    switch (type) {
-        case PickupType::Weapon: ship.upgradeWeapon(); addScore(100); break;
-        case PickupType::Speed:  ship.addSpeed(); addScore(100); break;
-        case PickupType::Shield:
-            if (ship.health()) ship.health()->heal(Tuning::ShieldHeal);
-            addScore(100);
-            break;
-        case PickupType::Invuln:
-            if (ship.health()) ship.health()->setInvulnerable(Tuning::InvulnPickupTime);
-            addScore(100);
-            break;
-        case PickupType::Life: ++m_lives; addScore(250); break;
-        case PickupType::Score: addScore(Tuning::ScorePickupValue); break;
-    }
-}
-
-PickupType ShooterLevel::randomPickupType() {
-    // Weapon 6, Shield 6, Score 4, Speed 2, Invuln 2, Life 1
-    static constexpr PickupType table[] = {
-        PickupType::Weapon, PickupType::Weapon, PickupType::Weapon, PickupType::Weapon, PickupType::Weapon, PickupType::Weapon,
-        PickupType::Shield, PickupType::Shield, PickupType::Shield, PickupType::Shield, PickupType::Shield, PickupType::Shield,
-        PickupType::Score, PickupType::Score, PickupType::Score, PickupType::Score,
-        PickupType::Speed, PickupType::Speed,
-        PickupType::Invuln, PickupType::Invuln,
-        PickupType::Life,
-    };
-    return table[std::uniform_int_distribution<size_t>(0, std::size(table) - 1)(m_rng)];
-}
 
 float ShooterLevel::randomRange(float a, float b) {
     return std::uniform_real_distribution<float>(a, b)(m_rng);
@@ -314,11 +230,8 @@ bool ShooterLevel::chance(float probability) {
     return randomRange(0.0f, 1.0f) < probability;
 }
 
-// ============================================================================
 // Waves / game flow
-// ============================================================================
-
-void ShooterLevel::director(float deltaTime) {
+void ShooterLevel::gameDirector(float deltaTime) {
     switch (m_phase) {
         case Phase::Playing:
         case Phase::Respawning:
@@ -345,9 +258,10 @@ void ShooterLevel::runNextPattern() {
     const float spawnY = bounds.halfH + 4.0f;
     const float edge = bounds.halfW - (bounds.halfW / 2);
 
-    switch (m_patternIndex++ % 4) {
-        case 0:
-        case 1: {   // Rushers dive at random columns
+    // Randomly choose between the two enemies
+    switch (std::uniform_int_distribution<int>(0, 1)(m_rng)) {
+        case 0: {
+            // Rushers dive at random columns
             const int count = std::min(2 + (m_difficulty * 2) / 6, 5);
             for (int i = 0; i < count; ++i) {
                 const float x = randomRange(-edge * 2.0f, edge * 2.0f);
@@ -357,26 +271,14 @@ void ShooterLevel::runNextPattern() {
             }
             break;
         }
-        case 2: {   // Loners, a pair once it gets harder
+        case 1: {   // Loners, a pair once it gets harder
             const float x = randomRange(-edge + 6.0f, edge - 6.0f);
             spawnEnemy(EnemyKind::Loner, {x, spawnY});
             if (m_difficulty > 8) spawnEnemy(EnemyKind::Loner, {-x, spawnY}, 1.0f);
             break;
         }
         default:
-            // Disabled drones
         break;
-        {  // Two drone snakes crossing paths
-            const int count = 4 + std::min(m_difficulty / 5, 3);
-            const float pi = std::numbers::pi_v<float>;
-            for (int i = 0; i < count; ++i) {
-                schedule(0.45f * static_cast<float>(i), [spawnY, pi](ShooterLevel& l) {
-                    l.spawnEnemy(EnemyKind::Drone, {-14.0f, spawnY}, 0.0f);
-                    l.spawnEnemy(EnemyKind::Drone, {14.0f, spawnY}, pi);
-                });
-            }
-            break;
-        }
     }
 
     ++m_difficulty;
@@ -385,12 +287,11 @@ void ShooterLevel::runNextPattern() {
 
 void ShooterLevel::restart() {
     for (const auto& ent : getEntities()) {
-        if (ent->hasComponent<Enemy>() || ent->hasComponent<Projectile>() || ent->hasComponent<Pickup>() ||
+        if (ent->hasComponent<Enemy>() || ent->hasComponent<Projectile>() ||
             ent->hasComponent<Lifetime>() || ent->hasComponent<ShooterCharacter>()) {
-            kill(ent.get());
+            ent->destroy();
         }
     }
-    m_queue.clear();
     m_scheduled.clear();
 
     m_score = 0;

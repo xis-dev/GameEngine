@@ -16,7 +16,7 @@ void Lifetime::update(float deltaTime) {
     Component::update(deltaTime);
     m_left -= deltaTime;
     if (m_left <= 0.0f) {
-        if (auto* level = ShooterLevel::Get()) level->kill(m_owner);
+        m_owner->destroy();
     }
 }
 

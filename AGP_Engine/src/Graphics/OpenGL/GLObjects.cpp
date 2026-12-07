@@ -1,4 +1,4 @@
-#include "Graphics/GLObjects.h"
+#include "GLObjects.h"
 
 #include "glad/glad.h"
 

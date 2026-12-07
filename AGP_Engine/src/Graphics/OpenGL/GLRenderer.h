@@ -1,7 +1,7 @@
 #pragma once
 
 #include "AGP_Engine/Graphics/Renderer.h"
-#include "AGP_Engine/Graphics/Primitives/GLQuadMesh.h"
+#include "GLQuadMesh.h"
 #include "AGP_Engine/Resources/GLShader.h"
 #include "AGP_Engine/Core/ECS/Components/SpriteRenderer.h"
 #include "AGP_Engine/Core/Window.h"

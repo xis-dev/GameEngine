@@ -20,10 +20,10 @@
 #include "Combat.h"
 #include "Health.h"
 #include "ShooterLevel.h"
-#include "XenonCommon.h"
+#include "Common.h"
 
 using namespace AGPEngine;
-using namespace Xenon;
+using namespace AGP_Xenon;
 
 namespace {
     // Ship1.bmp is 7 banking frames: 3 is flying straight. If the ship leans the wrong way when you steer,
@@ -42,9 +42,9 @@ void ShooterCharacter::onBegin(const Level &level) {
     m_speed = Tuning::PlayerSpeed;
 
     m_health = m_owner->addComponent<Health>(Tuning::PlayerHP);
-    m_health->onDeath = [] {
+    m_health->OnDeath.bind([] {
         if (auto* shooterLevel = ShooterLevel::Get()) shooterLevel->onPlayerDied();
-    };
+    });
 
     // Kinematic body that we steer with velocity. Hitbox is smaller than the sprite, like in the arcade original.
     // The transform position was set by ShooterLevel::spawnPlayer before this component was added.
@@ -55,7 +55,7 @@ void ShooterCharacter::onBegin(const Level &level) {
     auto& inputM = Engine::GetInputManager();
     inputM.addAxis("Horizontal", Key::A, Key::D);
     inputM.addAxis("Vertical", Key::S, Key::W);
-    m_owner->transform->setScale({px(64), px(64)});
+    m_owner->transform->setScale({pxToMeters(64), pxToMeters(64)});
 }
 
 void ShooterCharacter::update(float deltaTime) {
@@ -125,11 +125,9 @@ void ShooterCharacter::fire() {
             break;
     }
 
-    level->queue([pos, shots](ShooterLevel& l) {
-        for (const auto& [offset, velocity] : shots) {
-            l.spawnPlayerBullet(pos + offset, velocity, Tuning::PlayerBulletDamage);
-        }
-    });
+    for (const auto& [offset, velocity] : shots) {
+        level->spawnPlayerBullet(pos + offset, velocity, Tuning::PlayerBulletDamage);
+    }
 }
 
 void ShooterCharacter::setBankFrame(int frame) {

@@ -2,6 +2,7 @@
 
 #include <functional>
 #include "AGP_Engine/Core/ECS/Components/Component.h"
+#include "AGP_Engine/Utility/Delegate.h"
 
 
 namespace AGPEngine {
@@ -20,7 +21,6 @@ public:
 
 
     // Tcrue if the damage was actually applied (false while invulnerable or already dead).
-    // Calls onDeath exactly once when health reaches 0.
     bool takeDamage(float amount);
     void heal(float amount);
     void setInvulnerable(float seconds) { m_invulnerable = seconds; }
@@ -31,10 +31,9 @@ public:
     [[nodiscard]] bool isInvulnerable() const { return m_invulnerable > 0.0f; }
     [[nodiscard]] float current() const { return m_current; }
     [[nodiscard]] float max() const { return m_max; }
-    [[nodiscard]] float fraction() const { return m_max > 0.0f ? m_current / m_max : 0.0f; }
 
     // Set by whoever creates the entity, decides what dying means (explosion, score, respawn...)
-    std::function<void()> onDeath{};
+    AGPEngine::SingleCastDelegate<> OnDeath{};
 
 
 

@@ -8,7 +8,7 @@
 
 #include "include/Combat.h"
 #include "include/ShooterLevel.h"
-#include "include/XenonCommon.h"
+#include "include/Common.h"
 
 using namespace AGPEngine;
 
@@ -16,19 +16,21 @@ void Projectile::fixedUpdate(float deltaTime) {
     Component::fixedUpdate(deltaTime);
 
     const auto& pos = m_owner->transform->getPosition();
-    const auto& b = Xenon::worldBounds();
+    const auto& b = AGP_Xenon::worldBounds();
     constexpr float margin = 6.0f;
     if (std::abs(pos.x) > b.halfW + margin || std::abs(pos.y) > b.halfH + margin) {
-        if (auto* level = ShooterLevel::Get()) level->kill(m_owner);
+        if (auto* level = ShooterLevel::Get()) {
+            m_owner->destroy();
+        }
     }
 }
 
 void Projectile::onSensorTouchBegin(AGPEngine::RigidBody2D *other) {
     Component::onSensorTouchBegin(other);
-    Xenon::Combat::dispatch(m_owner, other);
+    AGP_Xenon::Combat::dispatch(m_owner, other);
 }
 
 void Projectile::onContactBegin(AGPEngine::RigidBody2D *other) {
     Component::onContactBegin(other);
-    Xenon::Combat::dispatch(m_owner, other);
+    AGP_Xenon::Combat::dispatch(m_owner, other);
 }

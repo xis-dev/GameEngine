@@ -1,5 +1,5 @@
 #pragma once
-#include "../Resources/Resource.h"
+#include "../../../include/AGP_Engine/Resources/Resource.h"
 
 namespace AGPEngine {
 

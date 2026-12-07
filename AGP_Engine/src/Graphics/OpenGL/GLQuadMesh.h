@@ -4,9 +4,9 @@
 #include <cstdint>
 #include <memory>
 
-#include "AGP_Engine/Graphics/GLObjects.h"
+#include "GLObjects.h"
 #include "AGP_Engine/Resources/Resource.h"
-#include "AGP_Engine/Graphics/Vertex.h"
+#include "../Vertex.h"
 
 namespace AGPEngine {
     class GLQuadMesh {

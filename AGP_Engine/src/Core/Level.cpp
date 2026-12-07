@@ -6,33 +6,18 @@
 #include <algorithm>
 
 AGPEngine::Entity * AGPEngine::Level::createEntity(const std::optional<std::string> &name)  {
-    m_entities.push_back(std::unique_ptr<Entity>(new Entity()));
-    auto* newEnt = m_entities.back().get();
-    if (name.has_value()) {
-       m_namedEntities.insert({name.value(), newEnt});
-    }
-    if (m_begun && newEnt) newEnt->begin(*this);
-    return newEnt;
+    auto ent = std::unique_ptr<Entity>(new Entity());
+    Entity* rawPtr = ent.get();                    // stable address, unique_ptr owns it
+    if (name.has_value()) m_namedEntities[*name] = rawPtr;
+    m_entitiesToBeCreated.push_back(std::move(ent));
+    return rawPtr;
 }
 
 AGPEngine::Entity * AGPEngine::Level::getEntity(const std::string &name) {
     // TODO: Because of the weird state of naming things, its a double find, i will remove this later
 
     auto entIt = m_namedEntities.find(name);
-    if (entIt != m_namedEntities.end()) {
-        auto ptrIt = std::ranges::find_if(m_entities, [entIt](const auto& entPtr) {
-            return entIt->second == entPtr.get();
-        });
-        // Was not found in actual entity list, remove from named
-        if (ptrIt == m_entities.end()) {
-            m_namedEntities.erase(entIt);
-            return nullptr;
-        }
-
-        return entIt->second;
-    }
-
-    return nullptr;
+    return entIt != m_namedEntities.end() && entIt->second->isAlive() ? entIt->second : nullptr;
 }
 
 void AGPEngine::Level::begin() {
@@ -40,37 +25,47 @@ void AGPEngine::Level::begin() {
     m_begun = true;
     m_physicsWorld = std::make_unique<PhysicsWorld2D>(m_physicsWorldDescriptor);
     onGameBegin();
-    for (const auto& entity: m_entities) {
-        entity->begin(*this);
+    createStagedEntities();
+}
+
+void AGPEngine::Level::fixedUpdate(float fixedTime) {
+
+    m_physicsWorld->fixedUpdate(*this, fixedTime);
+    for (const auto& ent: m_entities) {
+        ent->fixedUpdate(fixedTime);
     }
+    onFixedUpdate(fixedTime);
 }
 
 void AGPEngine::Level::updateEnd() {
-    // TODO: Once entities are ids, either get simply or stage a buffer of entities to be destroyed
-    for (const auto& ent: m_entities) {
-        if (!ent->isAlive()) {
-            m_entitiesToBeDestroyed.push_back(ent.get());
-        }
-    }
 
-    for (const auto* ent: m_entitiesToBeDestroyed) {
-        auto it = std::ranges::find_if(m_entities, [ent](const auto& entPtr) {
-            return ent == entPtr.get();
-        });
-        if (it != m_entities.end()) {
-            m_entities.erase(it);
-        }
-    }
-
-    m_entitiesToBeDestroyed.clear();
+    createStagedEntities();
+    // Remove from named ent list first then main
+    std::erase_if(m_namedEntities, [](const auto& namePair) {return !namePair.second->isAlive();});
+    std::erase_if(m_entities, [](const auto& entPtr) {return !entPtr->isAlive();});
 }
 
 void AGPEngine::Level::destroyEntity(Entity *entity) {
     if (!entity) return;
-    entity->m_alive = false;
-    m_entitiesToBeDestroyed.push_back(entity);
+    entity->destroy();
 }
 
 AGPEngine::PhysicsWorld2D & AGPEngine::Level::getPhysicsWorld() const {
     return *m_physicsWorld;
+}
+
+void AGPEngine::Level::createStagedEntities() {
+
+    // Add the new entities that are to be created
+    // while loop incase entity begin function creates more entities
+    while (!m_entitiesToBeCreated.empty()) {
+        auto ents = std::move(m_entitiesToBeCreated);
+        m_entitiesToBeCreated.clear();
+        for (auto& e: ents) {
+            auto* rawPtr = e.get();
+            // Add to the actual entity list
+            m_entities.push_back(std::move(e));
+            rawPtr->begin(*this);
+        }
+    }
 }

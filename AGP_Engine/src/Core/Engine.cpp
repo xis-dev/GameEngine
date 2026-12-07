@@ -1,5 +1,5 @@
 #include "Core/Engine.h"
-#include "../Graphics/GLRenderer.h"
+#include "../Graphics/OpenGL/GLRenderer.h"
 #include <algorithm>
 #include <iostream>
 #include "SDL3/SDL.h"
@@ -127,7 +127,7 @@ void Engine::shutdown() {
     Window::CleanupBackend();
 
     valid = false;
-    
+    if (Instance == this) Instance = nullptr;
 }
 
 bool Engine::isValid() const { return valid; }

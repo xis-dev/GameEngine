@@ -6,7 +6,7 @@ How the game logic is put together, and the engine quirks it works around.
 
 | File | What it does |
 |---|---|
-| `include/XenonCommon.h` | Tuning numbers (`Xenon::Tuning`), texture names, `px()`, sprite/body/animation helpers |
+| `include/Common.h` | Tuning numbers (`Xenon::Tuning`), texture names, `px()`, sprite/body/animation helpers |
 | `include/ShooterLevel.h`, `src/ShooterLevel.cpp` | The game: score, lives, wave director, HUD, **all spawn functions** |
 | `include/ShooterCharacter.*` | Player ship: WASD/arrows, hold Space/J/Ctrl to shoot, 4 weapon levels, banking frames |
 | `include/Enemy.*` | `EnemyKind::Drone / Rusher / Loner` movement + shooting |

@@ -21,89 +21,75 @@ function(engine_add_runtime_files target)
     )
 endfunction()
 
-set(GLAD_DIR ${CMAKE_CURRENT_SOURCE_DIR}/external_deps/glad)
-
-set(DEPS_DIRS
-        ${CMAKE_CURRENT_SOURCE_DIR}/external_deps)
-
-set(DEPS_SOURCES
-        ${DEPS_DIRS}/stb/stb_image.cpp
-        ${DEPS_DIRS}/stb/stb_rect_pack.cpp
-        include/AGP_Engine/Core/ECS/Components/Animator.h
-        src/Core/ECS/Components/Animator.cpp
-        src/Core/ECS/Components/SpriteRenderer.cpp
-        include/AGP_Engine/Graphics/Camera2D.h
-        src/Core/ECS/Components/Transform2D.cpp
-        src/Graphics/Camera2D.cpp
-        include/AGP_Engine/Input/InputManager.h
-        src/Input/InputManager.cpp
-)
-
-set(PROJECT_SOURCES
+set(ENGINE_SOURCES
         src/Core/Engine.cpp
         src/Core/Window.cpp
-        src/Graphics/GLContext.cpp
-        src/Graphics/GLRenderer.cpp
-        src/Core/Level.cpp
-        src/Resources/ResourceManager.cpp
-        src/Resources/GLShader.cpp
-        include/AGP_Engine/Resources/GLShader.h
-        src/Core/ECS/Entity.cpp
-        include/AGP_Engine/Core/ECS/Entity.h
-        include/AGP_Engine/Core/ECS/Components/Transform2D.h
-        include/AGP_Engine/Core/ECS/Components/SpriteRenderer.h
-        include/AGP_Engine/Graphics/Primitives/GLQuadMesh.h
-        include/AGP_Engine/Graphics/GLObjects.h
-        src/Graphics/GLObjects.cpp
-        src/Graphics/GLQuadMesh.cpp
-        src/Graphics/GLQuadMesh.cpp
-        include/AGP_Engine/Graphics/Camera2D.h
-        include/AGP_Engine/Graphics/GLContext.h
-        src/Graphics/Camera2D.cpp
-        include/AGP_Engine/Core/ECS/Components/Animator.h
         src/Core/ECS/Components/Animator.cpp
-        src/Core/ECS/Components/SpriteRenderer.cpp
-        include/AGP_Engine/Utility/Delegate.h
-        src/main.cpp
-        include/AGP_Engine/Graphics/Camera2D.h
-        src/Core/ECS/Components/Transform2D.cpp
-        src/Graphics/Camera2D.cpp
-        include/AGP_Engine/Resources/Texture2D.h
-        src/Resources/Texture2D.cpp
-        external_deps/stb/stb_image.cpp
-        src/Resources/TextureManager.cpp
-        include/AGP_Engine/Resources/TextureManager.h
-        external_deps/stb/stb_rect_pack.cpp
-        src/Physics/PhysicsWorld2D.cpp
-        include/AGP_Engine/Physics/PhysicsWorld2D.h
-        include/AGP_Engine/Physics/CollisionLayer.h
-        src/Physics/CollisionShape2D.cpp
-        include/AGP_Engine/Physics/CollisionShape2D.h
-        src/Physics/BoxCollisionShape2D.cpp
-        include/AGP_Engine/Physics/BoxCollisionShape2D.h
-        include/AGP_Engine/Input/InputManager.h
         src/Core/ECS/Components/RigidBody2D.cpp
-        include/AGP_Engine/Core/ECS/Components/RigidBody2D.h
+        src/Core/ECS/Components/SpriteRenderer.cpp
+        src/Core/ECS/Components/Transform2D.cpp
+        src/Core/ECS/Entity.cpp
+        src/Core/Level.cpp
+        src/Graphics/Camera2D.cpp
+        src/Graphics/OpenGL/GLContext.cpp
+        src/Graphics/OpenGL/GLObjects.cpp
+        src/Graphics/OpenGL/GLQuadMesh.cpp
+        src/Graphics/OpenGL/GLRenderer.cpp
         src/Input/InputManager.cpp
-        include/AGP_Engine/Utility/DelegateVariable.h
-        include/AGP_Engine/Resources/ResourceLoadDescriptor.h
-        src/Graphics/GLRenderer.h
-        include/AGP_Engine/Core/Game.cpp
-        include/AGP_Engine/Core/Game.h
+        src/Physics/BoxCollisionShape2D.cpp
+        src/Physics/CollisionShape2D.cpp
+        src/Physics/PhysicsWorld2D.cpp
+        src/Resources/GLShader.cpp
+        src/Resources/ResourceManager.cpp
+        src/Resources/Texture2D.cpp
+        src/Resources/TextureManager.cpp
+        src/main.cpp
+        external_deps/stb/stb_image.cpp
+        external_deps/stb/stb_rect_pack.cpp
+)
+
+set(ENGINE_PUBLIC_HEADERS
+        include/AGP_Engine/Core/ECS/Components/Animator.h
+        include/AGP_Engine/Core/ECS/Components/Component.h
+        include/AGP_Engine/Core/ECS/Components/RigidBody2D.h
+        include/AGP_Engine/Core/ECS/Components/SpriteRenderer.h
+        include/AGP_Engine/Core/ECS/Components/Transform2D.h
+        include/AGP_Engine/Core/ECS/Entity.h
+        include/AGP_Engine/Core/Engine.h
         include/AGP_Engine/Core/EngineConfig.h
+        include/AGP_Engine/Core/Game.h
+        include/AGP_Engine/Core/Level.h
+        include/AGP_Engine/Core/Window.h
+        include/AGP_Engine/Graphics/Camera2D.h
+        include/AGP_Engine/Graphics/Renderer.h
+        include/AGP_Engine/Input/InputManager.h
+        include/AGP_Engine/Physics/CollisionLayer.h
+        include/AGP_Engine/Physics/CollisionShape2D.h
+        include/AGP_Engine/Physics/PhysicsWorld2D.h
+        include/AGP_Engine/Resources/GLShader.h
+        include/AGP_Engine/Resources/Resource.h
+        include/AGP_Engine/Resources/ResourceLoadDescriptor.h
+        include/AGP_Engine/Resources/ResourceManager.h
+        include/AGP_Engine/Resources/Texture2D.h
+        include/AGP_Engine/Resources/TextureManager.h
+        include/AGP_Engine/Utility/Delegate.h
+        include/AGP_Engine/Utility/DelegateVariable.h
+        include/AGP_Engine/Utility/Utility.h
+)
+
+set(ENGINE_PRIVATE_HEADERS
+        src/Graphics/OpenGL/GLContext.h
+        src/Graphics/OpenGL/GLObjects.h
+        src/Graphics/OpenGL/GLQuadMesh.h
+        src/Graphics/OpenGL/GLRenderer.h
+        src/Graphics/Vertex.h
 )
 
 add_library(AGP_Engine STATIC
-        ${DEPS_SOURCES}
-        ${PROJECT_SOURCES}
-        include/AGP_Engine/Core/ECS/Components/Animator.h
-        src/Core/ECS/Components/Animator.cpp
-        src/Core/ECS/Components/SpriteRenderer.cpp
-        include/AGP_Engine/Graphics/Camera2D.h
-        src/Core/ECS/Components/Transform2D.cpp
-        src/Graphics/Camera2D.cpp
-        include/AGP_Engine/Input/InputManager.h
-        src/Input/InputManager.cpp)
+        ${ENGINE_SOURCES}
+        ${ENGINE_PUBLIC_HEADERS}
+        ${ENGINE_PRIVATE_HEADERS}
+)
 
 
 target_compile_definitions(AGP_Engine PRIVATE
@@ -115,7 +101,7 @@ target_include_directories(AGP_Engine PUBLIC
         ${CMAKE_CURRENT_SOURCE_DIR}/include)
 
 target_include_directories(AGP_Engine PRIVATE
-        ${DEPS_DIRS}
+        ${CMAKE_CURRENT_SOURCE_DIR}/external_deps
         ${CMAKE_CURRENT_SOURCE_DIR}/include/AGP_Engine
         ${CMAKE_CURRENT_SOURCE_DIR}/src)
 

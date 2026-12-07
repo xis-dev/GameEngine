@@ -3,7 +3,6 @@
 #include "AGP_Engine/Core/ECS/Components/Component.h"
 
 enum class EnemyKind {
-    Drone,
     Rusher,
     Loner,
 };
@@ -16,12 +15,14 @@ public:
 
     void onBegin(const AGPEngine::Level& level) override;
     void fixedUpdate(float deltaTime) override;
+
+
     void onContactBegin(AGPEngine::RigidBody2D* other) override;
 
     [[nodiscard]] EnemyKind kind() const { return m_kind; }
 
 private:
-    void fireAtPlayer();
+    void fireAtPlayer() const;
 
     EnemyKind m_kind;
     float m_phase{0.0f};

@@ -5,7 +5,7 @@ namespace AGPEngine {
     class RigidBody2D;
 }
 
-namespace Xenon::Combat {
+namespace AGP_Xenon::Combat {
 
     // Single entry point for every collision in the game. Each gameplay component (Projectile, Enemy, Pickup,
     // ShooterCharacter) forwards its onContactBegin here and the rules live in one place:

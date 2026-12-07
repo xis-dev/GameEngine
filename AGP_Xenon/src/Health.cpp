@@ -16,7 +16,7 @@ bool Health::takeDamage(float amount) {
     if (m_current <= 0.0f) {
         m_current = 0.0f;
         m_dead = true;
-        if (onDeath) onDeath();
+        OnDeath.broadcast();
     }
     return true;
 }

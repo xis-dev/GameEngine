@@ -1,4 +1,4 @@
-#include "AGP_Engine/Graphics/GLContext.h"
+#include "GLContext.h"
 
 #include <SDL3/SDL.h>
 
