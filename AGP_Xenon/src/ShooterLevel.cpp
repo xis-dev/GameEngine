@@ -3,10 +3,15 @@
 #include <algorithm>
 #include <cmath>
 #include <format>
+#include <initializer_list>
 #include <iostream>
+#include <memory>
 #include <numbers>
+#include <stdexcept>
+#include <vector>
 
 #include "AGP_Engine/Core/Engine.h"
+#include "AGP_Engine/Core/ECS/Components/Animator.h"
 #include "AGP_Engine/Core/ECS/Components/RigidBody2D.h"
 #include "AGP_Engine/Core/ECS/Components/SpriteRenderer.h"
 #include "include/Effects.h"
@@ -18,10 +23,58 @@
 using namespace AGPEngine;
 using namespace AGP_Xenon;
 
+namespace {
+    // Helper function to create an animation from a spritesheet
+    std::shared_ptr<const Animation> makeAnimation(const std::string& textureName, uint32_t columns, uint32_t rows,
+                                                    float fps, bool loop,
+                                                    std::initializer_list<uint32_t> frameOrder) {
+        auto sheet = SpriteSheet::Create(Engine::GetTextureManager()->getHandle(textureName), columns, rows);
+        if (!sheet) throw std::runtime_error(std::string("Xenon: Could not create sprite sheet for ") + textureName);
+        return std::make_shared<const Animation>(Animation{
+            .sheet = std::move(sheet),
+            .frames = std::vector<uint32_t>(frameOrder),
+            .fps = fps,
+            .loop = loop
+        });
+    }
+
+    const auto& enemyBulletAnimation() {
+        static const auto animation = makeAnimation(Tex::EnemyBullet, 8, 1, 14.0f, true,
+                                                     {0, 1, 2, 3, 4, 5, 6, 7});
+        return animation;
+    }
+
+    const auto& rusherAnimation() {
+        static const auto animation = makeAnimation(Tex::Rusher, 4, 6, 16.0f, true,
+            {20, 21, 22, 23, 16, 17, 18, 19, 12, 13, 14, 15,
+             8, 9, 10, 11, 4, 5, 6, 7, 0, 1, 2, 3});
+        return animation;
+    }
+
+    const auto& lonerAnimation() {
+        static const auto animation = makeAnimation(Tex::Loner, 4, 4, 10.0f, true,
+            {12, 13, 14, 15, 8, 9, 10, 11, 4, 5, 6, 7, 0, 1, 2, 3});
+        return animation;
+    }
+
+    const auto& explosionAnimation() {
+        static const auto animation = makeAnimation(Tex::Explode, 5, 2, 24.0f, false,
+                                                     {5, 6, 7, 8, 9, 0, 1, 2, 3, 4});
+        return animation;
+    }
+
+    // Missle texture is a spritesheet, so just want to get the first frame
+    const Region& firstMissileFrame() {
+        static const auto sheet = SpriteSheet::Create(
+            Engine::GetTextureManager()->getHandle(Tex::PlayerBullet), 2, 3);
+        if (!sheet) throw std::runtime_error("AGP_XENON: Could not create missile sprite sheet");
+        return sheet->frames[4];
+    }
+}
+
 ShooterLevel* ShooterLevel::Instance = nullptr;
 
 ShooterLevel::ShooterLevel() {
-    // Top down shooter: nothing falls. (Default Box2D gravity is (0, -10).)
     m_physicsWorldDescriptor.gravity = {0.0f, 0.0f};
     m_lives = Tuning::StartingLives;
 }
@@ -135,7 +188,10 @@ Entity* ShooterLevel::spawnPlayer(bool invulnerable) {
 Entity* ShooterLevel::spawnPlayerBullet(glm::vec2 position, glm::vec2 velocity, float damage) {
     auto* bullet = createEntity();
     bullet->transform->setPosition(position);
-    addSprite(bullet, Tex::PlayerBullet, {pxToMeters(16), pxToMeters(32)});
+    auto* sprite = addSprite(bullet, Tex::PlayerBullet, {pxToMeters(32), pxToMeters(32)});
+    const auto& frame = firstMissileFrame();
+    sprite->setOffset(frame.offset.x, frame.offset.y);
+    sprite->resize(frame.scale.x, frame.scale.y);
     addBodyWithBox(bullet, RigidBody2D::BodyType::Dynamic, {0.4f, 0.9f}, Layer::PlayerProjectile, Layer::Enemy,
             velocity, true, true);
     bullet->addComponent<Projectile>(damage, true);
@@ -145,7 +201,8 @@ Entity* ShooterLevel::spawnPlayerBullet(glm::vec2 position, glm::vec2 velocity, 
 Entity* ShooterLevel::spawnEnemyBullet(glm::vec2 position, glm::vec2 velocity) {
     auto* bullet = createEntity();
     bullet->transform->setPosition(position);
-    addSprite(bullet, Tex::EnemyBullet, {pxToMeters(16) * 1.3f, pxToMeters(16) * 1.3f}, getAnim(Tex::EnemyBullet, 8, 1, 14.0f));
+    auto* sprite = addSprite(bullet, Tex::EnemyBullet, {pxToMeters(32), pxToMeters(32)});
+    bullet->addComponent<Animator>(sprite)->play(enemyBulletAnimation());
     addBodyWithBox(bullet, RigidBody2D::BodyType::Dynamic, {0.4f, 0.4f}, Layer::EnemyProjectile, Layer::Player,
             velocity, true);
     bullet->addComponent<Projectile>(Tuning::EnemyBulletDamage, false);
@@ -161,15 +218,20 @@ Entity* ShooterLevel::spawnEnemy(EnemyKind kind, glm::vec2 position, float direc
     float hp = 1.0f;
 
     switch (kind) {
-        case EnemyKind::Rusher:
+        case EnemyKind::Rusher: {
             halfSize = {pxToMeters(64), pxToMeters(32)};
             hp = Tuning::RusherHP;
-            addSprite(enemy, Tex::Rusher, halfSize, getAnim(Tex::Rusher, 4, 6, 16.0f))->setFlipY(direction > 0.0f);
+            auto* sprite = addSprite(enemy, Tex::Rusher, halfSize);
+            sprite->setFlipY(direction > 0.0f);
+            enemy->addComponent<Animator>(sprite)->play(rusherAnimation());
             break;
+        }
         case EnemyKind::Loner: {
             halfSize = {pxToMeters(64), pxToMeters(64)};
             hp = Tuning::LonerHP;
-            addSprite(enemy, Tex::Loner, halfSize, getAnim(Tex::Loner, 4, 4, 10.0f))->setFlipX(direction < 0.0f);
+            auto* sprite = addSprite(enemy, Tex::Loner, halfSize);
+            sprite->setFlipX(direction < 0.0f);
+            enemy->addComponent<Animator>(sprite)->play(lonerAnimation());
             hitHalfScale = 0.6f;
             break;
         }
@@ -189,17 +251,16 @@ Entity* ShooterLevel::spawnEnemy(EnemyKind kind, glm::vec2 position, float direc
 
 void ShooterLevel::spawnExplosion(glm::vec2 position) {
     constexpr float pixels = 64.0f;
-    const float fps = 24.0f;
-    const auto animation = getAnim(Tex::Explode, 5, 2, fps, false);
     if (!m_explosion || !m_explosion->isAlive()) {
         m_explosion = createEntity();
-        addSprite(m_explosion, Tex::Explode, {pxToMeters(pixels), pxToMeters(pixels)}, animation);
+        auto* sprite = addSprite(m_explosion, Tex::Explode, {pxToMeters(pixels), pxToMeters(pixels)});
+        m_explosion->addComponent<Animator>(sprite)->play(explosionAnimation());
         m_explosion->getComponent<Animator>()->pause();
     }
 
     m_explosion->transform->setPosition(position);
     m_explosion->transform->setScale({pxToMeters(pixels), pxToMeters(pixels)});
-    m_explosion->getComponent<Animator>()->play(animation, true);
+    m_explosion->getComponent<Animator>()->play(explosionAnimation(), true);
 }
 
 void ShooterLevel::onPlayerDied() {

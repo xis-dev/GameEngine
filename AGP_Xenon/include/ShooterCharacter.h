@@ -22,14 +22,12 @@ public:
     void onSensorTouchBegin(AGPEngine::RigidBody2D* other) override;
     void onContactBegin(AGPEngine::RigidBody2D* other) override;
 
-    // Pickups
     void upgradeWeapon();
     void addSpeed();
 
     [[nodiscard]] int weaponLevel() const { return m_weaponLevel; }
     [[nodiscard]] Health* health() const { return m_health; }
 
-    // World units / second
     float m_speed = 30.0f;
     AGPEngine::RigidBody2D* m_rigidBody{nullptr};
     AGPEngine::SpriteRenderer* m_spriteRenderer{nullptr};

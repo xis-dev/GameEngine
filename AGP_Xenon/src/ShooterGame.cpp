@@ -30,7 +30,7 @@ void ShooterGame::setup(AGPEngine::Engine& engine) {
     texMgr->load("assets/Graphics/galaxy2.bmp", AGPEngine::TextureLoadOptions{{.name = AGP_Xenon::Tex::Background}, {}, wrap});
 
     sprite(AGP_Xenon::Tex::Ship,         "Ship1.bmp");
-    sprite(AGP_Xenon::Tex::PlayerBullet, "playerjet.bmp");
+    sprite(AGP_Xenon::Tex::PlayerBullet, "missile.bmp");
     sprite(AGP_Xenon::Tex::EnemyBullet,  "EnWeap6.bmp");
     sprite(AGP_Xenon::Tex::Rusher,       "rusher.bmp");
     sprite(AGP_Xenon::Tex::Loner,       "LonerA.bmp");
