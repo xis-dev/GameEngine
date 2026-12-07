@@ -41,6 +41,13 @@ namespace AGPEngine {
     static_assert(static_cast<int>(MouseButton::X2) == SDL_BUTTON_X2);
     static_assert(InputManager::KeyCount >= SDL_SCANCODE_COUNT);
 
+    // Gamepad enums mirror SDL's SDL_GamepadButton / SDL_GamepadAxis 1:1.
+    static_assert(static_cast<int>(GamepadButton::South) == SDL_GAMEPAD_BUTTON_SOUTH);
+    static_assert(static_cast<int>(GamepadButton::Touchpad) == SDL_GAMEPAD_BUTTON_TOUCHPAD);
+    static_assert(static_cast<int>(GamepadButton::MAX) == SDL_GAMEPAD_BUTTON_COUNT);
+    static_assert(static_cast<int>(GamepadAxis::LeftX) == SDL_GAMEPAD_AXIS_LEFTX);
+    static_assert(static_cast<int>(GamepadAxis::RightTrigger) == SDL_GAMEPAD_AXIS_RIGHT_TRIGGER);
+    static_assert(static_cast<int>(GamepadAxis::MAX) == SDL_GAMEPAD_AXIS_COUNT);
 
     void InputManager::attach(Window &window) {
         // Unbinds from the previous window, if there was already one
@@ -62,6 +69,12 @@ namespace AGPEngine {
             button.pressed = false;
             button.released = false;
         }
+        for (auto& [id, gamepad]: m_gamepads) {
+            for (auto& button: gamepad.buttons) {
+                button.pressed = false;
+                button.released = false;
+            }
+        }
         m_mouseDelta = glm::vec2{0.0f};
         m_mouseWheel = 0.0f;
     }
@@ -76,10 +89,27 @@ namespace AGPEngine {
         return 1.0f;
     }
 
+    // SDL reports axes as Sint16. Sticks span [-32768, 32767] -> [-1, 1],
+    // triggers span [0, 32767] -> [0, 1]. Dividing negatives by 32768 makes
+    // the down-most stick value land exactly on -1.0.
+    static float NormalizeGamepadAxis(Sint16 value)
+    {
+
+        float negativeScale =32768.0f;
+        float positiveScale = 32767.0f;
+        if (value < 0)
+        {
+            return value/negativeScale;
+        } else
+        {
+        return value/positiveScale;
+        }
+    }
+
     void InputManager::handleEvent(const SDL_Event& event) {
         switch (event.type) {
             case SDL_EVENT_KEY_DOWN:
-                // Ignore the OS repeating a held key, we track held state ourselves
+                // Ignore the OS repeating a held key
                 if (!event.key.repeat) setKey(event.key.scancode, true);
                 break;
 
@@ -108,6 +138,40 @@ namespace AGPEngine {
 
             case SDL_EVENT_WINDOW_FOCUS_LOST:
                 releaseAll();
+                break;
+
+
+
+
+
+
+            case SDL_EVENT_GAMEPAD_ADDED:
+
+                SDL_OpenGamepad(event.gdevice.which);
+                m_gamepads.try_emplace(event.gdevice.which);
+                break;
+
+            case SDL_EVENT_GAMEPAD_REMOVED:
+                // We just drop the state if the Controller is disconnected.
+                m_gamepads.erase(event.gdevice.which);
+                break;
+
+            case SDL_EVENT_GAMEPAD_BUTTON_DOWN:
+                setGamepadButton(event.gbutton.which,
+                                 static_cast<GamepadButton>(event.gbutton.button),
+                                 true);
+                break;
+
+            case SDL_EVENT_GAMEPAD_BUTTON_UP:
+                setGamepadButton(event.gbutton.which,
+                                 static_cast<GamepadButton>(event.gbutton.button),
+                                 false);
+                break;
+
+            case SDL_EVENT_GAMEPAD_AXIS_MOTION:
+                setGamepadAxis(event.gaxis.which,
+                               static_cast<GamepadAxis>(event.gaxis.axis),
+                               NormalizeGamepadAxis(event.gaxis.value));
                 break;
 
             default:
@@ -141,6 +205,32 @@ namespace AGPEngine {
         }
     }
 
+    void InputManager::setGamepadButton(GamepadID gamepad, GamepadButton button, bool down) {
+        if (button >= GamepadButton::MAX) return;
+
+        // Never create state from a stray button event: unknown pads are ignored.
+        auto it = m_gamepads.find(gamepad);
+        if (it == m_gamepads.end()) return;
+
+        auto& state = it->second.buttons[static_cast<size_t>(button)];
+        if (down && !state.down) {
+            state.down = true;
+            state.pressed = true;
+        } else if (!down && state.down) {
+            state.down = false;
+            state.released = true;
+        }
+    }
+
+    void InputManager::setGamepadAxis(GamepadID gamepad, GamepadAxis axis, float value) {
+        if (axis >= GamepadAxis::MAX) return;
+
+        auto it = m_gamepads.find(gamepad);
+        if (it == m_gamepads.end()) return;
+
+        it->second.axes[static_cast<size_t>(axis)] = value;
+    }
+
     void InputManager::releaseAll() {
         for (auto& key: m_keys) {
             if (key.down) {
@@ -153,6 +243,15 @@ namespace AGPEngine {
                 button.down = false;
                 button.released = true;
             }
+        }
+        for (auto& [id, gamepad]: m_gamepads) {
+            for (auto& button: gamepad.buttons) {
+                if (button.down) {
+                    button.down = false;
+                    button.released = true;
+                }
+            }
+
         }
     }
 
@@ -201,5 +300,38 @@ namespace AGPEngine {
     bool InputManager::wasMouseButtonReleased(MouseButton button) const {
         const auto index = static_cast<size_t>(button);
         return index < MouseButtonCount && m_mouseButtons[index].released;
+    }
+
+    bool InputManager::isGamepadButtonDown(GamepadID gamepad, GamepadButton button) const {
+        if (button >= GamepadButton::MAX) return false;
+        auto it = m_gamepads.find(gamepad);
+        if (it == m_gamepads.end()) return false;
+        return it->second.buttons[static_cast<size_t>(button)].down;
+    }
+
+    bool InputManager::wasGamepadButtonPressed(GamepadID gamepad, GamepadButton button) const {
+        if (button >= GamepadButton::MAX) return false;
+        auto it = m_gamepads.find(gamepad);
+        if (it == m_gamepads.end()) return false;
+        return it->second.buttons[static_cast<size_t>(button)].pressed;
+    }
+
+    bool InputManager::wasGamepadButtonReleased(GamepadID gamepad, GamepadButton button) const {
+        if (button >= GamepadButton::MAX) return false;
+        auto it = m_gamepads.find(gamepad);
+        if (it == m_gamepads.end()) return false;
+        return it->second.buttons[static_cast<size_t>(button)].released;
+    }
+
+    float InputManager::getGamepadAxis(GamepadID gamepad, GamepadAxis axis) const {
+        if (axis >= GamepadAxis::MAX) return 0.0f;
+        auto it = m_gamepads.find(gamepad);
+        if (it == m_gamepads.end()) return 0.0f;
+        return it->second.axes[static_cast<size_t>(axis)];
+    }
+
+    GamepadID InputManager::getFirstGamepadID() const {
+        if (m_gamepads.empty()) return 0;
+        return m_gamepads.begin()->first;
     }
 }
