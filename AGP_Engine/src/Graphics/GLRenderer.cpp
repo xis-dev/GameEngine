@@ -2,7 +2,7 @@
 // Created by seer on 11/5/26.
 //
 
-#include "../../include/AGP_Engine/Graphics/Renderer.h"
+#include "GLRenderer.h"
 
 #include <glad/glad.h>
 #include <glm/gtc/type_ptr.hpp>
@@ -41,11 +41,11 @@ namespace  AGPEngine
     }
 #endif
 
-    Renderer::Renderer(Window* win, int vpWidth, int vpHeight)
+    GLRenderer::GLRenderer(Window* win, int vpWidth, int vpHeight)
     {
         AGPASSERT(win != nullptr, "AGP_ENGINE::RENDERER: Found nullptr window while creating renderer.");
 
-        changeContextWindow(win);
+        changeRenderingWindow(win);
 
         // Lazy load glad
         static bool gladLoaded = [] {
@@ -75,7 +75,7 @@ namespace  AGPEngine
         glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
         // Init sprte shader
-        m_spriteShader = Shader("shaders/quad.vert", "shaders/textured_quad.frag");
+        m_spriteShader = GLShader("shaders/quad.vert", "shaders/textured_quad.frag");
         if (!m_spriteShader.isValid())
         {
             std::cerr << "AGP_ENGINE::RENDERER: Failed to load shaders.\n";
@@ -98,7 +98,7 @@ namespace  AGPEngine
 
     }
 
-    void Renderer::render(const Level& level)
+    void GLRenderer::render(const Level& level)
     {
         if (!m_valid) return;
 
@@ -200,14 +200,14 @@ namespace  AGPEngine
         m_renderWindow->swapBuffers();
     }
 
-    void Renderer::destroy() {
+    void GLRenderer::destroy() {
 
         if (m_spriteMesh) m_spriteMesh->destroy();
         m_spriteInfoSSBO.destroy();
         m_spriteShader.destroy();
     }
 
-    void Renderer::changeContextWindow(Window* win){
+    void GLRenderer::changeRenderingWindow(Window* win){
         if (!win) {
             std::cerr << "AGP_ENGINE::RENDERER: Found null window while changing renderer context window.\n";
             return;
@@ -217,30 +217,29 @@ namespace  AGPEngine
 
         Window::MakeRenderContext(*win);
         m_renderWindow = win;
-        m_windowResizedBinding = m_renderWindow->OnResized.bindScoped(this, &Renderer::onWindowResized);
+        m_windowResizedBinding = m_renderWindow->OnResized.bindScoped(this, &GLRenderer::onWindowResized);
         int pixelWidth{}, pixelHeight{};
         m_renderWindow->getPixelSize(pixelWidth, pixelHeight);
         if (m_valid) resizeViewport(pixelWidth, pixelHeight);
     }
 
-    void Renderer::onWindowResized(int, int) {
+    void GLRenderer::onWindowResized(int, int) {
         if (!m_renderWindow) return;
         int pixelWidth{}, pixelHeight{};
         m_renderWindow->getPixelSize(pixelWidth, pixelHeight);
         resizeViewport(pixelWidth, pixelHeight);
     }
 
-    void Renderer::resizeViewport(int pixelWidth, int pixelHeight) {
+    void GLRenderer::resizeViewport(int pixelWidth, int pixelHeight) {
         if (pixelWidth <= 0 || pixelHeight <= 0) return;
 
-        m_viewportWidth = std::min(pixelWidth, pixelHeight);
-        m_viewportHeight = m_viewportWidth;
-        m_viewportX = (pixelWidth - m_viewportWidth) / 2;
-        m_viewportY = (pixelHeight - m_viewportHeight) / 2;
+        const int viewportWidth = std::min(pixelWidth, pixelHeight);
+        const int viewportHeight = viewportWidth;
+        const int viewportX = (pixelWidth - viewportWidth) / 2;
+        const int viewportY = (pixelHeight - viewportHeight) / 2;
 
-        glViewport(m_viewportX, m_viewportY, m_viewportWidth, m_viewportHeight);
-        m_camera.setViewport(m_viewportWidth, m_viewportHeight, m_viewportX, m_viewportY);
-        OnViewportResized.broadcast(m_viewportWidth, m_viewportHeight);
+        glViewport(viewportX, viewportY, viewportWidth, viewportHeight);
+        updateViewport(viewportX, viewportY, viewportWidth, viewportHeight);
     }
 
 }

@@ -42,11 +42,11 @@ set(DEPS_SOURCES
 set(PROJECT_SOURCES
         src/Core/Engine.cpp
         src/Core/Window.cpp
-        src/Graphics/Renderer.cpp
+        src/Graphics/GLRenderer.cpp
         src/Core/Level.cpp
         src/Resources/ResourceManager.cpp
-        src/Resources/Shader.cpp
-        include/AGP_Engine/Resources/Shader.h
+        src/Resources/GLShader.cpp
+        include/AGP_Engine/Resources/GLShader.h
         src/Core/ECS/Entity.cpp
         include/AGP_Engine/Core/ECS/Entity.h
         include/AGP_Engine/Core/ECS/Components/Transform2D.h

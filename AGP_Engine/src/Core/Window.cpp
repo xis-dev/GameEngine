@@ -113,7 +113,6 @@ void Window::pollEvents() {
                 OnResized.broadcast(event.window.data1, event.window.data2);
                 break;
 
-                // TODO: These would actually be abstracted in input manager and then window subscribes to those
             case SDL_EVENT_KEY_DOWN:
                 if (event.key.key == SDLK_ESCAPE) {
                     OnClosed.broadcast();
@@ -147,4 +146,4 @@ Window& Window::operator=(Window&& w) noexcept {
     return *this;
 }
 
-} // namespace AGPEngine
+}

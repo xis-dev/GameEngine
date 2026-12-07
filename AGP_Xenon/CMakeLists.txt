@@ -24,6 +24,8 @@ add_executable(AGP_Xenon src/main.cpp
         src/Combat.cpp
         src/Effects.cpp
         src/BitmapText.cpp
+        include/ShooterGame.h
+        src/ShooterGame.cpp
 )
 
 #include(tests.cmake)

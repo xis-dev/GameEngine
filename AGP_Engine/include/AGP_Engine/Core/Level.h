@@ -72,10 +72,11 @@ namespace AGPEngine {
         std::vector<std::unique_ptr<Entity>> m_entities{};
         std::unordered_map<std::string, Entity*> m_namedEntities{};
         std::vector<Entity*> m_entitiesToBeDestroyed{};
+        // TODO: Defer entity creation
+        std::vector<std::unique_ptr<Entity>> m_entitiesToBeCreated{};
 
         std::unique_ptr<PhysicsWorld2D> m_physicsWorld{nullptr};
 
         bool m_begun{false};
-        //std::unordered_map<std::iterator<>>
     };
 }
