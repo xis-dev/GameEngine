@@ -4,8 +4,6 @@
 
 
 #include "Enemy.h"
-
-#include <algorithm>
 #include <cmath>
 
 #include "glm/geometric.hpp"

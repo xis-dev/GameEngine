@@ -174,10 +174,10 @@ Entity* ShooterLevel::spawnEnemy(EnemyKind kind, glm::vec2 position, float direc
 void ShooterLevel::spawnExplosion(glm::vec2 position) {
     constexpr float pixels = 64.0f;
     const float fps = 24.0f;
-    const auto animation = getAnim(Tex::Explode64, 5, 2, fps, false);
+    const auto animation = getAnim(Tex::Explode, 5, 2, fps, false);
     if (!m_explosion || !m_explosion->isAlive()) {
         m_explosion = createEntity();
-        addSprite(m_explosion, Tex::Explode64, {pxToMeters(pixels), pxToMeters(pixels)}, animation);
+        addSprite(m_explosion, Tex::Explode, {pxToMeters(pixels), pxToMeters(pixels)}, animation);
         m_explosion->getComponent<Animator>()->pause();
     }
 
