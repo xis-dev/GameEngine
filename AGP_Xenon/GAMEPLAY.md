@@ -14,7 +14,7 @@ How the game logic is put together, and the engine quirks it works around.
 | `include/Projectile.h`, `src/Projectile.cpp` | Bullet data, off-screen cleanup |
 | `include/Pickup.h`, `src/Pickup.cpp` | Weapon / Shield / Speed / Life / Score / Invulnerability |
 | `include/Combat.h`, `src/Combat.cpp` | **All collision rules in one place** (`Combat::dispatch`) |
-| `include/Effects.h`, `src/Effects.cpp` | `Lifetime` (explosions), `ScrollingBackground` |
+| `include/Effects.h`, `src/Effects.cpp` | `Lifetime`, `ScrollingBackground` |
 | `include/BitmapText.h`, `src/BitmapText.cpp` | HUD text from `Font8x8.bmp` |
 
 ## Adding things

@@ -19,9 +19,7 @@ void Projectile::fixedUpdate(float deltaTime) {
     const auto& b = AGP_Xenon::worldBounds();
     constexpr float margin = 6.0f;
     if (std::abs(pos.x) > b.halfW + margin || std::abs(pos.y) > b.halfH + margin) {
-        if (auto* level = ShooterLevel::Get()) {
-            m_owner->destroy();
-        }
+        m_owner->destroy();
     }
 }
 

@@ -6,6 +6,7 @@
 
 #ifndef AGP_XENON_PROJECTILE_H
 #define AGP_XENON_PROJECTILE_H
+#include "AGP_Engine/Core/ECS/Entity.h"
 
 #endif //AGP_XENON_PROJECTILE_H
 
@@ -19,7 +20,7 @@ class Projectile : public AGPEngine::Component {
 
 
 public:
-    Projectile(float damage, bool fromPlayer) : damage(damage), fromPlayer(fromPlayer){}
+    Projectile(float damage, bool fromPlayer) : damage(damage), fromPlayer(fromPlayer) {}
 
     void fixedUpdate(float deltaTime) override;
     void onSensorTouchBegin(AGPEngine::RigidBody2D *other) override;

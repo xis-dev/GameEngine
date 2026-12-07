@@ -30,21 +30,11 @@ void ShooterGame::setup(AGPEngine::Engine& engine) {
     texMgr->load("assets/Graphics/galaxy2.bmp", AGPEngine::TextureLoadOptions{{.name = AGP_Xenon::Tex::Background}, {}, wrap});
 
     sprite(AGP_Xenon::Tex::Ship,         "Ship1.bmp");
-    sprite(AGP_Xenon::Tex::PlayerBullet, "playerjet.bmp");
+    sprite(AGP_Xenon::Tex::PlayerBullet, "missile.bmp");
     sprite(AGP_Xenon::Tex::EnemyBullet,  "EnWeap6.bmp");
-    sprite(AGP_Xenon::Tex::Drone,        "drone.bmp");
     sprite(AGP_Xenon::Tex::Rusher,       "rusher.bmp");
     sprite(AGP_Xenon::Tex::Loner,       "LonerA.bmp");
-    sprite(AGP_Xenon::Tex::Explode16,    "explode16.bmp");
-    sprite(AGP_Xenon::Tex::Explode32,    "explode32.bmp");
-    sprite(AGP_Xenon::Tex::Explode64,    "explode64.bmp");
-    sprite(AGP_Xenon::Tex::PUWeapon,     "PUWeapon.bmp");
-    sprite(AGP_Xenon::Tex::PUShield,     "PUShield.bmp");
-    sprite(AGP_Xenon::Tex::PUSpeed,      "PUSpeed.bmp");
-    sprite(AGP_Xenon::Tex::PUScore,      "PUScore.bmp");
-    sprite(AGP_Xenon::Tex::PUInvuln,     "PUInvuln.bmp");
-    sprite(AGP_Xenon::Tex::PULife,       "PULife.bmp");
-    sprite(AGP_Xenon::Tex::Font,         "Font8x8.bmp");
+    sprite(AGP_Xenon::Tex::Explode,    "explode64.bmp");
 
     ShooterLevel level{};
 }

@@ -3,6 +3,7 @@
 #include <cstdlib>
 #include <format>
 #include <iostream>
+#include <random>
 
 template <typename... Args>
 [[noreturn]] inline void agp_assert_fail(const char* expr, const char* file, int line,
@@ -33,4 +34,11 @@ namespace AGPEngine {
         [[maybe_unused]] std::string message{};
     };
 
+    struct Math {
+        static float RandomRange(float min, float max) {
+            return std::uniform_real_distribution(min, max)(RandomGenerator);
+        }
+
+        inline static std::mt19937 RandomGenerator{std::random_device{}()};
+    };
 }

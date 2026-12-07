@@ -25,12 +25,6 @@
 using namespace AGPEngine;
 using namespace AGP_Xenon;
 
-namespace {
-    // Ship1.bmp is 7 banking frames: 3 is flying straight. If the ship leans the wrong way when you steer,
-    // flip this to false.
-    constexpr bool LowFramesAreLeft = true;
-}
-
 void ShooterCharacter::onBegin(const Level &level) {
     Component::onBegin(level);
 
@@ -48,7 +42,7 @@ void ShooterCharacter::onBegin(const Level &level) {
 
     // Kinematic body that we steer with velocity. Hitbox is smaller than the sprite, like in the arcade original.
     // The transform position was set by ShooterLevel::spawnPlayer before this component was added.
-    m_rigidBody = addBody(m_owner, RigidBody2D::BodyType::Kinematic, {0.9f, 1.2f}, Layer::Player,
+    m_rigidBody = addBodyWithBox(m_owner, RigidBody2D::BodyType::Kinematic, {0.9f, 1.2f}, Layer::Player,
                       Layer::World | Layer::Enemy | Layer::EnemyProjectile | Layer::Default,
                       {0.0f, 0.0f}, false, true);
 
@@ -87,12 +81,11 @@ void ShooterCharacter::fixedUpdate(float deltaTime) {
     // Lean into the turn
     m_bank += (ax - m_bank) * std::min(1.0f, deltaTime * 10.0f);
     int frame = 3 + static_cast<int>(std::lround(m_bank * 3.0f));
-    if (!LowFramesAreLeft) frame = 6 - frame;
     setBankFrame(std::clamp(frame, 0, 6));
 
-    // Hold to fire. Polling the held state (instead of "was pressed this frame") is safe in the fixed update.
     m_fireCooldown -= deltaTime;
-    const bool wantsFire = input.isKeyDown(Key::Space) || input.isKeyDown(Key::J) || input.isKeyDown(Key::LeftCtrl);
+    // TODO: Add gamepad input
+    const bool wantsFire = input.isKeyDown(Key::Space) ;
     if (wantsFire && m_fireCooldown <= 0.0f) {
         fire();
         m_fireCooldown = Tuning::PlayerFireInterval;
@@ -106,28 +99,10 @@ void ShooterCharacter::fire() {
     const glm::vec2 pos = m_owner->transform->getPosition();
     const float speed = Tuning::PlayerBulletSpeed;
 
-    // (offset from the ship, velocity)
-    std::vector<std::pair<glm::vec2, glm::vec2>> shots;
-    switch (m_weaponLevel) {
-        case 1:
-            shots = {{{0.0f, 4.0f}, {0.0f, speed}}};
-            break;
-        case 2:
-            shots = {{{-1.6f, 3.0f}, {0.0f, speed}}, {{1.6f, 3.0f}, {0.0f, speed}}};
-            break;
-        case 3:
-            shots = {{{0.0f, 4.0f}, {0.0f, speed}},
-                     {{-1.8f, 3.0f}, {-9.0f, speed - 4.0f}}, {{1.8f, 3.0f}, {9.0f, speed - 4.0f}}};
-            break;
-        default:
-            shots = {{{-1.2f, 4.0f}, {0.0f, speed}}, {{1.2f, 4.0f}, {0.0f, speed}},
-                     {{-2.6f, 2.5f}, {-11.0f, speed - 6.0f}}, {{2.6f, 2.5f}, {11.0f, speed - 6.0f}}};
-            break;
-    }
+    // (offset from the ship and velocity)
+    std::pair<glm::vec2, glm::vec2> shot = {{0.0f, 4.0f}, {0.0f, speed}};
 
-    for (const auto& [offset, velocity] : shots) {
-        level->spawnPlayerBullet(pos + offset, velocity, Tuning::PlayerBulletDamage);
-    }
+    level->spawnPlayerBullet(pos + shot.first, shot.second, Tuning::PlayerBulletDamage);
 }
 
 void ShooterCharacter::setBankFrame(int frame) {

@@ -4,8 +4,6 @@
 
 
 #include "Enemy.h"
-
-#include <algorithm>
 #include <cmath>
 
 #include "glm/geometric.hpp"
@@ -20,7 +18,7 @@ void Enemy::onBegin(const Level& level) {
     Component::onBegin(level);
     m_body = m_owner->getComponent<RigidBody2D>();
     // Stagger first shots so a pair of Loners doesn't fire in unison
-    m_fireTimer = 0.8f + std::fmod(std::abs(m_phase), 1.0f);
+    m_fireTimer = 0.8f + Math::RandomRange(0.0f, 0.3f);
 }
 
 void Enemy::fixedUpdate(float deltaTime) {
@@ -37,25 +35,16 @@ void Enemy::fixedUpdate(float deltaTime) {
 
     switch (m_kind) {
         case EnemyKind::Rusher: {
-            velocity.y = -26.0f;
+            velocity.y = AGP_Xenon::Tuning::RusherSpeed * m_direction;
             break;
         }
         case EnemyKind::Loner: {
-            // TODO: Loner should just move horizontally
-            const float hoverY = bounds.halfH * 0.45f;
-            if (!m_hovering && pos.y <= hoverY) m_hovering = true;
-
-            if (!m_hovering) {
-                velocity.y = -8.0f;
-            } else {
-                m_hoverTime += deltaTime;
-                velocity.x = 5.0f * std::cos(m_hoverTime * 0.9f + m_phase);
-                // After a while it gets bored and flies off the bottom of the screen
-                velocity.y = m_hoverTime > 7.0f ? -10.0f : 0.0f;
-            }
+            velocity.x = AGP_Xenon::Tuning::LonerSpeed * m_direction;
 
             m_fireTimer -= deltaTime;
-            if (m_fireTimer <= 0.0f && pos.y < bounds.halfH - 2.0f) {
+            const float visibleHalfWidth = bounds.halfW - AGP_Xenon::pxToMeters(64.0f);
+            if (m_fireTimer <= 0.0f && pos.y < bounds.halfH - 2.0f &&
+                std::abs(pos.x) <= visibleHalfWidth) {
                 fireAtPlayer();
                 m_fireTimer = 1.4f;
             }
@@ -65,8 +54,12 @@ void Enemy::fixedUpdate(float deltaTime) {
 
     m_body->setLinearVelocity(velocity.x, velocity.y);
 
-    // Left the screen without being shot: remove silently (no score, no explosion)
-    if (level && (pos.y < -bounds.halfH - 8.0f || std::abs(pos.x) > bounds.halfW + 14.0f)) {
+    const float halfWidth = AGP_Xenon::pxToMeters(64.0f);
+    const float halfHeight = m_kind == EnemyKind::Rusher ? AGP_Xenon::pxToMeters(32.0f)
+                                                         : AGP_Xenon::pxToMeters(64.0f);
+    // Remove enemies once their full sprite has cleared the viewport.
+    if (level && (std::abs(pos.y) > bounds.halfH + halfHeight ||
+                  std::abs(pos.x) > bounds.halfW + halfWidth)) {
         level->destroyEntity(m_owner);
     }
 }

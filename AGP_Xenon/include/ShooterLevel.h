@@ -31,9 +31,8 @@ public:
     AGPEngine::Entity* spawnPlayer(bool invulnerable);
     AGPEngine::Entity* spawnPlayerBullet(glm::vec2 position, glm::vec2 velocity, float damage);
     AGPEngine::Entity* spawnEnemyBullet(glm::vec2 position, glm::vec2 velocity);
-    AGPEngine::Entity* spawnEnemy(EnemyKind kind, glm::vec2 position, float phase = 0.0f);
-    enum class ExplosionSize { Small, Medium, Large };
-    AGPEngine::Entity* spawnExplosion(glm::vec2 position, ExplosionSize size);
+    AGPEngine::Entity* spawnEnemy(EnemyKind kind, glm::vec2 position, float direction);
+    void spawnExplosion(glm::vec2 position);
 
     // Game events
     void onPlayerDied();
@@ -58,9 +57,6 @@ private:
     void runNextPattern();
     void flushSchedule(float deltaTime);
     void restart();
-    void updateHud();
-    float randomRange(float a, float b);
-    bool chance(float probability);
 
     static ShooterLevel* Instance;
 
@@ -68,14 +64,13 @@ private:
     std::vector<Scheduled> m_scheduled{};
 
     AGPEngine::Entity* m_player{nullptr};
+    AGPEngine::Entity* m_explosion{nullptr};
     Phase m_phase{Phase::Playing};
     float m_phaseTimer{0.0f};
     float m_spawnTimer{2.0f};
-    int m_patternIndex{0};
     int m_difficulty{0};
 
     int m_score{0};
     int m_lives{3};
 
-    std::mt19937 m_rng{std::random_device{}()};
 };

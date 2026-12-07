@@ -10,8 +10,7 @@ enum class EnemyKind {
 // Movement + shooting behaviour. Sprite, collider and Health are added by ShooterLevel::spawnEnemy.
 class Enemy : public AGPEngine::Component {
 public:
-    // `phase` offsets the sine wave so formations can cross each other
-    explicit Enemy(EnemyKind kind, float phase = 0.0f) : m_kind(kind), m_phase(phase) {}
+    Enemy(EnemyKind kind, float direction) : m_kind(kind), m_direction(direction) {}
 
     void onBegin(const AGPEngine::Level& level) override;
     void fixedUpdate(float deltaTime) override;
@@ -19,16 +18,14 @@ public:
 
     void onContactBegin(AGPEngine::RigidBody2D* other) override;
 
-    [[nodiscard]] EnemyKind kind() const { return m_kind; }
+    [[nodiscard]] EnemyKind getKind() const { return m_kind; }
 
 private:
     void fireAtPlayer() const;
 
     EnemyKind m_kind;
-    float m_phase{0.0f};
+    float m_direction;
     float m_time{0.0f};
     float m_fireTimer{1.0f};
-    float m_hoverTime{0.0f};
-    bool m_hovering{false};
     AGPEngine::RigidBody2D* m_body{nullptr};
 };

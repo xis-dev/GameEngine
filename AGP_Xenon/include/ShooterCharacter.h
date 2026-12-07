@@ -13,7 +13,7 @@ namespace AGPEngine {
     class SpriteRenderer;
 }
 
-// The player's ship: movement (WASD / arrow keys), banking animation and shooting (Space / J / Left Ctrl, hold to fire).
+// The player's ship: movement (WASD / arrow keys), banking animation and shooting (Space, hold to fire).
 class ShooterCharacter: public AGPEngine::Component {
 public:
     void onBegin(const AGPEngine::Level &level) override;
@@ -22,14 +22,12 @@ public:
     void onSensorTouchBegin(AGPEngine::RigidBody2D* other) override;
     void onContactBegin(AGPEngine::RigidBody2D* other) override;
 
-    // Pickups
     void upgradeWeapon();
     void addSpeed();
 
     [[nodiscard]] int weaponLevel() const { return m_weaponLevel; }
     [[nodiscard]] Health* health() const { return m_health; }
 
-    // World units / second
     float m_speed = 30.0f;
     AGPEngine::RigidBody2D* m_rigidBody{nullptr};
     AGPEngine::SpriteRenderer* m_spriteRenderer{nullptr};
