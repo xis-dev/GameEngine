@@ -24,6 +24,8 @@ void ShooterGame::setup(AGPEngine::Engine& engine) {
         texMgr->load(std::string("assets/Graphics/") + file, AGPEngine::TextureLoadOptions{{.name = name}, magenta});
     };
 
+    sprite(AGP_Xenon::Tex::Blocks, "Blocks.bmp");
+
     // The background scrolls, so it must wrap (and is therefore kept out of the atlas)
     AGPEngine::SamplerInfo wrap;
     wrap.xWrap = wrap.yWrap = AGPEngine::SamplerInfo::WrapType::MirroredRepeat;

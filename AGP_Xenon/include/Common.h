@@ -24,6 +24,7 @@ namespace AGP_Xenon {
     // Names the textures are registered under in createGame() (main.cpp)
     namespace Tex {
         inline constexpr const char* Background   = "shooterBackground";
+        inline constexpr const char* Blocks = "blocks";
         inline constexpr const char* Ship         = "playerIdle";
         inline constexpr const char* PlayerBullet = "playerBullet";
         inline constexpr const char* EnemyBullet  = "enemyBullet";
