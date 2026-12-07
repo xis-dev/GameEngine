@@ -47,6 +47,15 @@ void ShooterLevel::onGameBegin() {
     sR->setZLayer(15);
     background->addComponent<ScrollingBackground>(Tuning::BackgroundScroll);
 
+
+    auto* rock = createEntity("rock");
+    rock->transform->setPosition({0.0f, 0.0f});
+
+    rock->addComponent<ParallaxRock>(2.0f, worldBounds().halfH);
+
+    auto* sprite = rock->addComponent<SpriteRenderer>(Engine::GetTextureManager()->getHandle("rockSheet"));
+
+
     m_score = 0;
     m_lives = Tuning::StartingLives;
     spawnPlayer(false);
@@ -305,3 +314,4 @@ void ShooterLevel::restart() {
 
 void ShooterLevel::updateHud() {
 }
+

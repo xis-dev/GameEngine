@@ -31,3 +31,15 @@ private:
     float m_speed{0.05f};
     AGPEngine::SpriteRenderer* m_sprite{nullptr};
 };
+
+class ParallaxRock : public AGPEngine::Component {
+public:
+    ParallaxRock(float speed, float halfHeight)
+        : m_speed(speed), m_halfHeight(halfHeight) {}
+
+    void update(float deltaTime) override;
+
+private:
+    float m_speed{1.0f};
+    float m_halfHeight{1.0f};
+};
