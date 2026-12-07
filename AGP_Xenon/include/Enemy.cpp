@@ -42,7 +42,9 @@ void Enemy::fixedUpdate(float deltaTime) {
             velocity.x = AGP_Xenon::Tuning::LonerSpeed * m_direction;
 
             m_fireTimer -= deltaTime;
-            if (m_fireTimer <= 0.0f && pos.y < bounds.halfH - 2.0f) {
+            const float visibleHalfWidth = bounds.halfW - AGP_Xenon::pxToMeters(64.0f);
+            if (m_fireTimer <= 0.0f && pos.y < bounds.halfH - 2.0f &&
+                std::abs(pos.x) <= visibleHalfWidth) {
                 fireAtPlayer();
                 m_fireTimer = 1.4f;
             }
@@ -52,8 +54,12 @@ void Enemy::fixedUpdate(float deltaTime) {
 
     m_body->setLinearVelocity(velocity.x, velocity.y);
 
-    // Left the screen without being shot: remove silently (no score, no explosion)
-    if (level && (std::abs(pos.y) > bounds.halfH + 8.0f || std::abs(pos.x) > bounds.halfW + 14.0f)) {
+    const float halfWidth = AGP_Xenon::pxToMeters(64.0f);
+    const float halfHeight = m_kind == EnemyKind::Rusher ? AGP_Xenon::pxToMeters(32.0f)
+                                                         : AGP_Xenon::pxToMeters(64.0f);
+    // Remove enemies once their full sprite has cleared the viewport.
+    if (level && (std::abs(pos.y) > bounds.halfH + halfHeight ||
+                  std::abs(pos.x) > bounds.halfW + halfWidth)) {
         level->destroyEntity(m_owner);
     }
 }

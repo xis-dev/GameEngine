@@ -34,11 +34,27 @@ void ShooterLevel::onGameBegin() {
     Level::onGameBegin();
     Instance = this;
 
-    auto winSize = Engine::GetWindow()->getSize();
+    int pixelWidth{};
+    int pixelHeight{};
+    Engine::GetWindow()->getPixelSize(pixelWidth, pixelHeight);
     auto& bounds = worldBounds();
-    // The camera shows windowPixels / PixelsPerMeter units in total, so the visible half extent is half of that
-    bounds.halfW = PhysicsWorld2D::Units::toMeters(static_cast<float>(winSize.first)) * 0.5f;
-    bounds.halfH = PhysicsWorld2D::Units::toMeters(static_cast<float>(winSize.second)) * 0.5f;
+    bounds.halfW = PhysicsWorld2D::Units::toMeters(static_cast<float>(pixelWidth)) * 0.5f;
+    bounds.halfH = PhysicsWorld2D::Units::toMeters(static_cast<float>(pixelHeight)) * 0.5f;
+
+    constexpr float wallHalfThickness = 0.5f;
+    const float playerHalfWidth = pxToMeters(64.0f);
+    for (const float side : {-1.0f, 1.0f}) {
+        auto* wall = createEntity();
+        wall->transform->setPosition({side * (bounds.halfW - playerHalfWidth + wallHalfThickness),
+                                      0.0f});
+        auto* body = addBodyWithBox(wall, RigidBody2D::BodyType::Dynamic,
+                                    {wallHalfThickness, bounds.halfH + 10.0f},
+                                    Layer::World, Layer::Player);
+        auto settings = body->getSettings();
+        settings.motionLocks.linearX = true;
+        settings.motionLocks.linearY = true;
+        body->changeSettings(settings);
+    }
 
     background = createEntity("background");
     // The quad is 1x1 units, so scale is the full size
@@ -243,19 +259,22 @@ void ShooterLevel::gameDirector(float deltaTime) {
 
 void ShooterLevel::runNextPattern() {
     const auto& bounds = worldBounds();
-    const float spawnY = bounds.halfH + 4.0f;
-    const float edge = bounds.halfW - (bounds.halfW / 2);
+    const float rusherHalfHeight = pxToMeters(32.0f);
+    const float spawnY = bounds.halfH + rusherHalfHeight - 0.1f;
+    const float rusherHalfWidth = pxToMeters(64.0f);
 
-    // Randomly choose between the two enemies
+    // Randomly choose between the two enemy patterns.
     switch (std::uniform_int_distribution(0, 1)(Math::RandomGenerator)) {
         case 0: {
             // Rushers enter from either vertical edge.
             const int count = std::min(2 + (m_difficulty * 2) / 6, 5);
             for (int i = 0; i < count; ++i) {
-                const float x = Math::RandomRange(-edge * 2.0f, edge * 2.0f);
+                const float x = Math::RandomRange(-bounds.halfW + rusherHalfWidth,
+                                                  bounds.halfW - rusherHalfWidth);
                 const bool fromTop = std::uniform_int_distribution(0, 1)(Math::RandomGenerator) == 0;
                 const float y = fromTop ? spawnY : -spawnY;
                 const float direction = fromTop ? -1.0f : 1.0f;
+                // Schedule delayed spawn so they arent synced
                 schedule(0.5f * static_cast<float>(i), [x, y, direction](ShooterLevel& l) {
                     l.spawnEnemy(EnemyKind::Rusher, {x, y}, direction);
                 });
@@ -263,15 +282,20 @@ void ShooterLevel::runNextPattern() {
             break;
         }
         case 1: {
-            // Loners cross horizontally, with pairs approaching from opposite sides.
+            // Loners cross horizontally from a randomly chosen side.
             const float y = Math::RandomRange(-bounds.halfH * 0.3f, bounds.halfH * 0.5f);
             const float direction = std::uniform_int_distribution(0, 1)(Math::RandomGenerator) == 0 ? 1.0f : -1.0f;
-            const float x = direction > 0.0f ? -bounds.halfW - 4.0f : bounds.halfW + 4.0f;
+            const float lonerHalfWidth = pxToMeters(64.0f);
+            const float x = direction > 0.0f ? -bounds.halfW - lonerHalfWidth + 0.1f
+                                             : bounds.halfW + lonerHalfWidth - 0.1f;
             spawnEnemy(EnemyKind::Loner, {x, y}, direction);
-            if (m_difficulty > 8) {
-                spawnEnemy(EnemyKind::Loner, {-x, y}, -direction);
+            // Spawn second loner out of sync once at half difficulty
+            if (m_difficulty > (float)Tuning::MaxDifficulty * 0.5f) {
+                schedule(0.5f, [this, x, y, direction](ShooterLevel& l) {
+                    l.spawnEnemy(EnemyKind::Loner, {x, y}, -direction);
+                });
             }
-            break;
+                break;
         }
         default:
         break;

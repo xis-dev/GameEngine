@@ -26,8 +26,7 @@ using namespace AGPEngine;
 using namespace AGP_Xenon;
 
 namespace {
-    // Ship1.bmp is 7 banking frames: 3 is flying straight. If the ship leans the wrong way when you steer,
-    // flip this to false.
+    // Ship1.bmp is 7 banking frames: 3 is flying straight
     constexpr bool LowFramesAreLeft = true;
 }
 
@@ -87,7 +86,6 @@ void ShooterCharacter::fixedUpdate(float deltaTime) {
     // Lean into the turn
     m_bank += (ax - m_bank) * std::min(1.0f, deltaTime * 10.0f);
     int frame = 3 + static_cast<int>(std::lround(m_bank * 3.0f));
-    if (!LowFramesAreLeft) frame = 6 - frame;
     setBankFrame(std::clamp(frame, 0, 6));
 
     m_fireCooldown -= deltaTime;
