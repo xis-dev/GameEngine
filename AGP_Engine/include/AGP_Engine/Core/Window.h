@@ -1,72 +1,60 @@
 #pragma once
 
-
-#include <SDL3/SDL.h>
-#include <SDL3/SDL_events.h> //Just a guarantee events won't break
 #include <expected>
+#include <memory>
 #include <string>
+#include <utility>
 
-#include "AGP_Engine/Utility/Utility.h"
+#include "AGP_Engine/Graphics/GLContext.h"
 #include "AGP_Engine/Utility/Delegate.h"
+#include "AGP_Engine/Utility/Utility.h"
+
+union SDL_Event;
 
 namespace AGPEngine {
-
     class Window {
-
     public:
-        Window() = default;
+        Window();
         Window(const Window&) = delete;
         Window& operator=(const Window&) = delete;
-
         Window(Window&&) noexcept;
         Window& operator=(Window&&) noexcept;
-
         ~Window();
 
-        // Initialization for the overall window backend to allow creation of windows
-        // Must be called before any window creation
         static void InitializeBackend();
-        
-        // Window creation may fail, expected to error handle on failure
-        [[nodiscard]]static std::expected<Window, Error<Window>> Create(const std::string& title, int width, int height);
+        [[nodiscard]] static std::expected<Window, Error<Window>> Create(const std::string& title, int width, int height);
         static void CleanupBackend();
-        [[nodiscard]] static void* GetProcAddress(const char* name) ;
-        static void MakeRenderContext(const Window& window);
 
+        [[nodiscard]] GLContext* getGLContext() const;
         void swapBuffers() const;
-        [[nodiscard]] SDL_Window* getNativeWindow() const { return m_sdlWindow; }
 
         [[nodiscard]] std::pair<int, int> getSize() const;
-        void getPixelSize(int& w, int& h) const;
-        void setVsync(bool on);
+        void getPixelSize(int& width, int& height) const;
+        [[nodiscard]] std::pair<float, float> getMetersSize() const;
+        void setVsync(bool enabled);
 
         [[nodiscard]] bool isValid() const;
-
         void destroy();
+        void requestClose();
 
-
-void requestClose() {startCloseWindow();};
-
-        // Delegates
-        Delegate<SDL_Event> OnEvent{};
+        Delegate<const SDL_Event&> OnEvent{};
         Delegate<int, int> OnResized{};
         Delegate<> OnClosed{};
-        Delegate<bool> OnMinimizedState{}; // Returns true if minimized
+        Delegate<bool> OnMinimizedState{};
 
         void pollEvents();
-        bool shouldClose() const;
-    private:
-        // Private constructor to easily construct from SDL windows
-        explicit Window(SDL_Window* sdlWindow, SDL_GLContext sdlContext): m_sdlWindow(sdlWindow), m_glContext(sdlContext){}
-
+        [[nodiscard]] bool shouldClose() const;
 
     private:
-        SDL_Window* m_sdlWindow{nullptr};
-        SDL_GLContext m_glContext{nullptr};
+        struct Impl;
+        // Private constructor for easier init in window
+        Window(std::unique_ptr<Impl> impl);
+
+        std::unique_ptr<Impl> m_impl;
+
+        bool m_shouldClose{};
         static bool BackendIsInitialized;
-        bool m_shouldClose{false};
 
         void startCloseWindow();
     };
 }
-

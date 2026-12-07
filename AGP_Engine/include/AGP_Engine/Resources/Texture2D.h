@@ -36,6 +36,14 @@ namespace AGPEngine {
         std::vector<uint8_t> pixels{};
 
         size_t applyColorKey(const ColorKey& colorKey);
+        // Clear the image data from cpu side, granted it's already uploaded
+        void clearData(bool clearSize = false) {
+            pixels.clear();
+            if (clearSize) {
+                width = 0;
+                height = 0;
+            }
+        }
     };
 
     struct SamplerInfo {
@@ -82,6 +90,7 @@ namespace AGPEngine {
     template<>
     struct LoadDescriptorFor<Texture2D> {using type = TextureLoadOptions;};
 
+    // Region of the texture atlas, or a spritesheet
     struct Region {
         glm::vec2 offset;
         glm::vec2 scale;
@@ -93,6 +102,8 @@ namespace AGPEngine {
     };
 
     class Texture2D: public Resource<Texture2D> {
+        // Friend tex manager since there's things other classes that should be encapsulated but preferrably not to it
+        friend class TextureManager;
 
         using Handle = ResourceHandle<Texture2D>;
         // Since im using atlasing, non repeat textures can have the same uploaded gpu texture, lest their wrap mode is repeat
@@ -106,13 +117,11 @@ namespace AGPEngine {
 
         void destroy() override;
         Handle loadFromFile(const std::string &file, const LoadDescriptor &desc) override;
-        const GPUTexture2D& getGPUTex() const {return *m_gpuTexture;}
+        [[nodiscard]] const GPUTexture2D& getGPUTex() const {return *m_gpuTexture;}
 
-        const SamplerInfo& getSamplerInfo() const;
-        const TextureData& getTextureData() const;
+        [[nodiscard]] const SamplerInfo& getSamplerInfo() const;
+        [[nodiscard]] const TextureData& getTextureData() const;
 
-
-        friend class TextureManager;
     private:
         TextureData m_data{};
         SamplerInfo m_samplerInfo{};

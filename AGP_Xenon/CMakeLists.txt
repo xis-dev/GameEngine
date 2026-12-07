@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.25)
 
-add_executable(AGP_Xenon src/main.cpp
+add_executable(AGP_Xenon
         include/ShooterLevel.h
         src/ShooterLevel.cpp
         include/ShooterCharacter.h
@@ -24,8 +24,11 @@ add_executable(AGP_Xenon src/main.cpp
         src/Combat.cpp
         src/Effects.cpp
         src/BitmapText.cpp
+        include/ShooterGame.h
+        src/ShooterGame.cpp
 )
 
+# Tests, uncomment to enable
 #include(tests.cmake)
 
 target_include_directories(AGP_Xenon PRIVATE

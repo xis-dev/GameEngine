@@ -1,21 +1,33 @@
-#include "AGP_Engine/Core/Engine.h"
-#include "AGP_Engine/Resources/ResourceLoadDescriptor.h"
+#include "include/ShooterGame.h"
+
 #include "include/ShooterLevel.h"
 #include "include/XenonCommon.h"
 
-void AGPEngine::createGame() {
-    Engine engine{512, 512, "AGPEngine", false};
-    auto* tm = Engine::GetTextureManager();
+std::unique_ptr<AGPEngine::Game> AGPEngine::createGame() {
+    return std::make_unique<ShooterGame>();
+}
 
-    const ColorKey magenta{255, 0, 255, 0};
+AGPEngine::EngineConfig ShooterGame::config() const {
+    return {
+        .windowWidth = 512,
+        .windowHeight = 512,
+        .windowTitle = "Xenon Shooter",
+    };
+}
+
+void ShooterGame::setup(AGPEngine::Engine& engine) {
+
+    auto texMgr = engine.getTextureManager();
+    const AGPEngine::ColorKey magenta{255, 0, 255, 0};
+    // Lambda to easily load textures
     auto sprite = [&](const char* name, const char* file) {
-        tm->load(std::string("assets/Graphics/") + file, TextureLoadOptions{{.name = name}, magenta});
+        texMgr->load(std::string("assets/Graphics/") + file, AGPEngine::TextureLoadOptions{{.name = name}, magenta});
     };
 
     // The background scrolls, so it must wrap (and is therefore kept out of the atlas)
-    SamplerInfo wrap;
-    wrap.xWrap = wrap.yWrap = SamplerInfo::WrapType::MirroredRepeat;
-    tm->load("assets/Graphics/galaxy2.bmp", TextureLoadOptions{{.name = Xenon::Tex::Background}, {}, wrap});
+    AGPEngine::SamplerInfo wrap;
+    wrap.xWrap = wrap.yWrap = AGPEngine::SamplerInfo::WrapType::MirroredRepeat;
+    texMgr->load("assets/Graphics/galaxy2.bmp", AGPEngine::TextureLoadOptions{{.name = Xenon::Tex::Background}, {}, wrap});
 
     sprite(Xenon::Tex::Ship,         "Ship1.bmp");
     sprite(Xenon::Tex::PlayerBullet, "playerjet.bmp");
@@ -37,5 +49,8 @@ void AGPEngine::createGame() {
     sprite(Xenon::Tex::Font,         "Font8x8.bmp");
 
     ShooterLevel level{};
-    engine.run(level);
+}
+
+std::unique_ptr<AGPEngine::Level> ShooterGame::createFirstLevel() {
+    return std::make_unique<ShooterLevel>();
 }

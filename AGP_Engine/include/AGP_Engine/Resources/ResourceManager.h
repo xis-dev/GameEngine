@@ -18,8 +18,8 @@ namespace AGPEngine {
     public:
         virtual ~ResourceManager() = default;
 
-        // TODO: Resource loading from here should not be possible during game runtime
         // Templated load descriptor so inheriting managers can have extensions to their descriptor
+        // Loading from here should be avoided during game runtime, possible but could be expensive
         virtual ResourceHandle<T> load(const std::string& file, const LoadDescriptorForT<T>& desc);
         T* get(const ResourceHandle<T>& handle)  const {
             auto it = m_resources.find(handle);
@@ -45,6 +45,7 @@ namespace AGPEngine {
     ResourceHandle<T> ResourceManager<T>::load(const std::string &file, const LoadDescriptorForT<T> &desc) {
 
         auto fileAsHandle = ResourceHandle<T>{file};
+        // Return cached resource handle, it already exists and should not be reloaded
         if (m_resources.contains(fileAsHandle) && desc.reloadIfExists == false) {
             return fileAsHandle;
         }

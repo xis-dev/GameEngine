@@ -1,141 +1,183 @@
-#include "Core/Window.h"
+#include "AGP_Engine/Core/Window.h"
+
 #include <SDL3/SDL.h>
+
 #include <iostream>
 #include <utility>
 
-#include "Utility/Utility.h"
+#include "AGP_Engine/Physics/PhysicsWorld2D.h"
 
 namespace AGPEngine {
 
+struct Window::Impl {
+    SDL_Window* nativeWindow{};
+    std::unique_ptr<GLContext> glContext{};
+
+    ~Impl() {
+        glContext.reset();
+        if (nativeWindow) SDL_DestroyWindow(nativeWindow);
+    }
+};
+
 bool Window::BackendIsInitialized = false;
 
-void Window::startCloseWindow() {
-    m_shouldClose = true;
-    OnClosed.broadcast();
+Window::Window() = default;
+Window::Window(std::unique_ptr<Impl> impl) : m_impl(std::move(impl)) {}
+Window::Window(Window&&) noexcept = default;
+Window& Window::operator=(Window&&) noexcept = default;
+Window::~Window() = default;
+
+void Window::InitializeBackend() {
+    if (BackendIsInitialized) return;
+    if (!SDL_Init(SDL_INIT_VIDEO)) {
+        std::cerr << "AGP_ENGINE::WINDOW: SDL_Init failed: " << SDL_GetError() << '\n';
+        return;
+    }
+    BackendIsInitialized = true;
 }
 
-
-std::expected<Window, Error<Window>> Window::Create(const std::string& title, int width, int height) {
+std::expected<Window, Error<Window>> Window::Create(
+    const std::string& title, int width, int height) {
+    InitializeBackend();
     if (!BackendIsInitialized) {
-        if (!SDL_Init(SDL_INIT_VIDEO)) {
-            return std::unexpected{ Error<Window>{ .message = std::string("SDL_Init failed: ") + SDL_GetError() } };
-        }
-        BackendIsInitialized = true;
+        return std::unexpected{Error<Window>{.message = std::string("SDL_Init failed: ") + SDL_GetError()}};
     }
 
-    // Request GL 4.3 Core BEFORE window creation
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 4);
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 3);
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
     SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
     SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 24);
 
-
 #ifdef DEBUG
-    // Debug context so the driver reports GL errors through the debug callback
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_FLAGS, SDL_GL_CONTEXT_DEBUG_FLAG);
 #endif
 
-    SDL_Window* win = SDL_CreateWindow(title.c_str(), width, height, SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE);
-    if (!win) {
-        return std::unexpected{ Error<Window>{ .message = std::string("SDL_CreateWindow failed: ") + SDL_GetError() } };
+    auto impl = std::make_unique<Impl>();
+    impl->nativeWindow = SDL_CreateWindow(
+        title.c_str(), width, height, SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE);
+    if (!impl->nativeWindow) {
+        return std::unexpected{Error<Window>{
+            .message = std::string("SDL_CreateWindow failed: ") + SDL_GetError()}};
     }
 
-    SDL_GLContext ctx = SDL_GL_CreateContext(win);
-    if (!ctx) {
-        SDL_DestroyWindow(win);
-        return std::unexpected{ Error<Window>{ .message = std::string("SDL_GL_CreateContext failed: ") + SDL_GetError() } };
+    impl->glContext.reset();
+    impl->glContext = std::unique_ptr<GLContext>(new GLContext(impl->nativeWindow));
+
+    if (!impl->glContext->isValid()) {
+        return std::unexpected{Error<Window>{
+            .message = std::string("SDL_GL_CreateContext failed: ") + SDL_GetError()}};
     }
 
-    return Window{ win, ctx };
+    if (!impl->glContext->makeCurrent()) {
+        return std::unexpected{Error<Window>{
+            .message = std::string("SDL_GL_MakeCurrent failed: ") + SDL_GetError()}};
+    }
+
+    return Window{std::move(impl)};
 }
 
 void Window::CleanupBackend() {
-    if (BackendIsInitialized) {
-        SDL_Quit();
-        BackendIsInitialized = false;
-    }
+    if (!BackendIsInitialized) return;
+    SDL_Quit();
+    BackendIsInitialized = false;
 }
 
-void* Window::GetProcAddress(const char* name) {
-    return reinterpret_cast<void*>(SDL_GL_GetProcAddress(name));
+GLContext* Window::getGLContext() const {
+    return m_impl ? m_impl->glContext.get() : nullptr;
 }
-void Window::MakeRenderContext(const Window& win)  { SDL_GL_MakeCurrent(win.m_sdlWindow, win.m_glContext); }
-void Window::swapBuffers() const  { SDL_GL_SwapWindow(m_sdlWindow); }
+
+void Window::swapBuffers() const {
+    if (auto* context = getGLContext()) context->swapBuffers();
+}
+
 std::pair<int, int> Window::getSize() const {
-    int w, h;
-    SDL_GetWindowSize(m_sdlWindow, &w, &h);
-    return {w, h};
+    if (!m_impl || !m_impl->nativeWindow) return {0, 0};
+    int width{}, height{};
+    SDL_GetWindowSize(m_impl->nativeWindow, &width, &height);
+    return {width, height};
 }
-void Window::getPixelSize(int& w, int& h) const { SDL_GetWindowSizeInPixels(m_sdlWindow, &w, &h); }
 
-
-void Window::setVsync(bool on) {
-    // Only matters if it's the current context
-    if (m_glContext == SDL_GL_GetCurrentContext()) {
-        SDL_GL_SetSwapInterval(on);   // vsync
+void Window::getPixelSize(int& width, int& height) const {
+    width = 0;
+    height = 0;
+    if (m_impl && m_impl->nativeWindow) {
+        SDL_GetWindowSizeInPixels(m_impl->nativeWindow, &width, &height);
     }
-
 }
 
-bool Window::isValid() const { return m_sdlWindow != nullptr;}
+std::pair<float, float> Window::getMetersSize() const {
+    int width{}, height{};
+    getPixelSize(width, height);
+    return {
+        PhysicsWorld2D::Units::toMeters(static_cast<float>(width)),
+        PhysicsWorld2D::Units::toMeters(static_cast<float>(height))
+    };
+}
+
+void Window::setVsync(bool enabled) {
+    if (auto* context = getGLContext(); context && !context->setVsync(enabled)) {
+        std::cerr << "AGP_ENGINE::WINDOW: Failed to set swap interval: " << SDL_GetError() << '\n';
+    }
+}
+
+bool Window::isValid() const {
+    return m_impl && m_impl->nativeWindow && m_impl->glContext && m_impl->glContext->isValid();
+}
 
 void Window::destroy() {
-    if (m_glContext) {
-        SDL_GL_DestroyContext(m_glContext);
-        m_glContext = nullptr;
-    }
-    if (m_sdlWindow) {
-        SDL_DestroyWindow(m_sdlWindow);
-        m_sdlWindow = nullptr;
-    }
+    m_impl.reset();
+}
+
+void Window::startCloseWindow() {
+    m_shouldClose = true;
+    OnClosed.broadcast();
+}
+
+void Window::requestClose() {
+    startCloseWindow();
 }
 
 void Window::pollEvents() {
+    if (!m_impl || !m_impl->nativeWindow) return;
+
     SDL_Event event;
+    const SDL_WindowID windowId = SDL_GetWindowID(m_impl->nativeWindow);
     while (SDL_PollEvent(&event)) {
-        OnEvent.broadcast(event); // Keyboard and mouse events are handled by the InputManager.
+        OnEvent.broadcast(event);
+        if (event.type == SDL_EVENT_QUIT) {
+            startCloseWindow();
+            continue;
+        }
+
         switch (event.type) {
-            case SDL_EVENT_QUIT:
-                startCloseWindow();
-                break;
-
-            case SDL_EVENT_WINDOW_RESIZED:
-                OnResized.broadcast(event.window.data1, event.window.data2);
-                break;
-
-                // TODO: These would actually be abstracted in input manager and then window subscribes to those
             case SDL_EVENT_KEY_DOWN:
-                if (event.key.key == SDLK_ESCAPE) {
+                if (event.key.windowID == windowId && event.key.scancode == SDL_SCANCODE_ESCAPE) {
                     OnClosed.broadcast();
                 }
                 break;
-
+            case SDL_EVENT_WINDOW_RESIZED:
+                if (event.window.windowID == windowId) {
+                    OnResized.broadcast(event.window.data1, event.window.data2);
+                }
+                break;
+            case SDL_EVENT_WINDOW_MINIMIZED:
+                if (event.window.windowID == windowId) OnMinimizedState.broadcast(true);
+                break;
+            case SDL_EVENT_WINDOW_RESTORED:
+                if (event.window.windowID == windowId) OnMinimizedState.broadcast(false);
+                break;
+            case SDL_EVENT_WINDOW_CLOSE_REQUESTED:
+                if (event.window.windowID == windowId) startCloseWindow();
+                break;
             default:
                 break;
         }
     }
 }
 
-bool Window::shouldClose() const {return m_shouldClose;}
-
-Window::~Window() {
-    if (isValid()) {
-        destroy();
-    }
-}
-Window::Window(Window&& w) noexcept
-    : m_sdlWindow(std::exchange(w.m_sdlWindow, nullptr))
-    , m_glContext(std::exchange(w.m_glContext, nullptr)) {}
-
-Window& Window::operator=(Window&& w) noexcept {
-    if (this != &w) {
-        if (m_glContext) SDL_GL_DestroyContext(m_glContext);
-        if (m_sdlWindow) SDL_DestroyWindow(m_sdlWindow);
-        m_sdlWindow = std::exchange(w.m_sdlWindow, nullptr);
-        m_glContext = std::exchange(w.m_glContext, nullptr);
-    }
-    return *this;
+bool Window::shouldClose() const {
+    return m_shouldClose;
 }
 
-} // namespace AGPEngine
+}
