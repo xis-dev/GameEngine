@@ -248,6 +248,7 @@ void RigidBody2D::rebuildShape() {
     destroyShape();
     if (!m_collisionShape) return;
 
+
     b2ShapeDef shapeDef = toB2dShapeDef(m_collisionSettings);
     shapeDef.material = PhysicsMaterial::ToB2d(m_material);
     m_nativeShapeId = b2CreatePolygonShape(

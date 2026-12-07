@@ -1,12 +1,4 @@
 cmake_minimum_required(VERSION 3.25)
-project(AGP_Xenon)
-
-set(CMAKE_CXX_STANDARD 23)
-set(CMAKE_CXX_STANDARD_REQUIRED ON)
-
-set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
-
-add_subdirectory(../AGP_Engine AGP_Engine)
 
 add_executable(AGP_Xenon src/main.cpp
         include/ShooterLevel.h
@@ -36,11 +28,31 @@ add_executable(AGP_Xenon src/main.cpp
 
 #include(tests.cmake)
 
-target_include_directories(${PROJECT_NAME} PRIVATE
-    ${PROJECT_SOURCE_DIR}
+target_include_directories(AGP_Xenon PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}
 )
 target_link_libraries(
-        ${PROJECT_NAME} PUBLIC
+        AGP_Xenon PRIVATE AGP_Engine)
 
-        AGP_Engine
+engine_add_runtime_files(AGP_Xenon)
+add_custom_command(TARGET AGP_Xenon POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_directory
+        ${CMAKE_CURRENT_SOURCE_DIR}/assets
+        $<TARGET_FILE_DIR:AGP_Xenon>/assets
 )
+
+# When started from Visual Studio or Xcode, run the game from its own folder.
+set_target_properties(AGP_Xenon PROPERTIES
+        VS_DEBUGGER_WORKING_DIRECTORY  "$<TARGET_FILE_DIR:AGP_Xenon>"
+        XCODE_SCHEME_WORKING_DIRECTORY "$<TARGET_FILE_DIR:AGP_Xenon>"
+)
+
+# Copy the ASAN DLL to the game folder.
+if (MSVC AND ENGINE_ENABLE_ASAN)
+    get_filename_component(MSVC_BIN_DIR "${CMAKE_CXX_COMPILER}" DIRECTORY)
+    add_custom_command(TARGET AGP_Xenon POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "${MSVC_BIN_DIR}/clang_rt.asan_dynamic-x86_64.dll"
+            $<TARGET_FILE_DIR:AGP_Xenon>
+    )
+endif()

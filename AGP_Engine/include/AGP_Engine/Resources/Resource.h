@@ -16,9 +16,6 @@
         static const ResourceHandle Invalid;
         inline static const Identifier InvalidID{};
 
-
-
-
         ResourceHandle() = default;
         ResourceHandle(const Identifier& identifier) {
             auto absolutePath = std::filesystem::absolute(identifier);

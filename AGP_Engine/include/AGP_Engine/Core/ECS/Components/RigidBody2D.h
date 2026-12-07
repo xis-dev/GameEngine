@@ -133,16 +133,13 @@ namespace AGPEngine {
         [[nodiscard]] BodyType getBodyType() const;
 
         template<typename Shape, typename... Args>
-        requires std::derived_from<Shape, CollisionShape2D> && std::constructible_from<Shape, Args...>
+        requires std::constructible_from<Shape, Args...> && std::derived_from<Shape, CollisionShape2D>
         Shape* setCollisionShape(Args&&... args) {
             auto shape = std::make_unique<Shape>(std::forward<Args>(args)...);
 
             destroyShape();
-            if (m_collisionShape) m_collisionShape->m_rigidBody = nullptr;
             m_collisionShape = std::move(shape);
-            if (!m_collisionShape) return nullptr;
-
-            m_collisionShape->m_rigidBody = this;
+            m_collisionShape->setBody(this);
             if (hasNativeBody()) rebuildShape();
             return static_cast<Shape*>(m_collisionShape.get());
         }

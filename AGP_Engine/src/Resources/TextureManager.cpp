@@ -2,7 +2,7 @@
 // Created by seer on 30/11/26.
 //
 
-#include "TextureManager.h"
+#include "../../include/AGP_Engine/Resources/TextureManager.h"
 
 #include "glad/glad.h"
 

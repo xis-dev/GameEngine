@@ -9,10 +9,10 @@
 #include "AGP_Engine/Graphics/Vertex.h"
 
 namespace AGPEngine {
-    class QuadMesh {
+    class GLQuadMesh {
 
     public:
-        QuadMesh();
+        GLQuadMesh();
 
     private:
         VAO vao{};

@@ -1,11 +1,11 @@
-#include "Graphics/Primitives/QuadMesh.h"
+#include "Graphics/Primitives/GLQuadMesh.h"
 
 #include <iostream>
 
 #include "glad/glad.h"
 
 using namespace AGPEngine;
-QuadMesh::QuadMesh() {
+GLQuadMesh::GLQuadMesh() {
     vao = VAO::Create();
     vbo = GLBufferObject::Create();
     ebo = GLBufferObject::Create();
@@ -29,7 +29,7 @@ QuadMesh::QuadMesh() {
 
 }
 
-void QuadMesh::draw() {
+void GLQuadMesh::draw() {
 
     if (!vao.isValid()) {
         std::cerr << "Quad Mesh found null vao.\n";
@@ -39,7 +39,7 @@ void QuadMesh::draw() {
     glDrawElements(GL_TRIANGLES, indices.size(), GL_UNSIGNED_INT, nullptr);
 }
 
-void QuadMesh::drawInstanced(uint32_t instanceCount)
+void GLQuadMesh::drawInstanced(uint32_t instanceCount)
 {
 
     if (!vao.isValid()) {
@@ -54,7 +54,7 @@ void QuadMesh::drawInstanced(uint32_t instanceCount)
 }
 
 
-void QuadMesh::destroy() {
+void GLQuadMesh::destroy() {
     vao.destroy();
     vbo.destroy();
     ebo.destroy();

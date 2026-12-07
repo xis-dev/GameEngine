@@ -4,7 +4,7 @@
 #include "AGP_Engine/Resources/Shader.h"
 #include "AGP_Engine/Core/Level.h"
 #include "AGP_Engine/Graphics/Camera2D.h"
-#include "Primitives/QuadMesh.h"
+#include "Primitives/GLQuadMesh.h"
 #include "AGP_Engine/Resources/ResourceManager.h"
 #include "AGP_Engine/Core/ECS/Components/SpriteRenderer.h"
 
@@ -49,7 +49,7 @@ namespace AGPEngine {
 
 
         // Temporary variables
-        std::unique_ptr<QuadMesh> m_spriteMesh {nullptr};
+        std::unique_ptr<GLQuadMesh> m_spriteMesh {nullptr};
         Shader m_spriteShader{};
 
         struct SpriteInstanceInfo {

@@ -127,13 +127,14 @@ std::shared_ptr<const SpriteSheet> SpriteSheet::Create(ResourceHandle<Texture2D>
     auto s = std::make_shared<SpriteSheet>();
     s->texture = tex;
     const auto& img = texture->getTextureData().image;
-    s->frameSizePx = { float(img.width) / cols, float(img.height) / rows };   // real pixels, no region
+    s->frameSizePx = { float(img.width) / cols, float(img.height) / rows };
     if (frameSize != glm::vec2(-1.0f)) {
         s->frameSizePx = frameSize;
     }
     const glm::vec2 scale{ 1.0f / cols, 1.0f / rows };
     for (int i = 0; i < cols * rows; ++i) {
-        const int c = i % cols, r = i / cols;
+        const int c = i % cols;
+        const int r = i / cols;
         s->frames.push_back({ glm::vec2(c * scale.x, r * scale.y), scale });
     }
 

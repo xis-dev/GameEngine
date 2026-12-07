@@ -7,7 +7,6 @@ void AGPEngine::createGame() {
     Engine engine{512, 512, "AGPEngine", false};
     auto* tm = Engine::GetTextureManager();
 
-    // Xenon 2000 sprites use pure magenta as "transparent"
     const ColorKey magenta{255, 0, 255, 0};
     auto sprite = [&](const char* name, const char* file) {
         tm->load(std::string("Graphics/") + file, TextureLoadOptions{{.name = name}, magenta});

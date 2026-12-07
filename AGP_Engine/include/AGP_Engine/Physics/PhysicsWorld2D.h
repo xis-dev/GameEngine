@@ -1,12 +1,10 @@
 #pragma once
 
-#include <expected>
-#include <utility>
-#include <box2d/box2d.h>
+#include <memory>
 
 #include "glm/vec2.hpp"
 
-
+struct b2WorldId;
 struct PhysicsWorldDesc
 {
     PhysicsWorldDesc() = default;
@@ -29,12 +27,11 @@ struct PhysicsWorldDesc
     void* userData                    = nullptr;
 
     static PhysicsWorldDesc GetDefaultDesc();
-    static PhysicsWorldDesc b2dToPhysicsWorldDesc(const b2WorldDef& def);
-    static b2WorldDef physicsWorldDescTob2dDef(const PhysicsWorldDesc& desc);
 };
 
 namespace AGPEngine {
     class Level;
+
     class PhysicsWorld2D {
 
     public:
@@ -47,31 +44,20 @@ namespace AGPEngine {
 
     public:
         PhysicsWorld2D(const PhysicsWorldDesc& desc = {});
+        ~PhysicsWorld2D();
+
         PhysicsWorld2D(const PhysicsWorld2D&) = delete;
         PhysicsWorld2D& operator=(const PhysicsWorld2D&) = delete;
 
-        PhysicsWorld2D(PhysicsWorld2D&& world) noexcept: m_box2DWorldID(
-            std::exchange(world.m_box2DWorldID, b2_nullWorldId)) {}
-        PhysicsWorld2D& operator=(PhysicsWorld2D&& world) noexcept {
-            if (this != &world) {
-                m_box2DWorldID = std::exchange(world.m_box2DWorldID, b2_nullWorldId);
-            }
-            return *this;
-        }
-        ~PhysicsWorld2D();
-
+        PhysicsWorld2D(PhysicsWorld2D&& world) noexcept;
+        PhysicsWorld2D& operator=(PhysicsWorld2D&& world) noexcept;
 
         void fixedUpdate(const Level& level, float fixedTime) const;
 
-        [[nodiscard]] b2WorldId getNativeWorldId() const;
+        [[nodiscard]] struct b2WorldId getNativeWorldId() const;
+
     private:
-        b2WorldId m_box2DWorldID{};
-
-        float accumulator{};
-        static constexpr float TimeStep = 1.0f / 60.0f;
-        static constexpr float MaxFrameTime = 0.25f;
-
-        void processSensorEvents() const;
-        void processContactEvents() const;
+        struct Impl;
+        std::unique_ptr<Impl> m_impl;
     };
 }

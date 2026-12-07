@@ -32,7 +32,6 @@ public:
     void onUpdate(float deltaTime) override;
     void fixedUpdate(float deltaTime) override;
 
-    // ---- deferred actions -------------------------------------------------
     void queue(std::function<void(ShooterLevel&)> action);
     void schedule(float delaySeconds, std::function<void(ShooterLevel&)> action);
     // Disable physics and flag for removal. Safe to call from collision callbacks and component updates.
@@ -90,12 +89,6 @@ private:
 
     int m_score{0};
     int m_lives{3};
-
-    BitmapText m_scoreText{};
-    BitmapText m_healthText{};
-    BitmapText m_livesText{};
-    BitmapText m_weaponText{};
-    BitmapText m_messageText{};
 
     std::mt19937 m_rng{std::random_device{}()};
 };

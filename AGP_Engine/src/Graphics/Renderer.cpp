@@ -78,7 +78,7 @@ namespace  AGPEngine
         {
             std::cerr << "AGP_ENGINE::RENDERER: Failed to load shaders.\n";
         }
-        m_spriteMesh = std::make_unique<QuadMesh>();
+        m_spriteMesh = std::make_unique<GLQuadMesh>();
 
         m_spriteInfoSSBO = GLBufferObject::Create();
         glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 0, m_spriteInfoSSBO.getHandle());
@@ -114,7 +114,7 @@ namespace  AGPEngine
         if (!m_valid) return;
 
         glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
-        glClear(GL_COLOR_BUFFER_BIT);
+        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
         // Use shader and set uniforms that will be constant within all draw calls
         m_spriteShader.use();

@@ -53,12 +53,6 @@ void ShooterLevel::onGameBegin() {
 
     // HUD. Created before any gameplay entity, so it is drawn first (see "draw order" note in the README).
     const float top = bounds.halfH - 1.5f;
-    m_scoreText.init(*this, {-bounds.halfW + 1.0f, top}, 12, 0.5f);
-    m_healthText.init(*this, {-bounds.halfW + 1.0f, top - 2.0f}, 13, 0.5f);
-    m_livesText.init(*this, {bounds.halfW - 8.5f, top}, 8, 0.5f);
-    m_weaponText.init(*this, {bounds.halfW - 8.5f, top - 2.0f}, 8, 0.5f);
-    m_messageText.init(*this, {-9.0f * 2.0f, 4.0f}, 18, 1.0f);
-
 
     m_score = 0;
     m_lives = Tuning::StartingLives;
@@ -66,10 +60,6 @@ void ShooterLevel::onGameBegin() {
 
     std::cout << "Xenon: WASD / arrows to move, hold SPACE (or J / Left Ctrl) to shoot.\n";
 }
-
-// ============================================================================
-// Per frame
-// ============================================================================
 
 void ShooterLevel::onUpdate(float deltaTime) {
     Level::onUpdate(deltaTime);
@@ -235,8 +225,7 @@ Entity* ShooterLevel::spawnExplosion(glm::vec2 position, ExplosionSize size) {
         case ExplosionSize::Medium: tex = Tex::Explode32; pixels = 32.0f; break;
         case ExplosionSize::Large:  tex = Tex::Explode64; pixels = 64.0f; break;
     }
-    constexpr float fps = 24.0f;
-    // 5x2 sheets, 10 frames, play once
+    const float fps = 24.0f;
     addSprite(explosion, tex, {px(pixels), px(pixels)}, getAnim(tex, 5, 2, fps, false));
     explosion->addComponent<Lifetime>(10.0f / fps);
     return explosion;
@@ -354,23 +343,14 @@ void ShooterLevel::director(float deltaTime) {
 void ShooterLevel::runNextPattern() {
     const auto& bounds = worldBounds();
     const float spawnY = bounds.halfH + 4.0f;
-    const float edge = bounds.halfW - 8.0f;
+    const float edge = bounds.halfW - (bounds.halfW / 2);
 
     switch (m_patternIndex++ % 4) {
-        case 0: {   // A snake of drones, all following the same path
-            const int count = 5 + std::min(m_difficulty / 4, 4);
-            const float x0 = randomRange(-6.0f, 6.0f);
-            for (int i = 0; i < count; ++i) {
-                schedule(0.4f * static_cast<float>(i), [x0, spawnY](ShooterLevel& l) {
-                    l.spawnEnemy(EnemyKind::Drone, {x0, spawnY}, 0.0f);
-                });
-            }
-            break;
-        }
+        case 0:
         case 1: {   // Rushers dive at random columns
-            const int count = std::min(2 + m_difficulty / 6, 5);
+            const int count = std::min(2 + (m_difficulty * 2) / 6, 5);
             for (int i = 0; i < count; ++i) {
-                const float x = randomRange(-edge, edge);
+                const float x = randomRange(-edge * 2.0f, edge * 2.0f);
                 schedule(0.5f * static_cast<float>(i), [x, spawnY](ShooterLevel& l) {
                     l.spawnEnemy(EnemyKind::Rusher, {x, spawnY});
                 });
@@ -384,7 +364,7 @@ void ShooterLevel::runNextPattern() {
             break;
         }
         default:
-            // Disabled droneesd
+            // Disabled drones
         break;
         {  // Two drone snakes crossing paths
             const int count = 4 + std::min(m_difficulty / 5, 3);
@@ -422,27 +402,5 @@ void ShooterLevel::restart() {
     spawnPlayer(true);
 }
 
-// ============================================================================
-// HUD
-// ============================================================================
-
 void ShooterLevel::updateHud() {
-    m_scoreText.set(std::format("SCORE {:06}", m_score));
-    m_livesText.set(std::format("LIVES {}", std::max(m_lives, 0)));
-
-    std::string healthLine = "HP ";
-    std::string weaponLine = "WEAPON ";
-    if (m_player) {
-        if (auto* health = m_player->getComponent<Health>()) {
-            const int bars = static_cast<int>(std::ceil(health->fraction() * 10.0f));
-            healthLine += std::string(static_cast<size_t>(std::clamp(bars, 0, 10)), '#');
-        }
-        if (auto* ship = m_player->getComponent<ShooterCharacter>()) {
-            weaponLine += std::to_string(ship->weaponLevel());
-        }
-    }
-    m_healthText.set(healthLine);
-    m_weaponText.set(weaponLine);
-
-    m_messageText.set(m_phase == Phase::GameOver ? "    GAME  OVER" : "");
 }

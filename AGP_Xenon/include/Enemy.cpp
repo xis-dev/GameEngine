@@ -47,11 +47,11 @@ void Enemy::fixedUpdate(float deltaTime) {
         }
         case EnemyKind::Rusher: {
             velocity.y = -26.0f;
-            // Only steer while still above the player, otherwise it would curve back up the screen
-            if (player && pos.y > player->transform->getPosition().y + 8.0f) {
-                const float dx = player->transform->getPosition().x - pos.x;
-                velocity.x = std::clamp(dx * 1.5f, -10.0f, 10.0f);
-            }
+            // // Only steer while still above the player, otherwise it would curve back up the screen
+            // if (player && pos.y > player->transform->getPosition().y + 8.0f) {
+            //     const float dx = player->transform->getPosition().x - pos.x;
+            //     velocity.x = std::clamp(dx * 1.5f, -10.0f, 10.0f);
+            // }
             break;
         }
         case EnemyKind::Loner: {
