@@ -38,6 +38,7 @@ namespace AGPEngine {
 
         [[nodiscard]] std::pair<int, int> getSize() const;
         void getPixelSize(int& w, int& h) const;
+        [[nodiscard]] std::pair<float, float> getMetersSize() const;
         void setVsync(bool on);
 
         [[nodiscard]] bool isValid() const;
@@ -45,7 +46,7 @@ namespace AGPEngine {
         void destroy();
 
 
-void requestClose() {startCloseWindow();};
+        void requestClose();
 
         // Delegates
         Delegate<SDL_Event> OnEvent{};

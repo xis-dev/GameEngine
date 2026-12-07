@@ -3,6 +3,7 @@
 #include <iostream>
 #include <utility>
 
+#include "Physics/PhysicsWorld2D.h"
 #include "Utility/Utility.h"
 
 namespace AGPEngine {
@@ -69,6 +70,12 @@ std::pair<int, int> Window::getSize() const {
 }
 void Window::getPixelSize(int& w, int& h) const { SDL_GetWindowSizeInPixels(m_sdlWindow, &w, &h); }
 
+std::pair<float, float> Window::getMetersSize() const {
+    int w, h;
+    getPixelSize(w, h);
+    return {PhysicsWorld2D::Units::toMeters(w), PhysicsWorld2D::Units::toMeters(h)};
+}
+
 
 void Window::setVsync(bool on) {
     // Only matters if it's the current context
@@ -90,6 +97,8 @@ void Window::destroy() {
         m_sdlWindow = nullptr;
     }
 }
+
+void Window::requestClose() {startCloseWindow();}
 
 void Window::pollEvents() {
     SDL_Event event;

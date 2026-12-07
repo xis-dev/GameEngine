@@ -16,9 +16,7 @@ namespace AGPEngine {
     public:
         Renderer(Window* win, int vpWidth, int vpHeight);
         ~Renderer() = default;
-        
-        static void Init();
-        static void Shutdown();
+
 
         //Fails if GL loading or shader creation fails.
         [[nodiscard]] bool isValid() const { return m_valid; }

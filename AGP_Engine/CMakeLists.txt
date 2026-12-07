@@ -86,6 +86,9 @@ set(PROJECT_SOURCES
         include/AGP_Engine/Utility/DelegateVariable.h
         include/AGP_Engine/Resources/ResourceLoadDescriptor.h
         src/Graphics/GLRenderer.h
+        include/AGP_Engine/Core/Game.cpp
+        include/AGP_Engine/Core/Game.h
+        include/AGP_Engine/Core/EngineConfig.h
 )
 
 add_library(AGP_Engine STATIC
