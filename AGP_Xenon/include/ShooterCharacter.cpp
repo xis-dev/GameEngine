@@ -25,11 +25,6 @@
 using namespace AGPEngine;
 using namespace AGP_Xenon;
 
-namespace {
-    // Ship1.bmp is 7 banking frames: 3 is flying straight
-    constexpr bool LowFramesAreLeft = true;
-}
-
 void ShooterCharacter::onBegin(const Level &level) {
     Component::onBegin(level);
 
