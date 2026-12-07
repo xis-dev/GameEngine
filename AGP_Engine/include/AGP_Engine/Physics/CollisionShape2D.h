@@ -9,7 +9,7 @@ namespace AGPEngine {
     // Collision geometry only. Filtering and contact behavior are configured on RigidBody2D.
     class CollisionShape2D {
     public:
-        CollisionShape2D() = default;
+        CollisionShape2D();
         virtual ~CollisionShape2D();
 
     protected:

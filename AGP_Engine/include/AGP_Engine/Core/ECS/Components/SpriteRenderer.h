@@ -49,7 +49,7 @@ namespace AGPEngine {
         glm::vec4 m_color{1.0f, 1.0f, 1.0f, 0.0f};
         bool m_flipX{false};
         bool m_flipY{false};
-        // Z/Depth sorting layer, default to 1 so any idea of a background is 0
+        // Z/Depth sorting layer, default to 1 so any idea of a ui element is 0
         uint32_t zLayer{1};
         ResourceHandle<Texture2D> m_texture{};
     };

@@ -11,7 +11,7 @@ if (MSVC)
     add_compile_options(/Zc:preprocessor)
 endif()
 
-set(ENGINE_SHADER_DIR ${CMAKE_CURRENT_SOURCE_DIR}/shaders CACHE INTERNAL "")
+set(ENGINE_SHADER_DIR ${CMAKE_CURRENT_SOURCE_DIR}/assets/shaders CACHE INTERNAL "")
 
 function(engine_add_runtime_files target)
     add_custom_command(TARGET ${target} POST_BUILD
@@ -117,8 +117,8 @@ target_include_directories(AGP_Engine PRIVATE
 target_link_libraries(AGP_Engine PRIVATE
         box2d::box2d
         SDL3::SDL3
-        glm::glm
         glad::glad
+        glm::glm
 )
 
 enable_testing(AGP_Engine)

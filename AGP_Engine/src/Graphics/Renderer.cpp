@@ -19,6 +19,7 @@
 #include "Core/Engine.h"
 
 namespace {
+    // Helper function to apply flip transformations to a sprite's offset and scale
     inline void applyFlip(glm::vec2& offset, glm::vec2& scale, bool flipX, bool flipY) {
         if (flipX) { offset.x += scale.x; scale.x = -scale.x; }
         if (flipY) { offset.y += scale.y; scale.y = -scale.y; }
@@ -70,10 +71,11 @@ namespace  AGPEngine
         // Transparency comes from the texture's alpha channel. Colour keyed images (like Xenon 2000's purple
         // backgrounds) get their alpha set when the texture is loaded, see ColorKey in Texture2D.h
         glEnable(GL_BLEND);
+        //glEnable(GL_DEPTH_TEST);
         glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
-        // Init triangle shader
-        m_spriteShader = Shader(std::filesystem::path(SHADER_DIR).string() + "quad.vert", std::filesystem::path(SHADER_DIR).string() + "textured_quad.frag");
+        // Init sprte shader
+        m_spriteShader = Shader("shaders/quad.vert", "shaders/textured_quad.frag");
         if (!m_spriteShader.isValid())
         {
             std::cerr << "AGP_ENGINE::RENDERER: Failed to load shaders.\n";
@@ -122,6 +124,7 @@ namespace  AGPEngine
         glActiveTexture(GL_TEXTURE0);
         // Set texture unit
         m_spriteShader.setUniform("uSprite", 0);
+        m_spriteShader.setUniform("uUseAtlas", false);
 
         // 1. Gather the info (model matrix + where its texture is) of every drawable entity. Everything is a sprite
         //    on the same quad, so this is all the GPU needs to know to place and texture them.
@@ -160,8 +163,6 @@ namespace  AGPEngine
                 // This sprite's texture is not atlased, it can use sprite size for scale
                     .uvScale = uvScale,
                     .blendColor = spriteRenderer->getColor()};
-
-                m_spriteShader.setUniform("uUseAtlas", false);
 
                 m_spriteShader.setUniform("uSingleInstanceInfo.mModelMatrix", spriteInfo.modelMatrix);
                 m_spriteShader.setUniform("uSingleInstanceInfo.uvOffset", spriteInfo.uvOffset);

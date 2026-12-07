@@ -48,7 +48,7 @@ void ShooterLevel::onGameBegin() {
     // The quad is 1x1 units, so scale is the full size
     background->transform->setScale({bounds.halfW * 2.0f, bounds.halfH * 2.0f});
     auto* sR = background->addComponent<SpriteRenderer>(Engine::GetTextureManager()->getHandle(Tex::Background));
-    sR->setZLayer(1);
+    sR->setZLayer(15);
     background->addComponent<ScrollingBackground>(Tuning::BackgroundScroll);
 
     // HUD. Created before any gameplay entity, so it is drawn first (see "draw order" note in the README).

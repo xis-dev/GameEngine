@@ -5,15 +5,14 @@
 #include "Transform2D.h"
 #include "AGP_Engine/Physics/CollisionShape2D.h"
 #include "AGP_Engine/Physics/CollisionLayer.h"
-#include "box2d/collision.h"
-#include "box2d/id.h"
-#include "box2d/types.h"
 #include "glm/vec2.hpp"
 
 #include <concepts>
-#include <cstddef>
 #include <memory>
 #include <utility>
+
+struct b2BodyId;
+struct b2ShapeId;
 
 namespace AGPEngine {
 
@@ -26,9 +25,6 @@ namespace AGPEngine {
         float tangentSpeed{};
         uint64_t userMaterialId{};
         uint32_t customColor{};
-
-        static b2SurfaceMaterial ToB2d(const PhysicsMaterial& mat);
-        static PhysicsMaterial FromB2d(const b2SurfaceMaterial& mat);
 
         bool operator==(const PhysicsMaterial &) const = default;
     };
@@ -44,16 +40,10 @@ namespace AGPEngine {
             Dynamic
         };
 
-        static b2BodyType BodyTypeToBox2D(BodyType type);
-        static BodyType BodyTypeFromBox2D(b2BodyType type);
-
         struct MotionLocks {
             bool linearX{}; // Prevent translation along x-axis
             bool linearY{}; // Prevent translation along y-axis
             bool angularZ{}; // Prevent rotation(z-axis)
-
-            static MotionLocks FromB2d(const b2MotionLocks& locks);
-            static b2MotionLocks ToB2d(const MotionLocks& locks);
 
             bool operator==(const MotionLocks &) const = default;
         };
@@ -86,9 +76,6 @@ namespace AGPEngine {
             bool allowFastRotation = false;
             bool enableContactRecycling = true;
 
-            static b2BodyDef ToB2d(const Settings& settings);
-            static Settings FromB2d(const b2BodyDef& def);
-
             // True if going from `from` to `to` can't be done with Box2D's runtime setters
             static bool RequiresRecreation(const Settings& from, const Settings& to);
 
@@ -112,8 +99,8 @@ namespace AGPEngine {
             bool operator==(const CollisionSettings&) const = default;
         };
 
-        RigidBody2D() = default;
-        explicit RigidBody2D(const Settings& settings): m_settings(settings) {}
+        RigidBody2D();
+        explicit RigidBody2D(const Settings& settings);
         ~RigidBody2D() override;
 
         // Base component function overrides
@@ -136,16 +123,13 @@ namespace AGPEngine {
         requires std::constructible_from<Shape, Args...> && std::derived_from<Shape, CollisionShape2D>
         Shape* setCollisionShape(Args&&... args) {
             auto shape = std::make_unique<Shape>(std::forward<Args>(args)...);
-
-            destroyShape();
-            m_collisionShape = std::move(shape);
-            m_collisionShape->setBody(this);
-            if (hasNativeBody()) rebuildShape();
-            return static_cast<Shape*>(m_collisionShape.get());
+            auto* result = shape.get();
+            setCollisionShapeImpl(std::move(shape));
+            return result;
         }
 
         void clearCollisionShape();
-        [[nodiscard]] CollisionShape2D* getCollisionShape() const { return m_collisionShape.get(); }
+        [[nodiscard]] CollisionShape2D* getCollisionShape() const;
 
         void setPhysicsMaterial(const PhysicsMaterial& mat);
         [[nodiscard]] const PhysicsMaterial& getPhysicsMaterial() const;
@@ -157,32 +141,17 @@ namespace AGPEngine {
         [[nodiscard]] const Settings& getSettings() const;
 
         [[nodiscard]] bool hasNativeBody() const;
-        [[nodiscard]] b2BodyId getNativeBodyId() const {return m_box2dBodyId;}
-        [[nodiscard]] b2ShapeId getNativeShapeId() const { return m_nativeShapeId; }
+        [[nodiscard]] b2BodyId getNativeBodyId() const;
+        [[nodiscard]] b2ShapeId getNativeShapeId() const;
 
         void setLinearVelocity(float x, float y);
+
       private:
-        class PhysicsWorld2D* m_world{};
-        Transform2D* m_transform{nullptr};
-        Settings m_settings{};
-        CollisionSettings m_collisionSettings{};
-        PhysicsMaterial m_material{};
+        struct Impl;
+        std::unique_ptr<Impl> m_impl;
 
-        // Box2D variables & functions
-        b2BodyId m_box2dBodyId{};
-        b2ShapeId m_nativeShapeId{};
-        std::unique_ptr<CollisionShape2D> m_collisionShape{};
-
-        // Destroys and recreates the native body and shape.
-        void rebuildBody(bool syncFromTransform = true);
-        void rebuildShape();
-        void destroyBody();
-        void destroyShape();
-
-        void syncSettingsFromTransform();
-
-        void onCollisionShapeGeometryChanged(CollisionShape2D* shape, const b2Polygon& polygon);
-        void applyCollisionSettings(const CollisionSettings& previous, const CollisionSettings& current);
+        void setCollisionShapeImpl(std::unique_ptr<CollisionShape2D> shape);
+        void onCollisionShapeGeometryChanged(CollisionShape2D* shape);
     };
 
 }

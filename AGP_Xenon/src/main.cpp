@@ -9,13 +9,13 @@ void AGPEngine::createGame() {
 
     const ColorKey magenta{255, 0, 255, 0};
     auto sprite = [&](const char* name, const char* file) {
-        tm->load(std::string("Graphics/") + file, TextureLoadOptions{{.name = name}, magenta});
+        tm->load(std::string("assets/Graphics/") + file, TextureLoadOptions{{.name = name}, magenta});
     };
 
     // The background scrolls, so it must wrap (and is therefore kept out of the atlas)
     SamplerInfo wrap;
     wrap.xWrap = wrap.yWrap = SamplerInfo::WrapType::MirroredRepeat;
-    tm->load("Graphics/galaxy2.bmp", TextureLoadOptions{{.name = Xenon::Tex::Background}, {}, wrap});
+    tm->load("assets/Graphics/galaxy2.bmp", TextureLoadOptions{{.name = Xenon::Tex::Background}, {}, wrap});
 
     sprite(Xenon::Tex::Ship,         "Ship1.bmp");
     sprite(Xenon::Tex::PlayerBullet, "playerjet.bmp");

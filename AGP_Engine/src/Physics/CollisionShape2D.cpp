@@ -18,10 +18,12 @@ void CollisionShape2D::Impl::setPolygon(const b2Polygon &polygon) {
     m_polygon = polygon;
 }
 
+CollisionShape2D::CollisionShape2D(): m_impl(std::make_unique<Impl>()){}
+
 CollisionShape2D::~CollisionShape2D() = default;
 
 void CollisionShape2D::updateBody() {
-    if (m_rigidBody) m_rigidBody->onCollisionShapeGeometryChanged(this, m_impl->m_polygon);
+    if (m_rigidBody) m_rigidBody->onCollisionShapeGeometryChanged(this);
 }
 
 void CollisionShape2D::setBody(RigidBody2D *body) {
