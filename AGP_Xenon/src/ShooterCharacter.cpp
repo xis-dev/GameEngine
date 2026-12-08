@@ -31,7 +31,7 @@ void ShooterCharacter::onBegin(const Level &level) {
     auto handle = Engine::GetTextureManager()->getHandle(Tex::Ship);
     m_spriteRenderer = m_owner->addComponent<SpriteRenderer>(handle);
     m_sheet = SpriteSheet::Create(handle, 7, 1);
-    setBankFrame(3);
+    setTurnFrame(3);
 
     m_speed = Tuning::PlayerSpeed;
 
@@ -81,7 +81,7 @@ void ShooterCharacter::fixedUpdate(float deltaTime) {
     // Lean into the turn
     m_bank += (ax - m_bank) * std::min(1.0f, deltaTime * 10.0f);
     int frame = 3 + static_cast<int>(std::lround(m_bank * 3.0f));
-    setBankFrame(std::clamp(frame, 0, 6));
+    setTurnFrame(std::clamp(frame, 0, 6));
 
     m_fireCooldown -= deltaTime;
     // TODO: Add gamepad input
@@ -105,7 +105,7 @@ void ShooterCharacter::fire() {
     level->spawnPlayerBullet(pos + shot.first, shot.second, Tuning::PlayerBulletDamage);
 }
 
-void ShooterCharacter::setBankFrame(int frame) {
+void ShooterCharacter::setTurnFrame(int frame) {
     if (!m_sheet || !m_spriteRenderer || frame == m_bankFrame) return;
     m_bankFrame = frame;
     const auto& region = m_sheet->frames[static_cast<size_t>(frame)];

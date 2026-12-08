@@ -1,4 +1,4 @@
-#include "../include/ShooterLevel.h"
+#include "ShooterLevel.h"
 
 #include <algorithm>
 #include <cmath>
@@ -14,12 +14,12 @@
 #include "AGP_Engine/Core/ECS/Components/Animator.h"
 #include "AGP_Engine/Core/ECS/Components/RigidBody2D.h"
 #include "AGP_Engine/Core/ECS/Components/SpriteRenderer.h"
-#include "include/Effects.h"
-#include "include/Health.h"
-#include "include/Projectile.h"
-#include "include/ParallaxManager.h"
-#include "include/ShooterCharacter.h"
-#include "include/Common.h"
+#include "Effects.h"
+#include "Health.h"
+#include "Projectile.h"
+#include "ParallaxManager.h"
+#include "ShooterCharacter.h"
+#include "Common.h"
 
 using namespace AGPEngine;
 using namespace AGP_Xenon;

@@ -1,4 +1,4 @@
-#include "../../include/AGP_Engine/Resources/GLShader.h"
+#include "Resources/GLShader.h"
 
 #include <expected>
 #include <fstream>
@@ -9,24 +9,67 @@
 
 
 namespace AGPEngine {
+    namespace {
+        std::expected<void, std::string> CheckShaderCompilation(GLuint shader, const char* stageName) {
+            GLint success{};
+            glGetShaderiv(shader, GL_COMPILE_STATUS, &success);
+            if (success == GL_TRUE) {
+                return {};
+            }
+
+            GLint logLength{};
+            glGetShaderiv(shader, GL_INFO_LOG_LENGTH, &logLength);
+            if (logLength > 1) {
+                std::string infoLog(static_cast<size_t>(logLength), '\0');
+                glGetShaderInfoLog(shader, logLength, nullptr, infoLog.data());
+                return std::unexpected("Failed to compile " + std::string(stageName) +
+                                       " shader: " + infoLog);
+            }
+            return std::unexpected("Failed to compile " + std::string(stageName) + " shader");
+        }
+
+        std::expected<void, std::string> CheckProgramLink(GLuint program) {
+            GLint success{};
+            glGetProgramiv(program, GL_LINK_STATUS, &success);
+            if (success == GL_TRUE) {
+                return {};
+            }
+
+            GLint logLength{};
+            glGetProgramiv(program, GL_INFO_LOG_LENGTH, &logLength);
+            if (logLength > 1) {
+                std::string infoLog(static_cast<size_t>(logLength), '\0');
+                glGetProgramInfoLog(program, logLength, nullptr, infoLog.data());
+                return std::unexpected("Failed to link shader program: " + infoLog);
+            }
+            return std::unexpected("Failed to link shader program");
+        }
+    }
+
     GLShader::~GLShader() {
         GLShader::destroy();
     }
 
-    GLShader::GLShader(const std::string &vert, const std::string &frag) {
+    std::expected<GLShader, Error<GLShader>> GLShader::Create(const ShaderDesc& desc) {
+        if (desc.vertexShader == nullptr) {
+            return std::unexpected(Error<GLShader>{.message = "AGP_ENGINE::SHADER: Vertex shader path is null"});
+        }
+        if (desc.fragmentShader == nullptr) {
+            return std::unexpected(Error<GLShader>{.message = "AGP_ENGINE::SHADER: Fragment shader path is null"});
+        }
 
-        auto vertSrc = GetShaderSource(vert);
+        auto vertSrc = GetShaderSource(desc.vertexShader);
         if (!vertSrc) {
-            std::cerr << vertSrc.error().message << "\n";
-            return;
-        }
-        auto fragSrc = GetShaderSource(frag);
-        if (!fragSrc) {
-            std::cerr << fragSrc.error().message << "\n";
-            return;
+            return std::unexpected(vertSrc.error());
         }
 
-        m_handle = glCreateProgram();
+        auto fragSrc = GetShaderSource(desc.fragmentShader);
+        if (!fragSrc) {
+            return std::unexpected(fragSrc.error());
+        }
+
+        GLShader shader;
+        shader.m_handle = glCreateProgram();
 
         GLuint vertID = glCreateShader(GL_VERTEX_SHADER);
         GLuint fragID = glCreateShader(GL_FRAGMENT_SHADER);
@@ -37,45 +80,40 @@ namespace AGPEngine {
         glShaderSource(vertID, 1,  &cVertSrc, nullptr);
         glShaderSource(fragID, 1,  &cFragSrc, nullptr);
 
-        char infoLog[512];
-        int success;
-
         glCompileShader(vertID);
-        // Vert shader compilation error checking
-        glGetShaderiv(vertID, GL_COMPILE_STATUS, &success);
-
-        if (!success) {
-            glGetShaderInfoLog(vertID, 512, nullptr, infoLog);
-            std::cerr << "Failed to compile vert shader: " << infoLog << "\n";
-            return;
-        }
-
         glCompileShader(fragID);
-        // frag shader compilation error checking
-        glGetShaderiv(fragID, GL_COMPILE_STATUS, &success);
 
-        if (!success) {
-            glGetShaderInfoLog(fragID, 512, nullptr, infoLog);
-            std::cerr << "Failed to compile frag shader: " << infoLog << "\n";
-            return;
+        auto vertCompiled = CheckShaderCompilation(vertID, "vertex");
+        if (!vertCompiled) {
+            glDeleteShader(vertID);
+            glDeleteShader(fragID);
+            glDeleteProgram(shader.m_handle);
+            return std::unexpected(Error<GLShader>{.message = "AGP_ENGINE::SHADER: " + vertCompiled.error()});
         }
 
-        glAttachShader(m_handle, vertID);
-        glAttachShader(m_handle, fragID);
+        auto fragCompiled = CheckShaderCompilation(fragID, "fragment");
+        if (!fragCompiled) {
+            glDeleteShader(vertID);
+            glDeleteShader(fragID);
+            glDeleteProgram(shader.m_handle);
+            return std::unexpected(Error<GLShader>{.message = "AGP_ENGINE::SHADER: " + fragCompiled.error()});
+        }
 
-        glLinkProgram(m_handle);
+        glAttachShader(shader.m_handle, vertID);
+        glAttachShader(shader.m_handle, fragID);
 
-        glGetProgramiv(m_handle, GL_LINK_STATUS, &success);
-
-        if (!success) {
-            glGetProgramInfoLog(m_handle, 512, nullptr, infoLog);
-            std::cerr << "Failed to link shader program: " << infoLog << "\n";
-            return;
+        glLinkProgram(shader.m_handle);
+        auto linkResult = CheckProgramLink(shader.m_handle);
+        if (!linkResult) {
+            glDeleteShader(vertID);
+            glDeleteShader(fragID);
+            glDeleteProgram(shader.m_handle);
+            return std::unexpected(Error<GLShader>{.message = "AGP_ENGINE::SHADER: " + linkResult.error()});
         }
 
         glDeleteShader(vertID);
         glDeleteShader(fragID);
-
+        return shader;
     }
 
     void GLShader::use() const {
@@ -166,11 +204,8 @@ namespace AGPEngine {
     }
 
     std::expected<std::string, Error<GLShader>> GLShader::GetShaderSource(const std::string &file) {
-
         std::ifstream stream{file};
-        stream.open(file);
         if (!stream.is_open()) {
-            std::cerr << "AGP_ENGINE::SHADER: Failed to load shader file: " << file.c_str() << "\n";
             return std::unexpected(Error<GLShader>{.message = "AGP_ENGINE: Failed to open shader file: " + file});
         }
 

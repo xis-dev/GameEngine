@@ -1,7 +1,7 @@
-#include "include/ShooterGame.h"
+#include "ShooterGame.h"
 
-#include "include/ShooterLevel.h"
-#include "include/Common.h"
+#include "ShooterLevel.h"
+#include "Common.h"
 
 std::unique_ptr<AGPEngine::Game> AGPEngine::createGame() {
     return std::make_unique<ShooterGame>();

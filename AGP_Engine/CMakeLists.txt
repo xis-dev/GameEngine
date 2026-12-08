@@ -43,6 +43,9 @@ set(ENGINE_SOURCES
         src/Resources/ResourceManager.cpp
         src/Resources/Texture2D.cpp
         src/Resources/TextureManager.cpp
+        src/Resources/TextureTypes.cpp
+        src/Resources/GPUTexture2D.cpp
+        src/Resources/SpriteSheet.cpp
         src/main.cpp
         external_deps/stb/stb_image.cpp
         external_deps/stb/stb_rect_pack.cpp
@@ -66,12 +69,14 @@ set(ENGINE_PUBLIC_HEADERS
         include/AGP_Engine/Physics/CollisionLayer.h
         include/AGP_Engine/Physics/CollisionShape2D.h
         include/AGP_Engine/Physics/PhysicsWorld2D.h
-        include/AGP_Engine/Resources/GLShader.h
         include/AGP_Engine/Resources/Resource.h
         include/AGP_Engine/Resources/ResourceLoadDescriptor.h
         include/AGP_Engine/Resources/ResourceManager.h
         include/AGP_Engine/Resources/Texture2D.h
         include/AGP_Engine/Resources/TextureManager.h
+        include/AGP_Engine/Resources/TextureTypes.h
+        src/Resources/GPUTexture2D.h
+        include/AGP_Engine/Resources/SpriteSheet.h
         include/AGP_Engine/Utility/Delegate.h
         include/AGP_Engine/Utility/DelegateVariable.h
         include/AGP_Engine/Utility/Utility.h
@@ -82,6 +87,7 @@ set(ENGINE_PRIVATE_HEADERS
         src/Graphics/OpenGL/GLObjects.h
         src/Graphics/OpenGL/GLQuadMesh.h
         src/Graphics/OpenGL/GLRenderer.h
+        src/Resources/GLShader.h
         src/Graphics/Vertex.h
 )
 

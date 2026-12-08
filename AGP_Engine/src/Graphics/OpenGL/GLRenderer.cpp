@@ -9,6 +9,7 @@
 
 #include "AGP_Engine/Utility/Utility.h"
 #include "Core/ECS/Components/SpriteRenderer.h"
+#include "Graphics/OpenGL/GLContext.h"
 
 #include <format>
 #include <algorithm>
@@ -48,7 +49,7 @@ namespace  AGPEngine
 
         // Lazy load glad
         static bool gladLoaded = [] {
-            return gladLoadGLLoader(reinterpret_cast<GLADloadproc>(GLContext::GetProcAddress));
+            return gladLoadGLLoader(reinterpret_cast<GLADloadproc>(RendererWindowAccess::getProcAddress));
         }();
 
 
@@ -74,10 +75,14 @@ namespace  AGPEngine
         glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
         // Init sprite shader
-        m_spriteShader = GLShader("shaders/quad.vert", "shaders/textured_quad.frag");
-        if (!m_spriteShader.isValid())
-        {
-            std::cerr << "AGP_ENGINE::RENDERER: Failed to load shaders.\n";
+        auto spriteShader = GLShader::Create(ShaderDesc{
+            .vertexShader = "shaders/quad.vert",
+            .fragmentShader = "shaders/textured_quad.frag"
+        });
+        if (!spriteShader) {
+            std::cerr << spriteShader.error().message << "\n";
+        } else {
+            m_spriteShader = std::move(spriteShader.value());
         }
         m_spriteMesh = std::make_unique<GLQuadMesh>();
 
@@ -101,8 +106,7 @@ namespace  AGPEngine
     void GLRenderer::render(const Level& level)
     {
         if (!m_valid) return;
-        auto* context = m_renderWindow ? m_renderWindow->getGLContext() : nullptr;
-        if (!context || !context->makeCurrent()) {
+        if (!RendererWindowAccess::makeContextCurrent(m_renderWindow)) {
             std::cerr << "AGP_ENGINE::GL_RENDERER: Failed to make the rendering context current.\n";
             return;
         }
@@ -212,8 +216,7 @@ namespace  AGPEngine
             return;
         }
 
-        auto* context = m_renderWindow ? m_renderWindow->getGLContext() : nullptr;
-        if (!context || !context->makeCurrent()) {
+        if (!RendererWindowAccess::makeContextCurrent(m_renderWindow)) {
             std::cerr << "AGP_ENGINE::GL_RENDERER: Cannot destroy renderer resources without a current context.\n";
             return;
         }
@@ -230,8 +233,7 @@ namespace  AGPEngine
             std::cerr << "AGP_ENGINE::RENDERER: Found null window while changing renderer context window.\n";
             return;
         }
-        auto* context = win->getGLContext();
-        if (!context || !context->makeCurrent()) {
+        if (!RendererWindowAccess::makeContextCurrent(win)) {
             std::cerr << "AGP_ENGINE::GL_RENDERER: Failed to activate the window's GL context.\n";
             return;
         }
@@ -254,8 +256,7 @@ namespace  AGPEngine
 
     void GLRenderer::resizeViewport(int pixelWidth, int pixelHeight) {
         if (pixelWidth <= 0 || pixelHeight <= 0) return;
-        auto* context = m_renderWindow ? m_renderWindow->getGLContext() : nullptr;
-        if (!context || !context->makeCurrent()) {
+        if (!RendererWindowAccess::makeContextCurrent(m_renderWindow)) {
             std::cerr << "AGP_ENGINE::GL_RENDERER: Cannot resize the viewport without a current context.\n";
             return;
         }

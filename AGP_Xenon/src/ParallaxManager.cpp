@@ -1,4 +1,4 @@
-#include "include/ParallaxManager.h"
+#include "ParallaxManager.h"
 
 #include <iostream>
 #include <stdexcept>

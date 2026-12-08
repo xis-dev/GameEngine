@@ -2,13 +2,13 @@
 // Created by Joni on 04/12/2026.
 //
 
-#include "include/Projectile.h"
+#include "Projectile.h"
 
 #include <cmath>
 
-#include "include/Combat.h"
-#include "include/ShooterLevel.h"
-#include "include/Common.h"
+#include "Combat.h"
+#include "ShooterLevel.h"
+#include "Common.h"
 
 using namespace AGPEngine;
 

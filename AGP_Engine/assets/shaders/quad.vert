@@ -25,11 +25,11 @@ layout (binding = 0, std430) readonly buffer spriteInfos {
 // Vertex varyings(v)
 layout (location = 0) out vec3 vPos;
 layout (location = 1) out vec2 vUV;
-layout (location = 2) flat out int instanceID;
+layout (location = 2) flat out int vInstanceID;
 
 void main() {
     SpriteInfo info = uUseAtlas ? infos[gl_InstanceID] : uSingleInstanceInfo;
-    instanceID = gl_InstanceID;
+    vInstanceID = gl_InstanceID;
 
     gl_Position = uVPMatrix * info.mModelMatrix * vec4(aPos, 1.0);
     vPos = aPos;

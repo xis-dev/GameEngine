@@ -34,7 +34,7 @@ public:
 
 private:
     void fire();
-    void setBankFrame(int frame);
+    void setTurnFrame(int frame);
 
     Health* m_health{nullptr};
     std::shared_ptr<const AGPEngine::SpriteSheet> m_sheet{};

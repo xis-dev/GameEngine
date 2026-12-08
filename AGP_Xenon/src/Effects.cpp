@@ -2,14 +2,14 @@
 // Created by Joni on 04/12/2026.
 //
 
-#include "include/Effects.h"
+#include "Effects.h"
 
 #include <cmath>
-#include "include/Common.h"
+#include "Common.h"
 
 #include "AGP_Engine/Core/ECS/Entity.h"
 #include "AGP_Engine/Core/ECS/Components/SpriteRenderer.h"
-#include "include/ShooterLevel.h"
+#include "ShooterLevel.h"
 
 using namespace AGPEngine;
 

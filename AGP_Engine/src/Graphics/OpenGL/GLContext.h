@@ -5,6 +5,12 @@
 namespace AGPEngine {
     class Window;
 
+    class RendererWindowAccess {
+    public:
+        [[nodiscard]] static bool makeContextCurrent(const Window* window);
+        [[nodiscard]] static void* getProcAddress(const char* name);
+    };
+
     class GLContext {
     public:
         GLContext(const GLContext&) = delete;

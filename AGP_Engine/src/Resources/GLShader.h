@@ -2,7 +2,7 @@
 
 #include <expected>
 
-#include "Resource.h"
+#include "AGP_Engine/Resources/Resource.h"
 #include "AGP_Engine/Utility/Utility.h"
 #include "glm/vec3.hpp"
 #include "glm/mat4x4.hpp"
@@ -14,16 +14,6 @@ namespace AGPEngine {
 
         const char* vertexShader{nullptr};
         const char* fragmentShader{nullptr};
-        const char* geometryShader{nullptr};
-    };
-
-    struct ShaderStage {
-
-        enum class Stage {
-            VERTEX,
-            FRAGMENT,
-            GEOMETRY
-        } stage;
     };
 
     class GLShader: public GPUResource {
@@ -36,10 +26,7 @@ namespace AGPEngine {
 
         ~GLShader() override;
 
-        //std::expected<Shader, Error> Create(const ShaderDesc& desc);
-
-        // TODO: Actual shaders as resources, this is a quick ver to get it up
-        GLShader(const std::string& vert, const std::string& frag);
+        static std::expected<GLShader, Error<GLShader>> Create(const ShaderDesc& desc);
 
         void use() const;
 

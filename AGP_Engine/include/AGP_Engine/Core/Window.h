@@ -5,13 +5,14 @@
 #include <string>
 #include <utility>
 
-#include "../../../src/Graphics/OpenGL/GLContext.h"
 #include "AGP_Engine/Utility/Delegate.h"
 #include "AGP_Engine/Utility/Utility.h"
 
 union SDL_Event;
 
 namespace AGPEngine {
+    class RendererWindowAccess;
+
     class Window {
     public:
         Window();
@@ -25,7 +26,6 @@ namespace AGPEngine {
         [[nodiscard]] static std::expected<Window, Error<Window>> Create(const std::string& title, int width, int height);
         static void CleanupBackend();
 
-        [[nodiscard]] GLContext* getGLContext() const;
         void swapBuffers() const;
 
         [[nodiscard]] std::pair<int, int> getSize() const;
@@ -46,6 +46,8 @@ namespace AGPEngine {
         [[nodiscard]] bool shouldClose() const;
 
     private:
+        friend class RendererWindowAccess;
+
         struct Impl;
         // Private constructor for easier init in window
         Window(std::unique_ptr<Impl> impl);

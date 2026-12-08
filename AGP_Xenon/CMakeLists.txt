@@ -1,26 +1,24 @@
 cmake_minimum_required(VERSION 3.25)
 
 add_executable(AGP_Xenon
-        include/ShooterLevel.h
-        src/ShooterLevel.cpp
-        include/ShooterCharacter.h
-        include/ShooterCharacter.cpp
-        include/Enemy.cpp
-        include/Enemy.h
-        src/Health.cpp
-        include/Health.h
-        src/Projectile.cpp
-        include/Projectile.h
-        include/Combat.h
-        src/Effects.cpp
-        include/Effects.h
-        include/ParallaxManager.h
-        src/ParallaxManager.cpp
-        include/Common.h
-        src/Projectile.cpp
-        src/Combat.cpp
-        src/Effects.cpp
         include/ShooterGame.h
+        src/ShooterLevel.h
+        src/ShooterLevel.cpp
+        src/ShooterCharacter.h
+        src/ShooterCharacter.cpp
+        src/Enemy.cpp
+        src/Enemy.h
+        src/Health.cpp
+        src/Health.h
+        src/Projectile.cpp
+        src/Projectile.h
+        src/Combat.cpp
+        src/Combat.h
+        src/Effects.cpp
+        src/Effects.h
+        src/ParallaxManager.h
+        src/ParallaxManager.cpp
+        src/Common.h
         src/ShooterGame.cpp
 )
 
@@ -28,7 +26,8 @@ add_executable(AGP_Xenon
 #include(tests.cmake)
 
 target_include_directories(AGP_Xenon PRIVATE
-    ${CMAKE_CURRENT_SOURCE_DIR}
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/src
 )
 target_link_libraries(
         AGP_Xenon PRIVATE AGP_Engine)

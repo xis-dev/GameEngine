@@ -2,17 +2,17 @@
 // Created by Joni on 04/12/2026.
 //
 
-#include "include/Combat.h"
+#include "Combat.h"
 
 #include "AGP_Engine/Core/ECS/Entity.h"
 #include "AGP_Engine/Core/ECS/Components/RigidBody2D.h"
 
-#include "include/Enemy.h"
-#include "include/Health.h"
-#include "include/Projectile.h"
-#include "include/ShooterCharacter.h"
-#include "include/ShooterLevel.h"
-#include "include/Common.h"
+#include "Enemy.h"
+#include "Health.h"
+#include "Projectile.h"
+#include "ShooterCharacter.h"
+#include "ShooterLevel.h"
+#include "Common.h"
 
 using namespace AGPEngine;
 

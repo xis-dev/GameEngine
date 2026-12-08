@@ -6,6 +6,7 @@
 #include <utility>
 
 #include "AGP_Engine/Physics/PhysicsWorld2D.h"
+#include "Graphics/OpenGL/GLContext.h"
 
 namespace AGPEngine {
 
@@ -83,12 +84,16 @@ void Window::CleanupBackend() {
     BackendIsInitialized = false;
 }
 
-GLContext* Window::getGLContext() const {
-    return m_impl ? m_impl->glContext.get() : nullptr;
+bool RendererWindowAccess::makeContextCurrent(const Window* window) {
+    return window && window->m_impl && window->m_impl->glContext && window->m_impl->glContext->makeCurrent();
+}
+
+void* RendererWindowAccess::getProcAddress(const char* name) {
+    return GLContext::GetProcAddress(name);
 }
 
 void Window::swapBuffers() const {
-    if (auto* context = getGLContext()) context->swapBuffers();
+    if (m_impl && m_impl->glContext) m_impl->glContext->swapBuffers();
 }
 
 std::pair<int, int> Window::getSize() const {
@@ -116,7 +121,7 @@ std::pair<float, float> Window::getMetersSize() const {
 }
 
 void Window::setVsync(bool enabled) {
-    if (auto* context = getGLContext(); context && !context->setVsync(enabled)) {
+    if (m_impl && m_impl->glContext && !m_impl->glContext->setVsync(enabled)) {
         std::cerr << "AGP_ENGINE::WINDOW: Failed to set swap interval: " << SDL_GetError() << '\n';
     }
 }
