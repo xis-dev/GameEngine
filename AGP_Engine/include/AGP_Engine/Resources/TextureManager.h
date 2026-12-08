@@ -16,12 +16,12 @@ public:
     // Atlas to be built on load
     void buildAtlas();
     bool atlasIsValid() const;
-    // TODO: Remove this
-    uint32_t atlasHandle{};
+    uint32_t getAtlasHandle() const;
 private:
     // TODO: Consider whether or not this needs to be freed after
     ImageData m_textureAtlas{};
     bool m_builtAtlasSuccess{};
+    uint32_t m_atlasHandle{};
 };
 
 }

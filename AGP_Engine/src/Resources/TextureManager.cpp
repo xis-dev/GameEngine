@@ -98,7 +98,7 @@ void TextureManager::buildAtlas() {
         m_builtAtlasSuccess = false;
         return;
     }
-    atlasHandle = textureAtlas->getHandle();
+    m_atlasHandle = textureAtlas->getHandle();
     // Atlas was successfully built, destroy the old texture data on gpu and replace with pointer to atlas
     for (auto* tex: packed) {
         tex->m_gpuTexture.reset();
@@ -111,4 +111,8 @@ void TextureManager::buildAtlas() {
 
 bool TextureManager::atlasIsValid() const {
     return m_builtAtlasSuccess;
+}
+
+uint32_t TextureManager::getAtlasHandle() const {
+    return m_atlasHandle;
 }

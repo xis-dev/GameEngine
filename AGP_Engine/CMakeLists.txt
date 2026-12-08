@@ -109,6 +109,7 @@ target_link_libraries(AGP_Engine PRIVATE
         box2d::box2d
         SDL3::SDL3
         glad::glad
+        PUBLIC
         glm::glm
 )
 

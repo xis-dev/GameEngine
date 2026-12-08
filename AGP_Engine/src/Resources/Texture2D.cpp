@@ -59,7 +59,22 @@ void GPUTexture2D::upload(const ImageData &texData, const SamplerInfo &info) {
 void GPUTexture2D::destroy() {
     if (m_handle != InvalidHandle) {
         glDeleteTextures(1, &m_handle);
+        m_handle = InvalidHandle;
     }
+}
+
+Region Region::RegionFromPixelRectangle(const ImageData& image, int x, int y, int width, int height) {
+    if (image.width <= 0 || image.height <= 0 || x < 0 || y < 0 ||
+        width <= 0 || height <= 0 || x > image.width - width || y > image.height - height) {
+        throw std::invalid_argument("ParallaxManager frame must be a positive rectangle inside the texture.");
+        }
+
+    return {
+        {static_cast<float>(x) / static_cast<float>(image.width),
+         static_cast<float>(image.height - y - height) / static_cast<float>(image.height)},
+        {static_cast<float>(width) / static_cast<float>(image.width),
+         static_cast<float>(height) / static_cast<float>(image.height)}
+    };
 }
 
 void Texture2D::destroy() {

@@ -35,8 +35,14 @@ namespace AGPEngine {
     };
 
     struct Math {
-        static float RandomRange(float min, float max) {
+        template<typename T>
+        static T RandomRange(T min, T max) {
             return std::uniform_real_distribution(min, max)(RandomGenerator);
+        }
+
+        template<typename T>
+        static T RandomRangeInt(T min, T max) {
+            return std::uniform_int_distribution<T>(min, max)(RandomGenerator);
         }
 
         inline static std::mt19937 RandomGenerator{std::random_device{}()};
