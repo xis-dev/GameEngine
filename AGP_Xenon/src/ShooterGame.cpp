@@ -35,6 +35,7 @@ void ShooterGame::setup(AGPEngine::Engine& engine) {
     sprite(AGP_Xenon::Tex::Rusher,       "rusher.bmp");
     sprite(AGP_Xenon::Tex::Loner,       "LonerA.bmp");
     sprite(AGP_Xenon::Tex::Explode,    "explode64.bmp");
+    sprite(AGP_Xenon::Tex::Blocks,      "Blocks.bmp");
 
     ShooterLevel level{};
 }

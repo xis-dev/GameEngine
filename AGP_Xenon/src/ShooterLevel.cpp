@@ -17,6 +17,7 @@
 #include "include/Effects.h"
 #include "include/Health.h"
 #include "include/Projectile.h"
+#include "include/ParallaxManager.h"
 #include "include/ShooterCharacter.h"
 #include "include/Common.h"
 
@@ -94,6 +95,7 @@ void ShooterLevel::onGameBegin() {
     bounds.halfW = PhysicsWorld2D::Units::toMeters(static_cast<float>(pixelWidth)) * 0.5f;
     bounds.halfH = PhysicsWorld2D::Units::toMeters(static_cast<float>(pixelHeight)) * 0.5f;
 
+    // World walls
     constexpr float wallHalfThickness = 0.5f;
     const float playerHalfWidth = pxToMeters(64.0f);
     for (const float side : {-1.0f, 1.0f}) {
@@ -113,8 +115,42 @@ void ShooterLevel::onGameBegin() {
     // The quad is 1x1 units, so scale is the full size
     background->transform->setScale({bounds.halfW * 2.0f, bounds.halfH * 2.0f});
     auto* sR = background->addComponent<SpriteRenderer>(Engine::GetTextureManager()->getHandle(Tex::Background));
-    sR->setZLayer(15);
-    background->addComponent<ScrollingBackground>(Tuning::BackgroundScroll);
+    sR->setZLayer(10);
+
+    auto* textureManager = Engine::GetTextureManager();
+    if (!textureManager) throw std::runtime_error("AGP_XENON: Texture manager is unavailable.");
+    // Scrolling rocks
+    const auto blocksHandle = textureManager->getHandle(Tex::Blocks);
+    const auto* blocksTexture = textureManager->get(blocksHandle);
+    if (!blocksTexture) throw std::runtime_error("AGP_XENON: Blocks texture is not loaded.");
+
+    const auto& blocksImage = blocksTexture->getTextureData().image;
+    const auto frame = [&blocksImage](int x, int y, int w, int h) {
+        return Region::RegionFromPixelRectangle(blocksImage, x, y, w, h);
+    };
+    ParallaxManager::Config rockConfig{
+        .texture = blocksHandle,
+        .groups = {
+            // Black rocks
+            {.rockVariations = {frame(0, 1537, 190, 93)},
+             .speed = 5.0f, .count = 2},
+            // Large grey rocks
+            {.rockVariations = {frame(0, 801, 155, 220)},
+             .speed = 3.0f, .count = 1},
+            // Tiny grey rocks
+            {.rockVariations = {frame(0, 675, 192, 60), frame(190, 674, 65, 60),
+            frame(255, 674, 65, 60)},
+                .speed = 6.0f, .count = 10},
+        },
+        .viewMin = glm::vec2{-bounds.halfW, -bounds.halfH},
+        .viewMax = glm::vec2{bounds.halfW, bounds.halfH},
+        .unitsPerPixel = pxToMeters(1.0f),
+        .spawnIntervalMin = 0.75,
+        .spawnIntervalMax = 3.0f,
+        .zLayer = 14,
+    };
+    auto* rockLayer = createEntity("rockLayer")->addComponent<ParallaxManager>();
+    rockLayer->init(*this, rockConfig);
 
     m_score = 0;
     m_lives = Tuning::StartingLives;
@@ -135,10 +171,8 @@ void ShooterLevel::onUpdate(float deltaTime) {
 }
 
 void ShooterLevel::fixedUpdate(float deltaTime) {
-    // Physics step, contact callbacks, then every entity's fixedUpdate
     Level::fixedUpdate(deltaTime);
 
-    // Nothing is iterating the entity list from here on, so spawning is safe
     gameDirector(deltaTime);
     flushSchedule(deltaTime);
 }

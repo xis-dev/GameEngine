@@ -94,6 +94,8 @@ namespace AGPEngine {
     struct Region {
         glm::vec2 offset;
         glm::vec2 scale;
+
+        static Region RegionFromPixelRectangle(const ImageData &image, int x, int y, int width, int height);
     };
 
     struct TextureData {

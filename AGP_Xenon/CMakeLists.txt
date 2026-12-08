@@ -14,6 +14,8 @@ add_executable(AGP_Xenon
         include/Combat.h
         src/Effects.cpp
         include/Effects.h
+        include/ParallaxManager.h
+        src/ParallaxManager.cpp
         include/Common.h
         src/Projectile.cpp
         src/Combat.cpp
@@ -53,4 +55,3 @@ if (MSVC AND ENGINE_ENABLE_ASAN)
             $<TARGET_FILE_DIR:AGP_Xenon>
     )
 endif()
-

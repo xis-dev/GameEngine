@@ -24,6 +24,7 @@ namespace AGP_Xenon {
     // Names the textures are registered under in createGame() (main.cpp)
     namespace Tex {
         inline constexpr const char* Background   = "shooterBackground";
+        inline constexpr const char* Blocks       = "blocks";
         inline constexpr const char* Ship         = "playerIdle";
         inline constexpr const char* PlayerBullet = "playerBullet";
         inline constexpr const char* EnemyBullet  = "enemyBullet";
@@ -68,8 +69,6 @@ namespace AGP_Xenon {
         inline constexpr int   MaxDifficulty       = 18;
         inline constexpr float MinSpawnTimer       = 1.8f;
         inline constexpr float MaxSpawnTimer       = 4.5f;
-        // Background
-        inline constexpr float BackgroundScroll    = 0.06f;   // uv units / second
     }
 
     using Layer = AGPEngine::CollisionLayer;
