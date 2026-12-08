@@ -39,7 +39,9 @@ public:
     void onEnemyKilled(AGPEngine::Entity* enemy, EnemyKind kind);
     void addScore(const int points) { m_score += points; }
 
-    [[nodiscard]] AGPEngine::Entity* player() const { return m_player->isAlive() ? m_player : nullptr; }
+    [[nodiscard]] AGPEngine::Entity* player() const {
+        return m_player && m_player->isAlive() ? m_player : nullptr;
+    }
     [[nodiscard]] int score() const { return m_score; }
     [[nodiscard]] int lives() const { return m_lives; }
 
