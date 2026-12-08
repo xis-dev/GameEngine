@@ -1,4 +1,4 @@
-# AGP Game Engine - Xenon 2000
+# AGPT Game Engine - Xenon 2000
 
 A small 2D game engine written in SDL3, OpenGL, C++ and a Clone of Xenon 2000 made in said Engine. The repository contains two CMake targets:
 
