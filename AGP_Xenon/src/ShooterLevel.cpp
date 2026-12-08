@@ -158,7 +158,7 @@ void ShooterLevel::onGameBegin() {
     m_spawnTimer = Tuning::MaxSpawnTimer;
     spawnPlayer(false);
 
-    std::cout << "Xenon: WASD / arrows to move, hold SPACE to shoot.\n";
+    std::cout << "AGP_Xenon: WASD to move, hold SPACE to shoot.\n";
 }
 
 void ShooterLevel::onUpdate(float deltaTime) {
@@ -301,6 +301,7 @@ void ShooterLevel::onPlayerDied() {
     if (!m_player) return;
     const glm::vec2 pos = m_player->transform->getPosition();
     m_player->destroy();
+    m_player = nullptr;
 
     spawnExplosion(pos);
 
@@ -311,7 +312,7 @@ void ShooterLevel::onPlayerDied() {
     } else {
         m_phase = Phase::GameOver;
         m_phaseTimer = Tuning::GameOverDelay;
-        std::cout << "Xenon: GAME OVER, final score " << m_score << "\n";
+        std::cout << "AGP_Xenon: GAME OVER, final score " << m_score << "\n";
     }
 }
 
@@ -402,6 +403,7 @@ void ShooterLevel::runNextPattern() {
 }
 
 void ShooterLevel::restart() {
+    m_player = nullptr;
     for (const auto& ent : getEntities()) {
         if (ent->hasComponent<Enemy>() || ent->hasComponent<Projectile>() ||
             ent->hasComponent<Lifetime>() || ent->hasComponent<ShooterCharacter>()) {

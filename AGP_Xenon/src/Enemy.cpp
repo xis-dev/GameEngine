@@ -29,7 +29,6 @@ void Enemy::fixedUpdate(float deltaTime) {
     const glm::vec2 pos = m_owner->transform->getPosition();
     const auto& bounds = AGP_Xenon::worldBounds();
     auto* level = ShooterLevel::Get();
-    const Entity* player = level ? level->player() : nullptr;
 
     glm::vec2 velocity{0.0f};
 
@@ -66,7 +65,7 @@ void Enemy::fixedUpdate(float deltaTime) {
 
 void Enemy::fireAtPlayer() const {
     auto* level = ShooterLevel::Get();
-    if (!level) return;
+    if (!level || !m_owner) return;
 
     const glm::vec2 pos = m_owner->transform->getPosition();
     glm::vec2 direction{0.0f, -1.0f};
