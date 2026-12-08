@@ -59,6 +59,7 @@ void GPUTexture2D::upload(const ImageData &texData, const SamplerInfo &info) {
 void GPUTexture2D::destroy() {
     if (m_handle != InvalidHandle) {
         glDeleteTextures(1, &m_handle);
+        m_handle = InvalidHandle;
     }
 }
 

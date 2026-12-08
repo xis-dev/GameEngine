@@ -125,6 +125,7 @@ namespace  AGPEngine
 
         auto* texManager = Engine::GetTextureManager();
         const bool atlasValid = texManager->atlasIsValid();
+        uint32_t atlasHandle = texManager->getAtlasHandle();
 
         for (const auto& ent: level.getEntities()) {
 
@@ -193,7 +194,7 @@ namespace  AGPEngine
             glBufferSubData(GL_SHADER_STORAGE_BUFFER, 0, static_cast<GLsizeiptr>(ssboRequiredBytes), m_spriteInfos.data());
 
             // Everything in this call comes from the atlas, so one binding covers them all
-            glBindTexture(GL_TEXTURE_2D, texManager->atlasHandle);
+            glBindTexture(GL_TEXTURE_2D, atlasHandle);
             //glUniform1i(3, 0); // Instances start at the beginning of the buffer
             m_spriteMesh->drawInstanced(m_spriteInfos.size());
         }

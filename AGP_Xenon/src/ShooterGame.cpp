@@ -24,11 +24,7 @@ void ShooterGame::setup(AGPEngine::Engine& engine) {
         texMgr->load(std::string("assets/Graphics/") + file, AGPEngine::TextureLoadOptions{{.name = name}, magenta});
     };
 
-    // The background scrolls, so it must wrap (and is therefore kept out of the atlas)
-    AGPEngine::SamplerInfo wrap;
-    wrap.xWrap = wrap.yWrap = AGPEngine::SamplerInfo::WrapType::MirroredRepeat;
-    texMgr->load("assets/Graphics/galaxy2.bmp", AGPEngine::TextureLoadOptions{{.name = AGP_Xenon::Tex::Background}, {}, wrap});
-
+    sprite(AGP_Xenon::Tex::Background,         "galaxy2.bmp");
     sprite(AGP_Xenon::Tex::Ship,         "Ship1.bmp");
     sprite(AGP_Xenon::Tex::PlayerBullet, "missile.bmp");
     sprite(AGP_Xenon::Tex::EnemyBullet,  "EnWeap6.bmp");

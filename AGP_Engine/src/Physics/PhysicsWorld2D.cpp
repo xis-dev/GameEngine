@@ -1,7 +1,3 @@
-//
-// Created by seer on 01/12/26.
-//
-
 #include "../../include/AGP_Engine/Physics/PhysicsWorld2D.h"
 
 #include "box2d/box2d.h"
