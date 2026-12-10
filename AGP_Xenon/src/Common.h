@@ -28,17 +28,9 @@ namespace AGP_Xenon {
         inline constexpr const char* Ship         = "playerIdle";
         inline constexpr const char* PlayerBullet = "playerBullet";
         inline constexpr const char* EnemyBullet  = "enemyBullet";
-        inline constexpr const char* Drone        = "drone";
         inline constexpr const char* Rusher       = "rusher";
         inline constexpr const char* Loner       = "lonerA";
         inline constexpr const char* Explode    = "explode64";
-        inline constexpr const char* PUWeapon     = "puWeapon";
-        inline constexpr const char* PUShield     = "puShield";
-        inline constexpr const char* PUSpeed      = "puSpeed";
-        inline constexpr const char* PUScore      = "puScore";
-        inline constexpr const char* PUInvuln     = "puInvuln";
-        inline constexpr const char* PULife       = "puLife";
-        inline constexpr const char* Font         = "font8x8";
     }
 
     namespace Tuning {
