@@ -1,16 +1,18 @@
 //
 // Created by Joni on 25/11/2026.
 //
+
+#include <iosstream>
 #pragma once
 
-namespace AGPT_Engine {
 
-    struct  Vector2
+template<typename T>
+        struct  Vector2
     {
-float x, y = 0.0f;
+        T x, y = 0.0f;
 
         Vector2() = default;
-        Vector2(float x, float y) : x(x), y(y) {}
+        Vector2(T x, T y) : x(x), y(y) {}
 
         Vector2 operator+(const Vector2& rhs) const
         {
@@ -36,7 +38,5 @@ float x, y = 0.0f;
 
 
     };
-
-}
 
 
